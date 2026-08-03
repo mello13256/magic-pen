@@ -1,0 +1,42 @@
+package com.avisnetwork.glyphmagic.registry;
+
+import com.avisnetwork.glyphmagic.entity.BarrierEntity;
+import com.avisnetwork.glyphmagic.entity.GlyphManifestationEntity;
+import com.avisnetwork.glyphmagic.entity.GlyphProjectileEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModEntities {
+
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "glyphmagic");
+
+    public static final RegistryObject<EntityType<GlyphProjectileEntity>> GLYPH_PROJECTILE = ENTITIES.register(
+            "glyph_projectile",
+            () -> EntityType.Builder.<GlyphProjectileEntity>of(GlyphProjectileEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f)
+                    .clientTrackingRange(64)
+                    .updateInterval(10)
+                    .build("glyphmagic:glyph_projectile"));
+
+    public static final RegistryObject<EntityType<GlyphManifestationEntity>> GLYPH_MANIFESTATION = ENTITIES.register(
+            "glyph_manifestation",
+            () -> EntityType.Builder.<GlyphManifestationEntity>of(GlyphManifestationEntity::new, MobCategory.MISC)
+                    .sized(0.1f, 0.1f)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .build("glyphmagic:glyph_manifestation"));
+
+    public static final RegistryObject<EntityType<BarrierEntity>> BARRIER = ENTITIES.register(
+            "barrier",
+            () -> EntityType.Builder.<BarrierEntity>of(BarrierEntity::new, MobCategory.MISC)
+                    .sized(2.0f, 2.2f)
+                    .clientTrackingRange(64)
+                    .updateInterval(20)
+                    .build("glyphmagic:barrier"));
+
+    private ModEntities() {}
+}
