@@ -19,9 +19,9 @@ public final class ModEventHandlers {
      */
     @SubscribeEvent
     public static void onItemToss(ItemTossEvent event) {
-        ItemStack stack = event.getEntityItem().getItem();
+        ItemStack stack = event.getEntity().getItem();
         if (stack.getItem() instanceof GlyphItem) {
-            event.getEntityItem().discard();
+            event.getEntity().discard();
         }
     }
 
