@@ -39,7 +39,7 @@ minecraft {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/main/resources' }
+// src/main/resources já é a pasta padrão de recursos por convenção do Gradle - não precisa redeclarar.
 
 repositories {
     mavenCentral()
