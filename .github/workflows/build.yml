@@ -18,14 +18,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Dar permissão de execução ao Gradle Wrapper
-        run: chmod +x ./gradlew || true
-
-      - name: Gerar Gradle Wrapper (caso não exista)
-        run: gradle wrapper --gradle-version 8.1 || true
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Compilar o mod
-        run: ./gradlew build --stacktrace
+        run: gradle build --stacktrace
 
       - name: Subir o .jar como artifact
         uses: actions/upload-artifact@v4
