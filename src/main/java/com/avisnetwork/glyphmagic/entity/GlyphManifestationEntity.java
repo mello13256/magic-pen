@@ -31,6 +31,13 @@ public class GlyphManifestationEntity extends Entity {
             SynchedEntityData.defineId(GlyphManifestationEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> SPEED_FACTOR =
             SynchedEntityData.defineId(GlyphManifestationEntity.class, EntityDataSerializers.FLOAT);
+    // Guardado como 3 floats sincronizados - um Vec3 em campo Java comum NÃO sincroniza pro client.
+    private static final EntityDataAccessor<Float> FACING_X =
+            SynchedEntityData.defineId(GlyphManifestationEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> FACING_Y =
+            SynchedEntityData.defineId(GlyphManifestationEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> FACING_Z =
+            SynchedEntityData.defineId(GlyphManifestationEntity.class, EntityDataSerializers.FLOAT);
 
     private Vec3 facing = new Vec3(0, 0, 1);
     private net.minecraft.world.entity.LivingEntity caster;
@@ -46,6 +53,9 @@ public class GlyphManifestationEntity extends Entity {
         GlyphManifestationEntity e = new GlyphManifestationEntity(ModEntities.GLYPH_MANIFESTATION.get(), level);
         e.setPos(pos.x, pos.y, pos.z);
         e.facing = facing.lengthSqr() > 0.0001 ? facing.normalize() : new Vec3(0, 0, 1);
+        e.entityData.set(FACING_X, (float) e.facing.x);
+        e.entityData.set(FACING_Y, (float) e.facing.y);
+        e.entityData.set(FACING_Z, (float) e.facing.z);
         e.entityData.set(GLYPH_ID, glyphId);
         e.entityData.set(SPEED_FACTOR, speedFactor);
         e.caster = caster;
@@ -56,6 +66,14 @@ public class GlyphManifestationEntity extends Entity {
     protected void defineSynchedData() {
         this.entityData.define(GLYPH_ID, "circulo_barreira");
         this.entityData.define(SPEED_FACTOR, 1.0f);
+        this.entityData.define(FACING_X, 0f);
+        this.entityData.define(FACING_Y, 0f);
+        this.entityData.define(FACING_Z, 1f);
+    }
+
+    /** Reconstrói o vetor de direção a partir dos floats sincronizados - funciona igual em client e server. */
+    private Vec3 getFacing() {
+        return new Vec3(entityData.get(FACING_X), entityData.get(FACING_Y), entityData.get(FACING_Z));
     }
 
     @Override
@@ -72,7 +90,7 @@ public class GlyphManifestationEntity extends Entity {
 
         if (age >= MANIFEST_TICKS) {
             if (!level().isClientSide) {
-                GlyphEffects.triggerRealEffect(level(), position(), facing,
+                GlyphEffects.triggerRealEffect(level(), position(), getFacing(),
                         entityData.get(GLYPH_ID), entityData.get(SPEED_FACTOR), caster);
             }
             this.discard();
@@ -80,10 +98,11 @@ public class GlyphManifestationEntity extends Entity {
     }
 
     private void spawnRingParticles(double radius) {
+        Vec3 facingVec = getFacing();
         // Constrói uma base ortonormal perpendicular a "facing" para desenhar o anel no plano correto.
-        Vec3 up = Math.abs(facing.y) < 0.99 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
-        Vec3 right = facing.cross(up).normalize();
-        Vec3 realUp = right.cross(facing).normalize();
+        Vec3 up = Math.abs(facingVec.y) < 0.99 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
+        Vec3 right = facingVec.cross(up).normalize();
+        Vec3 realUp = right.cross(facingVec).normalize();
 
         int points = 24;
         for (int i = 0; i < points; i++) {

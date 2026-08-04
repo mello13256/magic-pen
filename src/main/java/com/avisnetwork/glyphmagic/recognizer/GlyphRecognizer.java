@@ -1,6 +1,7 @@
 package com.avisnetwork.glyphmagic.recognizer;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -50,13 +51,21 @@ public class GlyphRecognizer {
     public Result recognize(List<Point> rawPoints, double threshold) {
         if (rawPoints.size() < 2 || templates.isEmpty()) return Result.none();
 
+        // Testa o traço como foi desenhado E invertido (sentido horário vs anti-horário,
+        // começar pela esquerda vs pela direita) - o usuário se importa com a FORMA final,
+        // não com a ordem/direção em que ela foi desenhada.
         List<Point> candidate = normalize(rawPoints);
+        List<Point> reversedRaw = new ArrayList<>(rawPoints);
+        Collections.reverse(reversedRaw);
+        List<Point> candidateReversed = normalize(reversedRaw);
 
         String bestId = null;
         double bestScore = Double.MAX_VALUE;
 
         for (Template t : templates) {
-            double d = distanceAtBestAngle(candidate, t.points());
+            double dForward = distanceAtBestAngle(candidate, t.points());
+            double dReversed = distanceAtBestAngle(candidateReversed, t.points());
+            double d = Math.min(dForward, dReversed);
             if (d < bestScore) {
                 bestScore = d;
                 bestId = t.id();
