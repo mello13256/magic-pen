@@ -22,7 +22,7 @@ public final class SpellEffects {
     // ---- Laço ----
 
     public static void castLaco(ServerPlayer player, float speedFactor) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = (ServerLevel) player.level();
         LassoProjectileEntity lasso = new LassoProjectileEntity(level, player);
         lasso.shootFromRotation(player, player.getXRot(), player.getYRot(), 0f, 2.0f, 0f);
         level.addFreshEntity(lasso);
@@ -53,7 +53,7 @@ public final class SpellEffects {
     private static final float CUT_DAMAGE = 12.0f;
 
     public static void castCorte(ServerPlayer player, float angleDegrees) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = (ServerLevel) player.level();
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
 
