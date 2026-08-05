@@ -95,8 +95,8 @@ public class BarrierEntity extends Entity {
         super.tick();
         age++;
 
-        if (this.level().isClientSide && age % 4 == 0) {
-            spawnAmbientParticles();
+        if (this.level().isClientSide && age % 3 == 0) {
+            spawnOutlineParticles();
         }
 
         if (age >= durationTicks || this.entityData.get(HEALTH) <= 0) {
@@ -104,15 +104,28 @@ public class BarrierEntity extends Entity {
         }
     }
 
-    private void spawnAmbientParticles() {
-        boolean horizontal = this.entityData.get(HORIZONTAL);
-        double w = horizontal ? 1.0 : 1.0;
-        for (int i = 0; i < 3; i++) {
-            double ox = (this.random.nextDouble() - 0.5) * 2 * w;
-            double oy = horizontal ? 0.1 : (this.random.nextDouble()) * 2.0;
-            double oz = (this.random.nextDouble() - 0.5) * 2 * w;
-            this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME,
-                    getX() + ox, getY() + oy, getZ() + oz, 0, 0.01, 0);
+    /**
+     * Desenha o contorno completo (12 arestas) da bounding box real da barreira.
+     * Mais denso e preciso que partículas aleatórias - o jogador vê exatamente
+     * o volume que está sendo bloqueado.
+     */
+    private void spawnOutlineParticles() {
+        net.minecraft.world.phys.AABB box = getBoundingBox();
+        double[] xs = {box.minX, box.maxX};
+        double[] ys = {box.minY, box.maxY};
+        double[] zs = {box.minZ, box.maxZ};
+        int steps = 5;
+
+        for (double y : ys) for (double z : zs) emitEdge(new Vec3(xs[0], y, z), new Vec3(xs[1], y, z), steps);
+        for (double x : xs) for (double z : zs) emitEdge(new Vec3(x, ys[0], z), new Vec3(x, ys[1], z), steps);
+        for (double x : xs) for (double y : ys) emitEdge(new Vec3(x, y, zs[0]), new Vec3(x, y, zs[1]), steps);
+    }
+
+    private void emitEdge(Vec3 a, Vec3 b, int steps) {
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps;
+            Vec3 p = a.add(b.subtract(a).scale(t));
+            this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y, p.z, 0, 0, 0);
         }
     }
 

@@ -1,0 +1,102 @@
+package com.avisnetwork.glyphmagic.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Efeitos das magias de cast direto (Laço, Corte) - disparadas na hora que o
+ * glifo é reconhecido, sem passar pelo sistema de item.
+ */
+public final class SpellEffects {
+
+    // ---- Laço ----
+
+    public static void castLaco(ServerPlayer player, float speedFactor) {
+        ServerLevel level = player.serverLevel();
+        LassoProjectileEntity lasso = new LassoProjectileEntity(level, player);
+        lasso.shootFromRotation(player, player.getXRot(), player.getYRot(), 0f, 2.0f, 0f);
+        level.addFreshEntity(lasso);
+    }
+
+    /** Chamado pelo LassoProjectileEntity quando acerta uma entidade viva. */
+    public static void applyLasso(LivingEntity target) {
+        BoundEntities.bind(target, 100); // 5 segundos
+        target.stopUsingItem();
+
+        if (target.level() instanceof ServerLevel serverLevel) {
+            // Anel de partículas em volta do alvo simulando uma corda prendendo.
+            for (int i = 0; i < 24; i++) {
+                double angle = 2 * Math.PI * i / 24;
+                double ox = Math.cos(angle) * 0.6;
+                double oz = Math.sin(angle) * 0.6;
+                serverLevel.sendParticles(ParticleTypes.CRIT,
+                        target.getX() + ox, target.getY() + target.getBbHeight() * 0.5, target.getZ() + oz,
+                        1, 0, 0, 0, 0);
+            }
+        }
+    }
+
+    // ---- Corte ----
+
+    private static final double CUT_HALF_LENGTH = 3.0; // 6 blocos de comprimento total
+    private static final double CUT_DEPTH = 6.0;
+    private static final float CUT_DAMAGE = 12.0f;
+
+    public static void castCorte(ServerPlayer player, float angleDegrees) {
+        ServerLevel level = player.serverLevel();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+
+        // Base ortonormal perpendicular à direção que o jogador olha.
+        Vec3 worldUp = new Vec3(0, 1, 0);
+        Vec3 right = look.cross(worldUp);
+        if (right.lengthSqr() < 1.0E-4) right = new Vec3(1, 0, 0);
+        right = right.normalize();
+        Vec3 up = right.cross(look).normalize();
+
+        double angleRad = Math.toRadians(angleDegrees);
+        // Direção do corte dentro do plano perpendicular à visão - reproduz o ângulo desenhado.
+        Vec3 slashDir = right.scale(Math.cos(angleRad)).add(up.scale(Math.sin(angleRad)));
+
+        Set<BlockPos> destroyed = new HashSet<>();
+        int samples = 32;
+
+        for (int i = 0; i <= samples; i++) {
+            double t = (i / (double) samples - 0.5) * 2 * CUT_HALF_LENGTH;
+            Vec3 basePoint = eye.add(slashDir.scale(t));
+
+            for (double d = 1.0; d <= CUT_DEPTH; d += 0.5) {
+                Vec3 p = basePoint.add(look.scale(d));
+                BlockPos bp = BlockPos.containing(p.x, p.y, p.z);
+                if (destroyed.add(bp)) {
+                    BlockState state = level.getBlockState(bp);
+                    if (!state.isAir() && state.getBlock() != Blocks.OBSIDIAN && state.getBlock() != Blocks.BEDROCK) {
+                        level.destroyBlock(bp, false);
+                    }
+                }
+            }
+
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, basePoint.x, basePoint.y, basePoint.z, 1, 0, 0, 0, 0);
+            }
+        }
+
+        AABB region = new AABB(eye, eye.add(look.scale(CUT_DEPTH))).inflate(CUT_HALF_LENGTH + 1);
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, region)) {
+            if (target == player) continue;
+            target.hurt(level.damageSources().playerAttack(player), CUT_DAMAGE);
+        }
+    }
+
+    private SpellEffects() {}
+}

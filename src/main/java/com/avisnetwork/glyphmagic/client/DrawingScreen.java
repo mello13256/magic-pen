@@ -1,6 +1,7 @@
 package com.avisnetwork.glyphmagic.client;
 
 import com.avisnetwork.glyphmagic.network.GlyphNetwork;
+import com.avisnetwork.glyphmagic.network.RequestDirectCastPacket;
 import com.avisnetwork.glyphmagic.network.RequestGlyphItemPacket;
 import com.avisnetwork.glyphmagic.recognizer.GlyphRecognizer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -142,21 +143,58 @@ public class DrawingScreen extends Screen {
         GlyphRecognizer.Result result = com.avisnetwork.glyphmagic.recognizer.GlyphRegistry
                 .recognizer().recognize(new ArrayList<>(currentStroke));
 
-        // Velocidade do traço: pontos capturados / duração aproximada (usamos contagem de pontos
-        // como proxy simples de velocidade já que capturamos em cada tick de drag do mouse).
         float speedFactor = computeSpeedFactor();
 
-        if (result.matched()) {
-            feedbackMessage = "§aReconhecido!";
-            feedbackTicks = 40;
-            GlyphNetwork.CHANNEL.sendToServer(new RequestGlyphItemPacket(result.glyphId(), speedFactor));
-            this.onClose();
-        } else {
+        if (!result.matched()) {
             feedbackMessage = "§cNão reconhecido, tente novamente";
             feedbackTicks = 40;
             completedStrokes.clear();
             currentStroke.clear();
+            return;
         }
+
+        if (result.glyphId().equals(com.avisnetwork.glyphmagic.recognizer.GlyphRegistry.CIRCULO_BARREIRA)) {
+            feedbackMessage = "§aReconhecido!";
+            feedbackTicks = 40;
+            GlyphNetwork.CHANNEL.sendToServer(new RequestGlyphItemPacket(result.glyphId(), speedFactor));
+            this.onClose();
+            return;
+        }
+
+        if (result.glyphId().equals(com.avisnetwork.glyphmagic.recognizer.GlyphRegistry.LINHA_RETA)) {
+            GlyphRecognizer.Point first = currentStroke.get(0);
+            GlyphRecognizer.Point last = currentStroke.get(currentStroke.size() - 1);
+            double dx = last.x() - first.x();
+            double dy = last.y() - first.y();
+            // Ângulo no sentido matemático (y invertido pq tela cresce pra baixo).
+            double rawAngle = Math.toDegrees(Math.atan2(-dy, dx));
+            // Normaliza pra 0-180 (uma linha e sua "oposta" de 180° são a mesma linha).
+            double normalizedAngle = ((rawAngle % 180) + 180) % 180;
+            boolean isHorizontal = normalizedAngle < 15 || normalizedAngle > 165;
+
+            if (isHorizontal && dx > 0) {
+                // Laço: horizontal, desenhado da esquerda pra direita.
+                feedbackMessage = "§bLaço conjurado!";
+                feedbackTicks = 40;
+                GlyphNetwork.CHANNEL.sendToServer(new RequestDirectCastPacket("laco", 0f, speedFactor));
+                this.onClose();
+                return;
+            }
+            if (dx < 0) {
+                // Corte: qualquer ângulo, desenhado da direita pra esquerda.
+                feedbackMessage = "§cCorte conjurado!";
+                feedbackTicks = 40;
+                GlyphNetwork.CHANNEL.sendToServer(new RequestDirectCastPacket("corte", (float) normalizedAngle, speedFactor));
+                this.onClose();
+                return;
+            }
+        }
+
+        // Reconheceu uma forma mas não bateu com nenhuma combinação válida de ângulo/direção.
+        feedbackMessage = "§cGesto não corresponde a nenhuma magia";
+        feedbackTicks = 40;
+        completedStrokes.clear();
+        currentStroke.clear();
     }
 
     /** Traço com poucos pontos por unidade de distância = desenhado rápido. Clampa em 0.5-2.0. */

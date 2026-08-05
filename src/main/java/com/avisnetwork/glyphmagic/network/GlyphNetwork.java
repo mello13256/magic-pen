@@ -20,6 +20,8 @@ public final class GlyphNetwork {
     public static void register() {
         CHANNEL.registerMessage(id++, RequestGlyphItemPacket.class,
                 RequestGlyphItemPacket::encode, RequestGlyphItemPacket::decode, RequestGlyphItemPacket::handle);
+        CHANNEL.registerMessage(id++, RequestDirectCastPacket.class,
+                RequestDirectCastPacket::encode, RequestDirectCastPacket::decode, RequestDirectCastPacket::handle);
     }
 
     private GlyphNetwork() {}

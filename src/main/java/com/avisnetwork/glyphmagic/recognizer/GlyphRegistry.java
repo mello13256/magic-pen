@@ -11,13 +11,14 @@ import java.util.List;
 public final class GlyphRegistry {
 
     public static final String CIRCULO_BARREIRA = "circulo_barreira";
+    public static final String LINHA_RETA = "linha_reta";
 
     private static final GlyphRecognizer RECOGNIZER = new GlyphRecognizer();
 
     static {
         RECOGNIZER.addTemplate(CIRCULO_BARREIRA, circleTemplate(32));
+        RECOGNIZER.addTemplate(LINHA_RETA, lineTemplate(32));
         // Próximos glifos entram aqui, ex:
-        // RECOGNIZER.addTemplate("linha_projetil", straightLineTemplate());
         // RECOGNIZER.addTemplate("triangulo_explosao", triangleTemplate());
     }
 
@@ -33,6 +34,20 @@ public final class GlyphRegistry {
         for (int i = 0; i <= n; i++) {
             double angle = 2 * Math.PI * i / n;
             pts.add(new GlyphRecognizer.Point(Math.cos(angle) * 100 + 100, Math.sin(angle) * 100 + 100));
+        }
+        return pts;
+    }
+
+    /**
+     * Gera um template de linha reta. Como o recognizer é rotation-invariant
+     * (ver GlyphRecognizer), isso reconhece linhas em QUALQUER ângulo - o ângulo
+     * real do traço é extraído separadamente em DrawingScreen pra decidir Laço vs Corte.
+     */
+    private static List<GlyphRecognizer.Point> lineTemplate(int n) {
+        List<GlyphRecognizer.Point> pts = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n;
+            pts.add(new GlyphRecognizer.Point(t * 200, 100));
         }
         return pts;
     }

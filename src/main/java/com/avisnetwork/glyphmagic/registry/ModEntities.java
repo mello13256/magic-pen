@@ -3,6 +3,7 @@ package com.avisnetwork.glyphmagic.registry;
 import com.avisnetwork.glyphmagic.entity.BarrierEntity;
 import com.avisnetwork.glyphmagic.entity.GlyphManifestationEntity;
 import com.avisnetwork.glyphmagic.entity.GlyphProjectileEntity;
+import com.avisnetwork.glyphmagic.entity.LassoProjectileEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -37,6 +38,14 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(20)
                     .build("glyphmagic:barrier"));
+
+    public static final RegistryObject<EntityType<LassoProjectileEntity>> LASSO_PROJECTILE = ENTITIES.register(
+            "lasso_projectile",
+            () -> EntityType.Builder.<LassoProjectileEntity>of(LassoProjectileEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f)
+                    .clientTrackingRange(64)
+                    .updateInterval(5)
+                    .build("glyphmagic:lasso_projectile"));
 
     private ModEntities() {}
 }

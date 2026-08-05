@@ -24,5 +24,6 @@ public class ClientRenderers {
         // NoopRenderer satisfaz o requisito do motor sem desenhar nada.
         event.registerEntityRenderer(ModEntities.GLYPH_MANIFESTATION.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.BARRIER.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.LASSO_PROJECTILE.get(), NoopRenderer::new);
     }
 }
