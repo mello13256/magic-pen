@@ -48,8 +48,8 @@ public final class SpellEffects {
 
     // ---- Corte ----
 
-    private static final double CUT_HALF_LENGTH = 3.0; // 6 blocos de comprimento total
-    private static final double CUT_DEPTH = 6.0;
+    private static final double CUT_HALF_LENGTH = 3.0; // 6 blocos de largura do corte
+    private static final double CUT_DEPTH = 30.0;       // alcance na direção que o jogador mira
     private static final float CUT_DAMAGE = 12.0f;
 
     public static void castCorte(ServerPlayer player, float angleDegrees) {
