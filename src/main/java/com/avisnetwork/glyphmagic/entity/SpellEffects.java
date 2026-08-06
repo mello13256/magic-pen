@@ -86,9 +86,7 @@ public final class SpellEffects {
                 }
             }
 
-            if (level instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, basePoint.x, basePoint.y, basePoint.z, 1, 0, 0, 0, 0);
-            }
+            level.sendParticles(ParticleTypes.SWEEP_ATTACK, basePoint.x, basePoint.y, basePoint.z, 1, 0, 0, 0, 0);
         }
 
         AABB region = new AABB(eye, eye.add(look.scale(CUT_DEPTH))).inflate(CUT_HALF_LENGTH + 1);
