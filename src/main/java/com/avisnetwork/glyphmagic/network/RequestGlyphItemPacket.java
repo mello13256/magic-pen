@@ -40,12 +40,16 @@ public class RequestGlyphItemPacket {
         ctx.enqueueWork(() -> {
             Player player = ctx.getSender();
             if (player == null) return;
-            if (!com.avisnetwork.glyphmagic.recognizer.GlyphRegistry.CIRCULO_BARREIRA.equals(msg.glyphId)) {
+
+            ItemStack stack;
+            if (com.avisnetwork.glyphmagic.recognizer.GlyphRegistry.CIRCULO_BARREIRA.equals(msg.glyphId)) {
+                stack = new ItemStack(ModItems.GLYPH_SHARD.get());
+                GlyphItem.setGlyphData(stack, msg.glyphId, msg.speedFactor);
+            } else if (com.avisnetwork.glyphmagic.recognizer.GlyphRegistry.CORTE_BARREIRA.equals(msg.glyphId)) {
+                stack = new ItemStack(ModItems.CUT_BARRIER_ORB.get());
+            } else {
                 return; // glyphId desconhecido, ignora
             }
-
-            ItemStack stack = new ItemStack(ModItems.GLYPH_SHARD.get());
-            GlyphItem.setGlyphData(stack, msg.glyphId, msg.speedFactor);
 
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);

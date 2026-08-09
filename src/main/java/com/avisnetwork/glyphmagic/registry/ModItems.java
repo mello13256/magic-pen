@@ -22,5 +22,11 @@ public final class ModItems {
     public static final RegistryObject<Item> ARCANE_INKWELL = ITEMS.register("arcane_inkwell",
             () -> new com.avisnetwork.glyphmagic.item.ArcaneInkwellItem(new Item.Properties().stacksTo(1)));
 
+    /** Orbe do combo Corte-Barreira (círculo esquerdo + linha horizontal direita). */
+    public static final RegistryObject<Item> CUT_BARRIER_ORB = ITEMS.register("cut_barrier_orb",
+            () -> new com.avisnetwork.glyphmagic.item.CutBarrierOrbItem(new Item.Properties()
+                    .stacksTo(16)
+                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
     private ModItems() {}
 }

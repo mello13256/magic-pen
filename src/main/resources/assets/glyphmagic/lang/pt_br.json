@@ -1,7 +1,8 @@
 {
   "item.glyphmagic.glyph_shard": "Ponto Vermelho",
   "item.glyphmagic.arcane_inkwell": "Tinteiro Arcano",
+  "item.glyphmagic.cut_barrier_orb": "Orbe Corte-Barreira",
   "tooltip.glyphmagic.glyph.circulo_barreira": "§7Glifo: Barreira",
   "screen.glyphmagic.drawing": "Desenhe o glifo",
-  "screen.glyphmagic.instructions": "Segure e arraste o mouse para desenhar"
+  "screen.glyphmagic.instructions": "Esquerdo=defesa(azul) Direito=ataque(vermelho) | ESPAÇO pra conjurar"
 }

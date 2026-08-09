@@ -1,6 +1,8 @@
 package com.avisnetwork.glyphmagic.registry;
 
 import com.avisnetwork.glyphmagic.entity.BarrierEntity;
+import com.avisnetwork.glyphmagic.entity.CutBarrierOrbEntity;
+import com.avisnetwork.glyphmagic.entity.CutDomainEntity;
 import com.avisnetwork.glyphmagic.entity.GlyphManifestationEntity;
 import com.avisnetwork.glyphmagic.entity.GlyphProjectileEntity;
 import com.avisnetwork.glyphmagic.entity.LassoProjectileEntity;
@@ -46,6 +48,22 @@ public final class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(5)
                     .build("glyphmagic:lasso_projectile"));
+
+    public static final RegistryObject<EntityType<CutBarrierOrbEntity>> CUT_BARRIER_ORB = ENTITIES.register(
+            "cut_barrier_orb",
+            () -> EntityType.Builder.<CutBarrierOrbEntity>of(CutBarrierOrbEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f)
+                    .clientTrackingRange(64)
+                    .updateInterval(10)
+                    .build("glyphmagic:cut_barrier_orb"));
+
+    public static final RegistryObject<EntityType<CutDomainEntity>> CUT_DOMAIN = ENTITIES.register(
+            "cut_domain",
+            () -> EntityType.Builder.<CutDomainEntity>of(CutDomainEntity::new, MobCategory.MISC)
+                    .sized(0.1f, 0.1f)
+                    .clientTrackingRange(64)
+                    .updateInterval(20)
+                    .build("glyphmagic:cut_domain"));
 
     private ModEntities() {}
 }

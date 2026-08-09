@@ -5,6 +5,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -94,6 +95,26 @@ public final class SpellEffects {
             if (target == player) continue;
             target.hurt(level.damageSources().playerAttack(player), CUT_DAMAGE);
         }
+    }
+
+    // ---- Combo: Orbe Corte-Barreira ----
+
+    /** Chamado pelo CutBarrierOrbEntity quando acerta bloco/entidade. */
+    public static void triggerCutBarrierCombo(Level level, Vec3 pos, LivingEntity caster) {
+        if (level instanceof ServerLevel serverLevel) {
+            // Rajada única representando o "cubo de barreira cheio de cortes" quebrando -
+            // não é uma entidade persistente, só um efeito instantâneo (evita gastar performance à toa).
+            for (int i = 0; i < 20; i++) {
+                double ox = (serverLevel.random.nextDouble() - 0.5) * 2.0;
+                double oy = (serverLevel.random.nextDouble() - 0.5) * 2.0;
+                double oz = (serverLevel.random.nextDouble() - 0.5) * 2.0;
+                serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK,
+                        pos.x + ox, pos.y + oy, pos.z + oz, 1, 0, 0, 0, 0);
+            }
+        }
+
+        CutDomainEntity domain = CutDomainEntity.create(level, pos, caster);
+        level.addFreshEntity(domain);
     }
 
     private SpellEffects() {}
