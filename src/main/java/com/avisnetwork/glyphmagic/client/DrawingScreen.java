@@ -141,6 +141,10 @@ public class DrawingScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 32) { // GLFW_KEY_SPACE
+            // Espaço é o keybind padrão de pulo. Consumir o evento aqui não é suficiente -
+            // o estado "pressionado" do keybind vaza pro jogo assim que a tela fecha,
+            // fazendo o jogador pular. Zera o estado manualmente pra evitar isso.
+            net.minecraft.client.Minecraft.getInstance().options.keyJump.setDown(false);
             finalizeDrawing();
             return true;
         }
@@ -200,15 +204,16 @@ public class DrawingScreen extends Screen {
             }
             if (isStraightLine(pts) && isHorizontal(pts)) {
                 feedback("§bLaço conjurado!");
-                GlyphNetwork.CHANNEL.sendToServer(new RequestDirectCastPacket("laco", 0f, speedFactor));
+                GlyphNetwork.CHANNEL.sendToServer(new RequestDirectCastPacket("laco", 0f, speedFactor, 0f));
                 this.onClose();
                 return;
             }
         } else {
             if (isStraightLine(pts)) {
                 float angle = (float) computeAngle(pts);
+                float lengthFactor = computeLengthFactor(pts);
                 feedback("§cCorte conjurado!");
-                GlyphNetwork.CHANNEL.sendToServer(new RequestDirectCastPacket("corte", angle, speedFactor));
+                GlyphNetwork.CHANNEL.sendToServer(new RequestDirectCastPacket("corte", angle, speedFactor, lengthFactor));
                 this.onClose();
                 return;
             }
@@ -272,6 +277,15 @@ public class DrawingScreen extends Screen {
         double dy = last.y() - first.y();
         double rawAngle = Math.toDegrees(Math.atan2(-dy, dx));
         return ((rawAngle % 180) + 180) % 180;
+    }
+
+    /** 0.0 (traço curto) a 1.0 (traço longo), normalizado pela largura do canvas. */
+    private float computeLengthFactor(List<GlyphRecognizer.Point> stroke) {
+        GlyphRecognizer.Point first = stroke.get(0);
+        GlyphRecognizer.Point last = stroke.get(stroke.size() - 1);
+        double straightDist = Math.hypot(last.x() - first.x(), last.y() - first.y());
+        double ratio = straightDist / Math.max(1, canvasW);
+        return (float) Math.max(0, Math.min(1, ratio));
     }
 
     private float computeSpeedFactor(List<GlyphRecognizer.Point> stroke) {

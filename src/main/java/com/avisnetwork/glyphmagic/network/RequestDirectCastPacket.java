@@ -17,21 +17,25 @@ public class RequestDirectCastPacket {
     private final String spellId;
     private final float angleDegrees;
     private final float speedFactor;
+    /** 0.0 (traço curto) a 1.0 (traço longo) - só usado pelo Corte, pra decidir largura x alcance. */
+    private final float lengthFactor;
 
-    public RequestDirectCastPacket(String spellId, float angleDegrees, float speedFactor) {
+    public RequestDirectCastPacket(String spellId, float angleDegrees, float speedFactor, float lengthFactor) {
         this.spellId = spellId;
         this.angleDegrees = angleDegrees;
         this.speedFactor = speedFactor;
+        this.lengthFactor = lengthFactor;
     }
 
     public static void encode(RequestDirectCastPacket msg, FriendlyByteBuf buf) {
         buf.writeUtf(msg.spellId);
         buf.writeFloat(msg.angleDegrees);
         buf.writeFloat(msg.speedFactor);
+        buf.writeFloat(msg.lengthFactor);
     }
 
     public static RequestDirectCastPacket decode(FriendlyByteBuf buf) {
-        return new RequestDirectCastPacket(buf.readUtf(), buf.readFloat(), buf.readFloat());
+        return new RequestDirectCastPacket(buf.readUtf(), buf.readFloat(), buf.readFloat(), buf.readFloat());
     }
 
     public static void handle(RequestDirectCastPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
@@ -42,7 +46,7 @@ public class RequestDirectCastPacket {
 
             switch (msg.spellId) {
                 case "laco" -> SpellEffects.castLaco(player, msg.speedFactor);
-                case "corte" -> SpellEffects.castCorte(player, msg.angleDegrees);
+                case "corte" -> SpellEffects.castCorte(player, msg.angleDegrees, msg.lengthFactor);
                 default -> {}
             }
         });

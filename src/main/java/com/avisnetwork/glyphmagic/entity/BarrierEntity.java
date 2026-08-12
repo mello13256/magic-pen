@@ -55,9 +55,24 @@ public class BarrierEntity extends Entity {
         barrier.entityData.set(HEALTH, BASE_HEALTH * speedFactor);
         barrier.durationTicks = (int) (BASE_DURATION_TICKS / speedFactor);
 
-        Vec3 spawnPos = horizontal ? pos.add(0, -0.3, 0) : pos;
+        // O glifo se manifesta no ar (mais ou menos na altura dos olhos de quem lançou) -
+        // pra parede não ficar flutuando, desce até encostar no chão de verdade.
+        Vec3 spawnPos = horizontal ? pos.add(0, -0.3, 0) : snapToGround(level, pos);
         barrier.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
         return barrier;
+    }
+
+    /** Desce a posição até o primeiro bloco sólido embaixo (até 10 blocos) - evita a barreira flutuar no ar. */
+    private static Vec3 snapToGround(Level level, Vec3 pos) {
+        net.minecraft.core.BlockPos.MutableBlockPos cursor =
+                net.minecraft.core.BlockPos.containing(pos.x, pos.y, pos.z).mutable();
+        for (int i = 0; i < 10; i++) {
+            if (!level.getBlockState(cursor.below()).isAir()) {
+                return new Vec3(pos.x, cursor.getY(), pos.z);
+            }
+            cursor.move(0, -1, 0);
+        }
+        return pos.subtract(0, 1.5, 0); // não achou chão perto - desce um valor fixo mesmo assim
     }
 
     @Override
@@ -71,7 +86,7 @@ public class BarrierEntity extends Entity {
         boolean horizontal = this.entityData.get(HORIZONTAL);
         return horizontal
                 ? EntityDimensions.scalable(2.0f, 0.2f)   // plataforma fina
-                : EntityDimensions.scalable(2.0f, 2.2f);  // parede alta
+                : EntityDimensions.scalable(0.5f, 2.2f);  // parede fina (não mais um "cubo")
     }
 
     /** Faz a barreira participar da colisão física do mundo, como boats/shulkers. */

@@ -49,11 +49,19 @@ public final class SpellEffects {
 
     // ---- Corte ----
 
-    private static final double CUT_HALF_LENGTH = 3.0; // 6 blocos de largura do corte
-    private static final double CUT_DEPTH = 30.0;       // alcance na direção que o jogador mira
-    private static final float CUT_DAMAGE = 12.0f;
+    // Traço curto = corte estreito e longo (mais alcance). Traço longo = corte largo e curto (menos alcance).
+    private static final double MIN_HALF_LENGTH = 1.5; // 3 blocos de largura mínima
+    private static final double MAX_HALF_LENGTH = 6.0; // 12 blocos de largura máxima
+    private static final double MIN_DEPTH = 5.0;
+    private static final double MAX_DEPTH = 13.0;
+    private static final float CUT_DAMAGE = 8.0f;
 
-    public static void castCorte(ServerPlayer player, float angleDegrees) {
+    /** @param lengthFactor 0.0 (traço curto) a 1.0 (traço longo) - controla o trade-off largura/alcance. */
+    public static void castCorte(ServerPlayer player, float angleDegrees, float lengthFactor) {
+        double t = Math.max(0, Math.min(1, lengthFactor));
+        double cutHalfLength = MIN_HALF_LENGTH + (MAX_HALF_LENGTH - MIN_HALF_LENGTH) * t;
+        double cutDepth = MAX_DEPTH - (MAX_DEPTH - MIN_DEPTH) * t;
+
         ServerLevel level = (ServerLevel) player.level();
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
@@ -73,10 +81,10 @@ public final class SpellEffects {
         int samples = 32;
 
         for (int i = 0; i <= samples; i++) {
-            double t = (i / (double) samples - 0.5) * 2 * CUT_HALF_LENGTH;
-            Vec3 basePoint = eye.add(slashDir.scale(t));
+            double t2 = (i / (double) samples - 0.5) * 2 * cutHalfLength;
+            Vec3 basePoint = eye.add(slashDir.scale(t2));
 
-            for (double d = 1.0; d <= CUT_DEPTH; d += 0.5) {
+            for (double d = 1.0; d <= cutDepth; d += 0.5) {
                 Vec3 p = basePoint.add(look.scale(d));
                 BlockPos bp = BlockPos.containing(p.x, p.y, p.z);
                 if (destroyed.add(bp)) {
@@ -90,7 +98,7 @@ public final class SpellEffects {
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, basePoint.x, basePoint.y, basePoint.z, 1, 0, 0, 0, 0);
         }
 
-        AABB region = new AABB(eye, eye.add(look.scale(CUT_DEPTH))).inflate(CUT_HALF_LENGTH + 1);
+        AABB region = new AABB(eye, eye.add(look.scale(cutDepth))).inflate(cutHalfLength + 1);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, region)) {
             if (target == player) continue;
             target.hurt(level.damageSources().playerAttack(player), CUT_DAMAGE);

@@ -27,7 +27,7 @@ import org.joml.Vector3f;
 public class CutDomainEntity extends Entity {
 
     private static final int DURATION_TICKS = 100; // 5 segundos
-    private static final double RADIUS = 3.0;
+    private static final double RADIUS = 5.5; // era 3.0 - +5 blocos de diâmetro
     private static final float DAMAGE_PER_SECOND = 6.0f;
 
     private int age = 0;
