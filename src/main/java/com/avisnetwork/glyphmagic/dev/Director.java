@@ -397,6 +397,7 @@ public final class Director {
             }
 
             clip.each.run();
+            mc.getToasts().clear();
          }
 
          aim(state == 6 ? frame / FPS : 0);

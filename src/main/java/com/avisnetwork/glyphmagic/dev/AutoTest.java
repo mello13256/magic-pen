@@ -273,7 +273,7 @@ public final class AutoTest {
       step(30, () -> PortalEntity.open(caster, PortalEntity.place("Nether", Level.NETHER, new Vec3(20.5, 70, 20.5), 0.0F)));
       step(30, () -> {
          Mob m = EntityType.PIG.create(level);
-         m.moveTo(0.5, floor, 3.75, 0.0F, 0.0F);
+         m.moveTo(0.5, floor, 3.4, 0.0F, 0.0F); // dentro da boca do portal: nao depende de o porco resolver andar
          level.addFreshEntity(m);
          MOBS.add(m);
       });

@@ -32,6 +32,10 @@ public final class Probe {
 
    /** Risca ate a fracao q do i-esimo desenho, saindo do olho dado. */
    public static void stroke(int i, String key, double q, Vec3 eye, float yaw, float pitch, double size) {
+      if (Draw.MARKS.size() > i && Draw.MARKS.get(i).done) {
+         return;
+      }
+
       Draw.hold = true;
       Draw.active = true;
       if (Draw.MARKS.size() <= i) {

@@ -71,22 +71,21 @@ final class Script {
    private static void draws(List<Clip> l) {
       Clip c = field(l, "a1_risco", 6, 12850);
       mage(c, 0, 0, t -> aimAt(c, 0, 1.5, 16));
-      foes(c, 4, 14, 18, 3);
-      strokes(c, "F", 0.6, 1.9, 0, 12);
+      strokes(c, "F", 0.6, 1.9, 0, 14);
       c.cam = move(c, 6, -1.7, 1.75, 4.6, 0.1, 1.55, 0, -1.0, 1.7, 3.7, 0.05, 1.6, 0, 42, 42);
 
       Clip d = field(l, "a2_fogo", 6, 12850);
       mage(d, 0, 0, t -> aimAt(d, 0, 1.0, 15));
       foes(d, 7, 13, 17, 4);
-      strokes(d, "F", 0.3, 1.2, 0, 12);
+      strokes(d, "F", 0.3, 1.2, 0, 15);
       release(d, 2.0);
       d.cam = move(d, 6, 1.5, 2.1, -2.6, -0.2, 1.6, 8, 1.1, 2.0, -1.6, -0.2, 1.5, 10, 62, 58);
 
       Clip e = field(l, "a3_dragao", 7, 12950);
       mage(e, 0, 0, t -> aimAt(e, 0, 1.0, 22));
       foes(e, 9, 16, 24, 5);
-      strokes(e, "F", 0.2, 0.5, -17, 11);
-      strokes(e, "F", 0.8, 0.5, 13, 11);
+      strokes(e, "F", 0.2, 0.5, -17, 13);
+      strokes(e, "F", 0.8, 0.5, 15, 13);
       release(e, 1.7);
       e.cam = move(e, 7, -1.9, 1.5, -2.9, 0.4, 2.1, 8, -3.4, 1.6, -5.2, 0, 3.0, 14, 66, 72);
 
@@ -110,28 +109,23 @@ final class Script {
       cam(l, (c, t, s) -> set(c, s, 7 - t * 0.6, 1.1, 5, 0, 6.5, 16, 78));
       spell(l, "b_GT", "GT", 4, 12700, 8, 6, 12, 2, 0, 12);
       cam(l, (c, t, s) -> set(c, s, 3.4, 1.3, 15.5 + t * 0.6, -0.3, 1.8, 2, 66));
-      spell(l, "b_LLL", "LLL", 6, 13000, 14, 14, 24, 7, 0, 18);
-      cam(l, (c, t, s) -> set(c, s, -11 + t * 0.5, 1.4, 1, 0, 9 - ease((t - 1.2) / 1.2) * 4.5, 18, 80));
+      spell(l, "b_LLL", "LLL", 6, 12900, 14, 14, 24, 7, 0, 18);
+      cam(l, (c, t, s) -> set(c, s, -15 + t * 0.6, 1.5, -3, 0, 12.5 - ease((t - 1.5) / 0.8) * 5, 18, 84));
       spell(l, "b_TT", "TT", 4, 12800, 6, 11, 14, 2, 0, 12.5);
       cam(l, (c, t, s) -> set(c, s, 8, 1.4, 5 + t, 0, 4.4, 12.5, 72));
-      spell(l, "b_GA", "GA", 6, 13400, 9, 16, 24, 6, 0, 20);
-      cam(l, (c, t, s) -> set(c, s, -2.6 + t * 0.5, 1.2, 5.4, 0, 2.6, -0.5, 66));
+      spell(l, "b_GA", "GA", 6, 13000, 9, 16, 24, 6, 0, 20);
+      cam(l, (c, t, s) -> set(c, s, -4.6 + t * 0.4, 2.2, -5.5, 0.4, 2.4, 6, 70));
       spell(l, "b_FV", "FV", 7, 13200, 12, 8, 26, 5, 0, 24);
       cam(l, (c, t, s) -> set(c, s, 10, 2.0, 4 + t * 1.8, 0, 4.2, 5 + t * 2.4, 72));
       spell(l, "b_FL", "FL", 5, 13500, 10, 12, 30, 3, 0, 26);
       cam(l, (c, t, s) -> set(c, s, -9 + t * 0.7, 2.0, 7, 0, 2.0, 6.5, 74));
-      spell(l, "b_AAA", "AAA", 8, 13000, 14, 14, 26, 8, 0, 20);
-      cam(l, (c, t, s) -> set(c, s, -14, 1.5, 2 + t * 0.7, 0, 9.5 - ease((t - 4.2) / 0.9) * 4, 20, 84));
+      spell(l, "b_AAA", "AAA", 8, 12600, 14, 14, 26, 8, 0, 20);
+      cam(l, (c, t, s) -> set(c, s, -10, 1.5, 6 + t * 0.6, 0, 10 - ease((t - 4.4) / 0.8) * 4.5, 20, 84));
       Clip v = spell(l, "b_VVV", "VVV", 5, 12700, 10, 10, 18, 5, 0, 14);
       cam(l, (c, t, s) -> set(c, s, 7 - t * 0.6, 2.2, 5.5, 0, 2.2, 14, 68));
-      spell(l, "b_RV", "RV", 6, 13400, 9, 5, 10, 8, 0, 14);
-      cam(l, (c, t, s) -> {
-         double a = 0.6 + t * 0.35;
-         set(c, s, Math.sin(a) * 11, 2.6, -Math.cos(a) * 11, 0, 2.6, 0, 74);
-      });
-      spell(l, "b_TL", "TL", 6, 13300, 6, 12, 18, 5, 0, 14);
-      cam(l, (c, t, s) -> set(c, s, 2.4 - t * 0.35, 0.9, 9.0 - t * 0.4, 0, 2.7, 3, 70));
-      spell(l, "b_LA", "LA", 7, 18000, 14, 12, 24, 9, 0, 18);
+      spell(l, "b_TL", "TL", 6, 13000, 6, 24, 29, 6, 0, 14);
+      cam(l, (c, t, s) -> set(c, s, 3.4 - t * 0.5, 0.9, 8.5 - t * 0.35, 0, 2.9, 3, 74));
+      spell(l, "b_LA", "LA", 7, 13350, 14, 12, 24, 9, 0, 18);
       cam(l, (c, t, s) -> set(c, s, 9, 1.5, -1 + t * 0.6, 0, 7, 18, 80));
       spell(l, "b_FA", "FA", 7, 13100, 12, 12, 24, 8, 0, 18);
       cam(l, (c, t, s) -> set(c, s, -8, 1.4, 0 + t * 0.5, 0, 7, 18, 82));
@@ -139,28 +133,24 @@ final class Script {
       cam(l, (c, t, s) -> set(c, s, 9 - t * 0.6, 1.4, 4, 0, 5, 16, 74));
       spell(l, "b_TS", "TS", 5, 13600, 8, 9, 15, 4, 0, 12);
       cam(l, (c, t, s) -> set(c, s, -4.5, 1.0, 5 + t * 0.4, 0, 1.6, 12, 66));
-      spell(l, "b_VT", "VT", 7, 12700, 8, 10, 18, 4, 0, 14);
-      cam(l, (c, t, s) -> set(c, s, -5 + t * 0.5, 1.8, -4, 0, 1.8, 3, 70));
       spell(l, "b_GG", "GG", 4, 12800, 8, 10, 22, 2, 0, 20);
       cam(l, (c, t, s) -> set(c, s, 5, 1.5, 3 + t, 0, 1.8, 14, 68));
-      spell(l, "b_VV", "VV", 4, 12700, 8, 9, 14, 6, 0, 12);
-      cam(l, (c, t, s) -> set(c, s, 4, 1.5, 19, 0, 1.8, 4, 66));
    }
 
    private static void extras(List<Clip> l) {
-      Clip c = field(l, "c_laco", 8, 12500);
+      Clip c = field(l, "c_laco", 8, 12750);
       mage(c, 0, 0, t -> t < 0.6 ? new double[]{0, 4} : t < 4.6 ? new double[]{Math.sin((t - 0.6) * 2.9) * 58, -10 - 13 * Math.cos((t - 0.6) * 5.8)} : aimAt(c, 0, 1.0, 16));
-      foes(c, 12, 6, 9, 9);
+      foes(c, 9, 6.5, 8.5, 8, false);
       Runnable old = c.setup;
       c.setup = () -> {
          old.run();
          Mob cow = EntityType.COW.create(Director.me().serverLevel());
-         put(c, cow, 0, 4.5);
+         put(c, cow, 0, 7);
          calm(cow, 400);
       };
-      c.cue(0.3, () -> cast(c, Director.me(), "A", 0, 0.7, 4.5));
+      c.cue(0.3, () -> cast(c, Director.me(), "A", 0, 0.7, 7));
       c.cue(5.2, () -> Director.server(() -> Lasso.hurl(Director.me())));
-      c.cam = move(c, 8, -4.5, 3.2, -5.5, 0, 2.2, 6, -3, 2.6, -6.2, 0, 2.2, 8, 74, 74);
+      c.cam = move(c, 8, -3.2, 3.6, -5.0, 0, 2.0, 7, -2, 3.0, -5.6, 0, 2.2, 8, 72, 72);
 
       Clip p = field(l, "c_portal", 7, 12700);
       p.pre = 260;
@@ -200,11 +190,11 @@ final class Script {
       q.hud = true;
       double[] base = {0, 3};
       mage(q, 0, 0, t -> t > 1.0 && t < 1.7 ? tip("G", (t - 1.0) / 0.6, -11, 11, base) : t >= 1.7 && t < 1.95 ? new double[]{8, 3} : t >= 1.95 && t < 2.9 ? tip("T", (t - 1.95) / 0.85, 13, 11, base) : base);
-      foes(q, 7, 9, 14, 3);
+      foes(q, 7, 13, 17, 4);
       q.cue(0.3, () -> Probe.key(true));
       strokes(q, "G", 1.0, 0.6, -11, 11);
       strokes(q, "T", 1.95, 0.85, 13, 11);
-      release(q, 3.5);
+      release(q, 3.2);
       q.cam = (t, s) -> {
          s.self = true;
          s.fov = 75;
@@ -213,42 +203,43 @@ final class Script {
 
    private static void story(List<Clip> l) {
       String[] n = {"vento", "terra", "gelo", "raio", "luz", "sombra", "arcano", "fogo"};
-      int[] time = {12600, 1000, 12900, 18000, 500, 13600, 18000, 13000};
+      int[] time = {12600, 1000, 12800, 13300, 500, 13500, 18000, 13000};
       for (int i = 0; i < n.length; i++) {
          Clip c = shrine(l, "s_" + n[i], n[i], 4, time[i]);
          int k = i;
          c.cam = (t, s) -> {
             double a = 0.7 + k * 0.9 + t * 0.16;
-            set(c, s, Math.sin(a) * 19, 6.5 - t * 0.5, Math.cos(a) * 19, 0, 3.6, 0, 68);
+            double up = n[k].equals("sombra") ? 7 : 0;
+            set(c, s, Math.sin(a) * 19, 6.5 + up - t * 0.5, Math.cos(a) * 19, 0, 3.6 + up * 0.2, 0, 68);
          };
       }
 
-      Clip g = shrine(l, "s_guardiao", "gelo", 6, 13300);
-      mage(g, 0, -9, t -> aimAt(g, 0, 5, 9));
-      g.cue(0.3, () -> Director.server(() -> Story.altar(Director.me(), g.at.above(3), 1)));
-      g.cam = move(g, 6, -2.2, 3.0, -13.5, 0, 5.2, 0, -1.4, 2.7, -12, 0, 5.6, 0, 66, 66);
+      Clip g = shrine(l, "s_guardiao", "arcano", 6, 13300);
+      mage(g, 0, -11, t -> aimAt(g, 0, 5, 11));
+      g.cue(0.3, () -> Director.server(() -> Story.altar(Director.me(), g.at.above(3), 7)));
+      g.cam = move(g, 6, -4.0, 3.4, -9.5, 0, 5.4, 0, -2.6, 3.0, -7.5, 0, 6.0, 0, 66, 62);
 
       Clip t = shrine(l, "s_torre", "torre", 5, 12700);
-      t.cam = (x, s) -> set(t, s, 26 - x * 1.5, 6 + x * 2.4, -26, 0, 14 + x, 0, 70);
+      t.cam = (x, s) -> set(t, s, 27 - x * 1.6, 19 + x * 1.6, -27, 0, 22 + x * 0.6, 0, 70);
 
       Clip v = shrine(l, "s_cidadela", "cidadela", 7, 13300);
-      v.cam = move(v, 7, 7, 5, -58, 0, 9, 0, 1, 12, -36, 0, 7, 0, 66, 66);
+      v.cam = move(v, 7, -11, 6, -60, 0, 10, 0, -3, 15, -34, 0, 7, 0, 66, 66);
 
-      Clip u = shrine(l, "s_nulo", "cidadela", 7, 14200);
+      Clip u = shrine(l, "s_nulo", "cidadela", 7, 13700);
       mage(u, 0, -13, x -> aimAt(u, 0, 6, 13));
       u.cue(0.3, () -> Director.server(() -> Story.altar(Director.me(), u.at.above(3), 8)));
       u.cam = move(u, 7, 1.2, 2.2, -10.5, 0, 6.0, 0, 0.4, 3.4, -6.6, 0, 6.6, 0, 62, 52);
 
       String[][] f = {{"n_estrelas", "LA", "0"}, {"n_buraco", "SA", "0"}, {"n_meteoros", "FA", "0"}};
       for (String[] a : f) {
-         Clip c = shrine(l, a[0], "cidadela", 6, 14200);
+         Clip c = shrine(l, a[0], "cidadela", 6, 13150);
          mage(c, 0, -13, x -> aimAt(c, 0, 5, 13));
          boss(c);
          c.cue(0.3, () -> cast(c, nulo(), a[1], 0, 1, -13));
-         c.cam = (x, s) -> set(c, s, 3.0 - x * 0.3, 1.9, -18, 0, 5, 0, 74);
+         c.cam = (x, s) -> set(c, s, 3.2 - x * 0.3, 5.0, -18, 0, 5.2, 0, 74);
       }
 
-      Clip r = shrine(l, "n_espelho", "cidadela", 6, 14200);
+      Clip r = shrine(l, "n_espelho", "cidadela", 6, 13150);
       mage(r, 0, -10, x -> aimAt(r, 0, 5, 10));
       boss(r);
       r.cue(0.1, () -> cast(r, Director.me(), "GL", 0, 5, 0));
@@ -257,10 +248,10 @@ final class Script {
          r.cue(1.0 + i * 0.45, () -> cast(r, nulo(), id, 0, 1.2, -10));
       }
 
-      r.cam = (x, s) -> set(r, s, -8 + x * 0.5, 2.0, -13, 0.5, 3.0, -5, 72);
+      r.cam = (x, s) -> set(r, s, -7.5 + x * 0.5, 4.6, -14, 0.5, 4.4, -5, 70);
 
-      Clip w = shrine(l, "n_asas", "cidadela", 7, 14200);
-      mage(w, 0, -16, x -> new double[]{0, 0});
+      Clip w = shrine(l, "n_asas", "cidadela", 7, 12900);
+      mage(w, 0, -14, x -> new double[]{0, 0});
       boss(w);
       w.cue(0, () -> cast(w, Director.me(), "VL", 0, 3, 0));
       Runnable each = w.each;
@@ -271,7 +262,7 @@ final class Script {
             double a = Math.PI - x * 0.75;
             LocalPlayer p = Minecraft.getInstance().player;
             p.getAbilities().flying = true;
-            Vec3 b = w.w(Math.sin(a) * 15, 2 + Math.min(9, x * 3.2), Math.cos(a) * 15), n0 = w.w(Math.sin(a - 0.02) * 15, 0, Math.cos(a - 0.02) * 15);
+            Vec3 b = w.w(Math.sin(a) * 14, 3 + Math.min(7, x * 3.2), Math.cos(a) * 14), n0 = w.w(Math.sin(a - 0.02) * 14, 0, Math.cos(a - 0.02) * 14);
             Vec3 d = n0.subtract(b);
             p.setPos(b.x, b.y, b.z);
             turn(p, (float)Math.toDegrees(Math.atan2(-d.x, d.z)), 4);
@@ -287,12 +278,12 @@ final class Script {
       }
 
       w.cam = (x, s) -> {
-         double a = Math.PI - Math.max(0, x - 0.6) * 0.75 + 0.5;
-         set(w, s, Math.sin(a) * 19, 3 + Math.min(9, Math.max(0, x - 0.6) * 3.2), Math.cos(a) * 19, 0, 0, 0, 72);
-         s.look = Minecraft.getInstance().player.position().add(0, 1.2, 0).lerp(w.w(0, 5, 0), 0.25);
+         double a = Math.PI - Math.max(0, x - 0.6) * 0.75 + 0.42;
+         set(w, s, Math.sin(a) * 13, 4.4 + Math.min(7, Math.max(0, x - 0.6) * 3.2), Math.cos(a) * 13, 0, 0, 0, 74);
+         s.look = Minecraft.getInstance().player.position().add(0, 1.2, 0).lerp(w.w(0, 5, 0), 0.22);
       };
 
-      Clip z = shrine(l, "n_fim", "cidadela", 7, 14200);
+      Clip z = shrine(l, "n_fim", "cidadela", 7, 13150);
       mage(z, 0, -14, x -> aimAt(z, 0, 2, 14));
       boss(z);
       strokes(z, "L", 0.2, 0.35, -27, 9);
@@ -301,7 +292,7 @@ final class Script {
       release(z, 1.6);
       z.cam = (x, s) -> {
          double k = ease((x - 1.5) / 1.4);
-         set(z, s, 1.0 + k * 3, 2.0, -17 - k * 4, 0, 4 + k * 5, 0, 68 + k * 12);
+         set(z, s, 1.2 + k * 1.6, 4.8 - k * 0.6, -17.6, 0, 5 + k * 5, 0, 68 + k * 20);
       };
 
       Clip h = field(l, "z_final", 10, 13500);
@@ -460,10 +451,14 @@ final class Script {
 
    private static ItemStack robe(Item i) {
       ItemStack s = new ItemStack(i);
-      s.getOrCreateTagElement("display").putInt("color", 0x3A1C66);
+      s.getOrCreateTagElement("display").putInt("color", 0x6A35C8);
+      if (i != Items.LEATHER_CHESTPLATE && i != Items.LEATHER_LEGGINGS) {
+         return s;
+      }
+
       CompoundTag t = new CompoundTag();
       t.putString("material", "minecraft:gold");
-      t.putString("pattern", "minecraft:silence");
+      t.putString("pattern", "minecraft:sentry");
       s.getOrCreateTag().put("Trim", t);
       return s;
    }
@@ -486,6 +481,10 @@ final class Script {
 
    /** Uma horda que marcha na direcao do mago. */
    private static void foes(Clip c, int n, double z0, double z1, double wide) {
+      foes(c, n, z0, z1, wide, true);
+   }
+
+   private static void foes(Clip c, int n, double z0, double z1, double wide, boolean march) {
       Runnable before = c.setup;
       c.setup = () -> {
          before.run();
@@ -512,7 +511,7 @@ final class Script {
             FOES.add(m);
          }
       };
-      for (double s = 0; s < c.frames / 30.0; s += 0.5) {
+      for (double s = 0; march && s < c.frames / 30.0; s += 0.5) {
          c.cue(s, () -> Director.server(() -> {
             Vec3 p = c.w(0, 0, 0);
             for (Mob m : FOES) {
@@ -579,7 +578,7 @@ final class Script {
       c.each = () -> {
          before.run();
          double q = (Director.sec() - from) / dur;
-         if (q >= 0 && q < 1 + 0.5 / dur) {
+         if (q >= 0 && q < 1 + 0.12 / dur) {
             LocalPlayer p = Minecraft.getInstance().player;
             Probe.stroke(i, key, Math.min(1, q < 1 ? q * q * (3 - 2 * q) : 1), p.getEyePosition(), c.yaw() + (float)off, -4, size);
          }
