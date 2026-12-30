@@ -526,10 +526,9 @@ public final class TomeScreen extends Screen {
          Minecraft mc = Minecraft.getInstance();
          mc.setScreen(new net.minecraft.client.gui.screens.controls.KeyBindsScreen(this, mc.options));
       });
-      double cy = this.bottom() - 40;
+      double cy = this.bottom() - 26;
       this.g.fill((int)r, (int)cy - 6, (int)(r + w), (int)cy - 5, this.al(0x80E8C27A));
       Ui.center(this.g, "Glyph Magic, criado por Meln", r + w / 2, cy + 2, this.al(INK), (float)Math.min(1, w / this.font.width("Glyph Magic, criado por Meln")));
-      this.text(r, cy + 17, w, "A partir do Drawn Magic, de ZombieFighter, com permissão.", SOFT, 0.75F);
    }
 
    // ---- cliques ----

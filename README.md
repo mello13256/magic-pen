@@ -2,7 +2,7 @@
 
 Mod de magia para Minecraft 1.20.1 (Forge 47.2+). Você risca o ar com a mira e a magia sai.
 
-Continuação, com permissão, do Drawn Magic (Glyphcast) do ZombieFighter.
+Criado por Meln.
 
 ## Como joga
 
