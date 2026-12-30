@@ -241,7 +241,7 @@ public final class Fxs {
          case FxMsg.ORB -> {
             Vec3 at = helix(v, v.pos, 0);
             int style = (int)m.p == 6 ? 0 : (int)m.p;
-            int n = m.p == 6 ? 10 : move.lengthSqr() > 0.01 ? 4 : 1;
+            int n = m.p == 6 ? 10 : move.lengthSqr() > 0.01 ? m.size < 0.8 ? 2 : 4 : 1;
             for (int i = 0; i < n; i++) {
                Vec3 p = m.p == 6 ? at.add(Dust.ball(m.size * 0.6 * Math.min(1, v.age / 60.0))) : at.subtract(move.scale(Dust.RND.nextDouble())).add(Dust.ball(m.size * 0.22));
                Dust.puff(style, p, move.scale(0.08).add(Dust.ball(0.03)), 0.7 + m.size * 0.6, m.c1, m.c2);
@@ -253,7 +253,7 @@ public final class Fxs {
          }
          case FxMsg.DRAGON -> {
             v.trail.add(0, v.pos);
-            while (v.trail.size() > 26) {
+            while (v.trail.size() > 22) {
                v.trail.remove(v.trail.size() - 1);
             }
 
@@ -533,7 +533,7 @@ public final class Fxs {
             double k = ease(age / 14);
             Shade.begin(Shade.WHIRL, t, v.seed, 1, 1, m.c1, m.c2, m.c1 == 0xFF6A14 ? 0.35 : 0.45, 0, 0, 0);
             for (int layer = 0; layer < 2; layer++) {
-               windy = out * (layer == 0 ? 1 : 0.7) * k;
+               windy = out * (layer == 0 ? 1 : 0.7) * k * (Shade.cam.subtract(at).horizontalDistance() < m.size * 1.3 ? 0.2 : 1);
                int N = 20, H = 7;
                for (int j = 0; j < H; j++) {
                   for (int i = 0; i < N; i++) {
@@ -862,21 +862,44 @@ public final class Fxs {
          l.set(0, v.old.lerp(v.pos, pt));
       }
 
-      Shade.begin(Shade.BEAM, t, v.seed, 1, 0.9 * fade, v.m.c1, v.m.c2);
-      Shade.ribbon(smooth(l), 0.95, 0.10, 0, 0.7);
+      int main = v.m.c1, extra = v.m.c2;
+      List<Vec3> body = smooth(l);
+      Shade.begin(Shade.BEAM, t, v.seed, 1, 0.35 * fade, main, extra);
+      Shade.ribbon(body, 0.9, 0.10, 0, 0.7);
       Shade.end();
-      for (int i = l.size() - 1; i >= 1; i--) {
-         double q = 1 - i / (double)l.size();
-         Shade.begin(Shade.FIRE, t + i * 0.3, v.seed + i, 1, fade, v.m.c1, i % 3 == 0 ? v.m.c2 : 0xFFD978);
-         Shade.board(l.get(i), 0.25 + 0.75 * q);
-         Shade.end();
+      // gomos do corpo: um e outro com a cor da carga, espacados pela distancia
+      double walked = 0;
+      int n = 0;
+      for (int i = 1; i < body.size(); i++) {
+         walked += body.get(i).distanceTo(body.get(i - 1));
+         if (walked > 0.62) {
+            walked = 0;
+            n++;
+            double q = 1 - i / (double)body.size();
+            Shade.begin(Shade.FIRE, t + n * 0.3, v.seed + n, 1, 0.62 * fade, n % 2 == 0 ? extra : main, n % 2 == 0 ? Dust.mix(extra, 0xFFFFFF, 0.55) : 0xFFC860);
+            Shade.board(body.get(i), 0.22 + 0.62 * q);
+            Shade.end();
+         }
       }
+
+      // barbatanas ao longo da espinha
+      Shade.begin(Shade.FLAKE, t, v.seed, 1, fade, 0, 0);
+      for (int i = 3; i < body.size() - 3; i += 4) {
+         double q = 1 - i / (double)body.size();
+         Vec3 along = body.get(i - 1).subtract(body.get(i + 1));
+         if (along.lengthSqr() > 1.0E-4) {
+            Vec3 dd = along.normalize();
+            blade(body.get(i), Shade.side(dd).cross(dd).normalize().add(dd.scale(-0.8)), dd, 0.13 + 0.10 * q, 0.35 + 0.6 * q, Dust.mix(extra, 0xFFE6B0, 0.35));
+         }
+      }
+
+      Shade.end();
 
       Vec3 h = l.get(0), d = h.subtract(l.get(1));
       d = d.lengthSqr() < 1.0E-5 ? new Vec3(0, 0, 1) : d.normalize();
       Vec3 s = Shade.side(d), u = s.cross(d).normalize();
-      Shade.begin(Shade.FIRE, t * 1.4, v.seed, 1, fade, v.m.c1, 0xFFE9A8);
-      Shade.board(h, 1.35);
+      Shade.begin(Shade.FIRE, t * 1.4, v.seed, 1, 0.75 * fade, main, 0xFFD070);
+      Shade.board(h, 1.05);
       Shade.end();
       // focinho, mandibula, chifres e barbatanas: laminas de chama solida
       Shade.begin(Shade.FLAKE, t, v.seed, 1, fade, 0, 0);

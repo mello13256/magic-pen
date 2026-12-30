@@ -158,19 +158,37 @@ public final class Story {
 
    // ---- lugares ----
 
+   /** Centro da estrutura mais proxima (ela pode nascer girada, entao vale a caixa dela), ou null. */
+   public static BlockPos locate(ServerLevel l, BlockPos from, String name, int range) {
+      try {
+         var reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE);
+         Holder<Structure> h = reg.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, GlyphMagic.id(name)));
+         Pair<BlockPos, Holder<Structure>> r = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(h), from, range, false);
+         if (r == null) {
+            return null;
+         }
+
+         var chunk = l.getChunk(r.getFirst().getX() >> 4, r.getFirst().getZ() >> 4, net.minecraft.world.level.chunk.ChunkStatus.STRUCTURE_STARTS);
+         var start = chunk.getStartForStructure(h.value());
+         if (start == null || !start.isValid()) {
+            return r.getFirst();
+         }
+
+         BlockPos c = start.getBoundingBox().getCenter();
+         return new BlockPos(c.getX(), start.getBoundingBox().minY() + 7, c.getZ());
+      } catch (RuntimeException e) {
+         GlyphMagic.LOGGER.warn("Busca de estrutura falhou", e);
+         return null;
+      }
+   }
+
    /** Procura o santuario mais proximo no mundo; se estiver longe demais, ergue um por perto. */
    static CompoundTag seek(ServerPlayer p, int rune) {
       ServerLevel l = p.server.overworld();
       BlockPos from = p.level() == l ? p.blockPosition() : l.getSharedSpawnPos();
-      try {
-         var reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE);
-         Holder<Structure> h = reg.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, GlyphMagic.id(NAMES[rune])));
-         Pair<BlockPos, Holder<Structure>> r = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(h), from, 26, false);
-         if (r != null && Math.hypot(r.getFirst().getX() - from.getX(), r.getFirst().getZ() - from.getZ()) < 560.0) {
-            return PortalEntity.place(NAMES[rune], l.dimension(), Vec3.atBottomCenterOf(r.getFirst()).add(rune == 8 ? 23 : 12, 0.0, rune == 8 ? 23 : 12), 0.0F);
-         }
-      } catch (RuntimeException e) {
-         GlyphMagic.LOGGER.warn("Busca do santuario falhou, vou erguer um", e);
+      BlockPos near = locate(l, from, NAMES[rune], 26);
+      if (near != null && Math.hypot(near.getX() - from.getX(), near.getZ() - from.getZ()) < 560.0) {
+         return PortalEntity.place(NAMES[rune], l.dimension(), Vec3.atBottomCenterOf(near), 0.0F);
       }
 
       BlockPos at = build(l, from, rune, 150, 230);

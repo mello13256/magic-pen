@@ -169,7 +169,7 @@ final class Dust {
       for (P p : ALL) {
          double t = (p.age + pt) / p.life;
          if (p.kind == 0) {
-            Shade.tint(mix(p.c1, p.c2, t), Math.min(1, (1 - t) * 2) * near(p, 0.5));
+            Shade.tint(mix(p.c1, p.c2, t), 0.75 * Math.min(1, (1 - t) * 2) * near(p, 0.8));
             Shade.board(at(p, pt), p.size * 1.7 * (1 - t * 0.5));
          } else if (p.kind == 1) {
             Shade.tint(mix(p.c1, p.c2, t), Math.min(1, (1 - t) * 2) * near(p, 0.3));

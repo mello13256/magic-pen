@@ -85,22 +85,19 @@ public final class AutoTest {
       int bad = 0;
       for (String n : List.of("fogo", "gelo", "raio", "vento", "terra", "luz", "sombra", "arcano", "torre", "cidadela")) {
          long t = System.currentTimeMillis();
-         var reg = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-         var h = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, GlyphMagic.id(n)));
-         var r = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(h), l.getSharedSpawnPos(), 60, false);
+         net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.locate(l, l.getSharedSpawnPos(), n, 60);
          String s = "nao achei";
          boolean ok = false;
-         if (r != null) {
-            net.minecraft.core.BlockPos at = r.getFirst();
+         if (at != null) {
             net.minecraft.core.BlockPos altar = null;
             int near = 999, far = -999;
-            for (int x = -1; x <= 4; x++) {
-               for (int z = -1; z <= 4; z++) {
+            for (int x = -3; x <= 3; x++) {
+               for (int z = -3; z <= 3; z++) {
                   l.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
                }
             }
 
-            for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(at.getX() - 16, 40, at.getZ() - 16, at.getX() + 64, 250, at.getZ() + 64)) {
+            for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(at.getX() - 3, 40, at.getZ() - 3, at.getX() + 3, 250, at.getZ() + 3)) {
                if (l.getBlockState(q).is(n.equals("torre") ? net.minecraft.world.level.block.Blocks.ENCHANTING_TABLE : com.avisnetwork.glyphmagic.world.Things.ALTAR.get())) {
                   altar = q.immutable();
                }
@@ -116,7 +113,7 @@ public final class AutoTest {
 
                int floor = altar.getY() - (n.equals("torre") ? 20 : 3);
                s = "altar=" + altar.toShortString() + " piso=" + floor + " terreno em volta " + near + ".." + far + " deslocamento=" + (altar.getX() - at.getX()) + "," + (altar.getZ() - at.getZ());
-               ok = floor >= near - 6 && floor <= far + 6;
+               ok = floor >= near - 6 && floor <= far + 6 && Math.abs(altar.getY() - at.getY()) < 25;
             } else {
                s = "sem altar perto de " + at.toShortString();
             }

@@ -229,8 +229,11 @@ vec4 hole() {
             float qr = length(q);
             if (qr > 2.3 && qr < 7.0) {
                 float a = atan(dot(q, uy), dot(q, ux));
-                float turn = FxTime * 9.0 / pow(qr, 1.4);
-                float band = fbm(vec3(cos(a + turn) * qr * 0.9, sin(a + turn) * qr * 0.9, qr * 1.9 + FxSeed));
+                // o disco gira mais rapido por dentro; duas fases se revezam para nunca enrolar demais
+                float k1 = mod(FxTime, 5.0), k2 = mod(FxTime + 2.5, 5.0), sp = 7.0 / pow(qr, 1.4);
+                float b1 = fbm(vec3(cos(a + k1 * sp) * qr * 0.9, sin(a + k1 * sp) * qr * 0.9, qr * 1.9 + FxSeed));
+                float b2 = fbm(vec3(cos(a + k2 * sp) * qr * 0.9, sin(a + k2 * sp) * qr * 0.9, qr * 1.9 + FxSeed + 5.0));
+                float band = mix(b1, b2, abs(k1 / 2.5 - 1.0));
                 float dens = smoothstep(2.3, 2.9, qr) * smoothstep(7.0, 3.4, qr) * smoothstep(0.2, 0.72, band);
                 float dop = 1.0 + 0.7 * dot(normalize(cross(nrm, q)), vec3(1.0, 0.0, 0.0));
                 float heat = clamp(1.15 - (qr - 2.3) / 4.0, 0.0, 1.0);

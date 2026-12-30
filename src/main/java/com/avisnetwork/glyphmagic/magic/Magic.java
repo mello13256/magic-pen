@@ -76,7 +76,7 @@ public final class Magic {
    private static void flourish(Cast c) {
       Vec3 at = c.eye.add(c.look.scale(2.6));
       Rune r = c.f.main();
-      new Fx(FxMsg.CIRCLE, at).to(c.look).size(0.55 + 0.16 * c.f.level()).p(2 + c.f.level()).color(c.f.c1(), c.f.c2()).life(9 + 3 * c.f.level()).send(c.level);
+      new Fx(FxMsg.CIRCLE, at).to(c.look).size(0.55 + 0.16 * c.f.level()).p(2 + c.f.level()).color(c.f.c1(), c.f.c2()).life(8 + 2 * c.f.level()).send(c.level);
       switch (r) {
          case FOGO -> Fx.sound(c.level, c.eye, SoundEvents.FIRECHARGE_USE, 0.7, 1.2);
          case GELO -> Fx.sound(c.level, c.eye, SoundEvents.GLASS_PLACE, 1.0, 1.5);

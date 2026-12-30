@@ -156,11 +156,16 @@ public final class ClientAutoTest {
       Shots.magic(ClientAutoTest::scene);
       // dragao de longe, arsenal por tras
       step(8, () -> arena(EntityType.HUSK, 4, 6.0F));
-      step(10, () -> server(() -> {
-         me().connection.teleport(0.5, floor, -14.0, 0.0F, -2.0F);
-         me().server.execute(() -> cast("FF"));
-      }));
-      shot("n_dragao");
+      for (String d : List.of("FF", "FFG", "FFS")) {
+         step(8, () -> arena(EntityType.HUSK, 4, 6.0F));
+         step(12, () -> server(() -> {
+            me().connection.teleport(0.5, floor, -20.0, 0.0F, 0.0F);
+            me().server.execute(() -> cast(Formula.all().stream().filter(f -> f.id.equals(d)).findFirst().get().id));
+            me().server.execute(() -> me().connection.teleport(-9.0, floor + 2, -8.0, -75.0F, 6.0F));
+         }));
+         shot("n_dragao_" + d);
+      }
+
       step(12, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
       step(10, () -> arena(EntityType.HUSK, 4, 10.0F));
       step(14, () -> cast("GA"));

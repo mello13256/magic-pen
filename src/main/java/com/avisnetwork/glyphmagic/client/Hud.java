@@ -50,7 +50,14 @@ public final class Hud {
                LINES.remove(5);
             }
          }
-         case "fala" -> t.getList("l", net.minecraft.nbt.Tag.TAG_STRING).forEach(s -> SPEECH.add(s.getAsString()));
+         case "fala" -> {
+            if (SPEECH.size() > 3) {
+               SPEECH.clear();
+               speechAge = 0;
+            }
+
+            t.getList("l", net.minecraft.nbt.Tag.TAG_STRING).forEach(s -> SPEECH.add(s.getAsString()));
+         }
          case "runa" -> {
             Rune r = Rune.ALL[t.getInt("r")];
             announce("Runa de " + r.title, "Desenhe " + r.how, r.c1);
