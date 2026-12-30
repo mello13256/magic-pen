@@ -128,7 +128,7 @@ public final class ShieldBubbleRenderer {
    }
 
    private static void sphere(VertexConsumer b, Matrix4f m, float r, float time, float intensity, float camX, float camY, float camZ, boolean bothSides) {
-      int rgb = Spell.SHIELD.color();
+      int rgb = Spell.ESPELHO.color();
       float cr = (rgb >> 16 & 0xFF) / 255.0F;
       float cg = (rgb >> 8 & 0xFF) / 255.0F;
       float cb = (rgb & 0xFF) / 255.0F;

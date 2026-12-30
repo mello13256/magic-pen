@@ -6,7 +6,6 @@ import com.avisnetwork.glyphmagic.magic.Formula;
 import com.avisnetwork.glyphmagic.magic.MagicEngine;
 import com.avisnetwork.glyphmagic.network.CastSpellMessage;
 import com.avisnetwork.glyphmagic.compat.McServer;
-import com.avisnetwork.glyphmagic.entity.SpellProjectile;
 import com.avisnetwork.glyphmagic.platform.Platform;
 import com.avisnetwork.glyphmagic.registry.ModContent;
 import java.util.HashMap;
