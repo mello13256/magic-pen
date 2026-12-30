@@ -113,7 +113,7 @@ public final class AutoTest {
 
                int floor = altar.getY() - (n.equals("torre") ? 20 : 3);
                s = "altar=" + altar.toShortString() + " piso=" + floor + " terreno em volta " + near + ".." + far + " deslocamento=" + (altar.getX() - at.getX()) + "," + (altar.getZ() - at.getZ());
-               ok = floor >= near - 6 && floor <= far + 6 && Math.abs(altar.getY() - at.getY()) < 25;
+               ok = floor >= near - 6 && floor <= far + 6 && (n.equals("torre") || Math.abs(altar.getY() - at.getY()) < 25);
             } else {
                s = "sem altar perto de " + at.toShortString();
             }

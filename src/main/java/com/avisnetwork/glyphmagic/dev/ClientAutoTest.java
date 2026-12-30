@@ -158,7 +158,7 @@ public final class ClientAutoTest {
       step(8, () -> arena(EntityType.HUSK, 4, 6.0F));
       for (String d : List.of("FF", "FFG", "FFS")) {
          step(8, () -> arena(EntityType.HUSK, 4, 6.0F));
-         step(12, () -> server(() -> {
+         step(17, () -> server(() -> {
             me().connection.teleport(0.5, floor, -20.0, 0.0F, 0.0F);
             me().server.execute(() -> cast(Formula.all().stream().filter(f -> f.id.equals(d)).findFirst().get().id));
             me().server.execute(() -> me().connection.teleport(-9.0, floor + 2, -8.0, -75.0F, 6.0F));

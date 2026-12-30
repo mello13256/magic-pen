@@ -257,9 +257,9 @@ public final class Fxs {
                v.trail.remove(v.trail.size() - 1);
             }
 
-            for (int i = 0; i < 9; i++) {
+            for (int i = 0; i < 4; i++) {
                Vec3 p = v.trail.get(Dust.RND.nextInt(v.trail.size()));
-               Dust.puff(0, p.add(Dust.ball(0.4)), Dust.ball(0.05), 1.5, m.c1, 0xFFD978);
+               Dust.puff(0, p.add(Dust.ball(0.5)), Dust.ball(0.06), 0.8, i % 2 == 0 ? m.c1 : m.c2, 0xFFD978);
             }
 
             Dust.smoke(v.trail.get(v.trail.size() - 1), Vec3.ZERO, 0.5, 20, 0x3A2A26, 0.5F);
@@ -864,22 +864,24 @@ public final class Fxs {
 
       int main = v.m.c1, extra = v.m.c2;
       List<Vec3> body = smooth(l);
-      Shade.begin(Shade.BEAM, t, v.seed, 1, 0.35 * fade, main, extra);
-      Shade.ribbon(body, 0.9, 0.10, 0, 0.7);
-      Shade.end();
-      // gomos do corpo: um e outro com a cor da carga, espacados pela distancia
+      // gomos do corpo, um e outro com a cor da carga; de tras para a frente, cada um tapa o anterior
+      List<double[]> order = new ArrayList<>();
       double walked = 0;
-      int n = 0;
       for (int i = 1; i < body.size(); i++) {
          walked += body.get(i).distanceTo(body.get(i - 1));
-         if (walked > 0.62) {
+         if (walked > 0.55) {
             walked = 0;
-            n++;
-            double q = 1 - i / (double)body.size();
-            Shade.begin(Shade.FIRE, t + n * 0.3, v.seed + n, 1, 0.62 * fade, n % 2 == 0 ? extra : main, n % 2 == 0 ? Dust.mix(extra, 0xFFFFFF, 0.55) : 0xFFC860);
-            Shade.board(body.get(i), 0.22 + 0.62 * q);
-            Shade.end();
+            order.add(new double[]{i, order.size(), body.get(i).distanceToSqr(Shade.cam)});
          }
+      }
+
+      order.sort((x, y) -> Double.compare(y[2], x[2]));
+      for (double[] o : order) {
+         int i = (int)o[0], n = (int)o[1];
+         double q = 1 - i / (double)body.size();
+         Shade.begin(Shade.FIRE, t + n * 0.3, v.seed + n, 1, fade, n % 2 == 1 ? extra : main, n % 2 == 1 ? Dust.mix(extra, 0xFFFFFF, 0.3) : 0xFFA030);
+         Shade.board(body.get(i), 0.22 + 0.62 * q);
+         Shade.end();
       }
 
       // barbatanas ao longo da espinha
@@ -898,7 +900,7 @@ public final class Fxs {
       Vec3 h = l.get(0), d = h.subtract(l.get(1));
       d = d.lengthSqr() < 1.0E-5 ? new Vec3(0, 0, 1) : d.normalize();
       Vec3 s = Shade.side(d), u = s.cross(d).normalize();
-      Shade.begin(Shade.FIRE, t * 1.4, v.seed, 1, 0.75 * fade, main, 0xFFD070);
+      Shade.begin(Shade.FIRE, t * 1.4, v.seed, 1, fade, main, 0xFFB040);
       Shade.board(h, 1.05);
       Shade.end();
       // focinho, mandibula, chifres e barbatanas: laminas de chama solida
