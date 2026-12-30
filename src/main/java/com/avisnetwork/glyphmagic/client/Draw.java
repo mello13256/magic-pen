@@ -36,6 +36,8 @@ public final class Draw {
    private static final List<Mark> FADING = new ArrayList<>();
    private static Mark now;
    static boolean active;
+   /** So para os testes: finge a tecla apertada. */
+   static boolean hold;
    private static boolean lmb;
    private static float yaw0, pitch0;
    /** Aviso curto embaixo da mira. */
@@ -56,6 +58,7 @@ public final class Draw {
 
    /** Chamado a cada tick com o estado da tecla. */
    static void tick(boolean down) {
+      down |= hold;
       Minecraft mc = Minecraft.getInstance();
       boolean can = mc.player != null && mc.screen == null && !mc.player.isSpectator();
       if (down && can && !active) {

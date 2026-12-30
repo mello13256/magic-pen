@@ -42,6 +42,17 @@ public final class Story {
    private Story() {
    }
 
+   public static void award(ServerPlayer p, String id) {
+      if (p instanceof net.minecraftforge.common.util.FakePlayer) {
+         return;
+      }
+
+      net.minecraft.advancements.Advancement a = p.server.getAdvancements().getAdvancement(GlyphMagic.id(id));
+      if (a != null && !p.getAdvancements().getOrStartProgress(a).isDone()) {
+         p.getAdvancements().award(a, "feito");
+      }
+   }
+
    // ---- falas ----
 
    public static void say(ServerPlayer p, String... lines) {
@@ -103,6 +114,25 @@ public final class Story {
    /** Chamado toda vez que o jogador conjura. */
    public static void cast(ServerPlayer p, Formula f) {
       Mage m = Mage.of(p);
+      award(p, "raiz");
+      if (f.kind().startsWith("Evolução II") && f.infusion == null) {
+         award(p, f.level() == 3 ? "evolucao3" : "evolucao2");
+      } else if (f.level() > 1) {
+         award(p, "fusao");
+      }
+
+      if (f.form.equals("SA")) {
+         award(p, "buraco");
+      }
+
+      if (m.found.size() >= 50) {
+         award(p, "cinquenta");
+      }
+
+      if (m.found.size() >= 164) {
+         award(p, "todas");
+      }
+
       if (m.story && (m.chapter == 1 && f.id.equals("F") || m.chapter == 2 && f.id.equals("FF"))) {
          chapter(p, m.chapter + 1);
       }
@@ -235,6 +265,10 @@ public final class Story {
          return;
       }
 
+      if (p.isCreative()) {
+         say(p, "No criativo ele só fica te olhando. Vai de sobrevivência se quiser briga.");
+      }
+
       Guardian g = Things.GUARDIAN.get().create(l);
       Vec3 mid = Vec3.atBottomCenterOf(at);
       g.setup(rune, at);
@@ -271,6 +305,7 @@ public final class Story {
          }
 
          Mage m = Mage.of(p);
+         award(p, rune == 8 ? "nulo" : "guardiao");
          say(p, Tale.taunt(rune, true));
          m.mana = m.max();
          if (!m.story) {

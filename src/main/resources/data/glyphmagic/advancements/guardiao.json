@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:altar"
+  },
+  "title": "A runa é minha",
+  "description": "Vença um guardião",
+  "frame": "goal",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:raiz"
+}

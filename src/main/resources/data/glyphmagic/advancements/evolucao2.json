@@ -1,0 +1,18 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:magic_orb",
+   "nbt": "{Magia:\"FF\"}"
+  },
+  "title": "De novo, com vontade",
+  "description": "Repita uma runa e evolua a magia",
+  "frame": "task",
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:raiz"
+}

@@ -1,0 +1,18 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:magic_orb",
+   "nbt": "{Magia:\"FFF\"}"
+  },
+  "title": "Agora exagerou",
+  "description": "Conjure uma Evolução III",
+  "frame": "goal",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:evolucao2"
+}

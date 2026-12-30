@@ -1,0 +1,18 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:magic_orb",
+   "nbt": "{Magia:\"RSA\"}"
+  },
+  "title": "Grimório ambulante",
+  "description": "Conjure 50 magias diferentes",
+  "frame": "goal",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:fusao"
+}

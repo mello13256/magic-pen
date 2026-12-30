@@ -15,6 +15,34 @@ final class Shots {
    private Shots() {
    }
 
+   static boolean high(String form) {
+      return java.util.List.of("FFF", "RRR", "LLL", "AAA", "FA", "LA", "RR").contains(form);
+   }
+
+   /** Instante mais bonito de cada comportamento. */
+   static int moment(String form) {
+      return switch (form) {
+         case "FF" -> 8;
+         case "GG" -> 20;
+         case "RR" -> 15;
+         case "VV" -> 6;
+         case "TT" -> 14;
+         case "LL" -> 24;
+         case "AA" -> 40;
+         case "SS" -> 8;
+         case "FT" -> 26;
+         case "FL", "FR", "GA", "RT" -> 21;
+         case "FA", "LA" -> 40;
+         case "FS", "GR", "RS", "RV" -> 26;
+         case "GT" -> 12;
+         case "GV", "TS", "TA", "GS", "FV" -> 36;
+         case "SA" -> 42;
+         case "TL" -> 30;
+         case "VT" -> 30;
+         default -> 24;
+      };
+   }
+
    static void magic(Scene s) {
       s.at("F", 5);
       s.at("G", 9);
@@ -64,6 +92,7 @@ final class Shots {
 
    static void screens(BiConsumer<Integer, Runnable> step, Consumer<String> shot) {
       int[][] p = {{0, 0}, {0, 2}, {1, 0}, {2, 0}, {3, 0}, {5, 0}};
+      TomeScreen.mixSample();
       for (int[] a : p) {
          step.accept(26, () -> {
             TomeScreen.show(a[0], a[1]);

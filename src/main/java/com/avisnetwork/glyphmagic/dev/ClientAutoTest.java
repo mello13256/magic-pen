@@ -145,6 +145,33 @@ public final class ClientAutoTest {
          }
       }));
       Shots.magic(ClientAutoTest::scene);
+      // dragao de longe, arsenal por tras
+      step(8, () -> arena(EntityType.HUSK, 4, 6.0F));
+      step(10, () -> server(() -> {
+         me().connection.teleport(0.5, floor, -14.0, 0.0F, -2.0F);
+         me().server.execute(() -> cast("FF"));
+      }));
+      shot("n_dragao");
+      step(12, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
+      step(10, () -> arena(EntityType.HUSK, 4, 10.0F));
+      step(14, () -> cast("GA"));
+      shot("n_arsenal");
+      step(4, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+      // as 112 com carga, uma foto de cada
+      for (Formula f : Formula.all()) {
+         if (f.infusion != null && f.level() == 3) {
+            int t = Shots.moment(f.form);
+            step(7, () -> arena(EntityType.HUSK, 4, 6.0F));
+            step(Math.max(1, t), () -> {
+               cast(f.id);
+               if (Shots.high(f.form)) {
+                  server(() -> me().connection.teleport(0.5, floor, -5.5, 0.0F, -20.0F));
+               }
+            });
+            shot("x_" + String.format("%03d", Formula.all().indexOf(f)) + "_" + f.id);
+         }
+      }
+
       // laco
       step(8, () -> arena(EntityType.PIG, 1, 4.0F));
       step(14, () -> cast("A"));
@@ -210,14 +237,19 @@ public final class ClientAutoTest {
          shot("s_santuario_" + k);
          step(34, () -> server(() -> {
             ServerPlayer p = me();
-            net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.betweenClosedStream(p.blockPosition().offset(-40, -24, -40), p.blockPosition().offset(40, 6, 40)).filter(q -> p.level().getBlockState(q).is(Things.ALTAR.get())).findFirst().map(net.minecraft.core.BlockPos::immutable).orElseThrow();
+            net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.betweenClosedStream(p.blockPosition().offset(-40, -24, -40), p.blockPosition().offset(40, 6, 40)).filter(q -> p.level().getBlockState(q).is(Things.ALTAR.get()) && p.level().getBlockState(q).getValue(com.avisnetwork.glyphmagic.world.AltarBlock.RUNE) == k).findFirst().map(net.minecraft.core.BlockPos::immutable).orElseThrow();
             com.avisnetwork.glyphmagic.story.Story.altar(p, at, k);
             p.connection.teleport(at.getX() + 4.6, at.getY() + 0.5, at.getZ() - 4.6, 45.0F, -14.0F);
          }));
+         step(16, Fxs::clear);
          shot("s_guardiao_" + k);
       }
 
       step(20, () -> server(() -> me().connection.teleport(0.5, floor, 0.5, 0.0F, 4.0F)));
+      step(20, () -> Probe.screen(0));
+      shot("t_lousa");
+      step(20, () -> Probe.screen(1));
+      shot("t_destinos");
       Shots.screens(ClientAutoTest::step, ClientAutoTest::shot);
       step(5, () -> Minecraft.getInstance().setScreen(null));
       step(1, () -> {

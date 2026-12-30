@@ -1,0 +1,18 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:magic_orb",
+   "nbt": "{Magia:\"FV\"}"
+  },
+  "title": "Alquimia de bolso",
+  "description": "Misture duas runas diferentes",
+  "frame": "task",
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:raiz"
+}

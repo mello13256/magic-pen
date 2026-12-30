@@ -14,6 +14,7 @@ public final class Probe {
 
    public static void draw(String key) {
       Minecraft mc = Minecraft.getInstance();
+      Draw.hold = true;
       Draw.active = true;
       Draw.Mark m = new Draw.Mark();
       Draw.MARKS.add(m);
@@ -28,8 +29,25 @@ public final class Probe {
    }
 
    public static void stop() {
+      Draw.hold = false;
       Draw.MARKS.clear();
       Draw.active = false;
+   }
+
+   public static void screen(int i) {
+      Minecraft mc = Minecraft.getInstance();
+      if (i == 0) {
+         mc.setScreen(new PadScreen(null, "SA"));
+      } else {
+         net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+         net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+         l.add(com.avisnetwork.glyphmagic.world.PortalEntity.place("Minha cama", net.minecraft.world.level.Level.OVERWORLD, new Vec3(812, 70, -340), 0));
+         l.add(com.avisnetwork.glyphmagic.world.PortalEntity.place("Início do mundo", net.minecraft.world.level.Level.OVERWORLD, new Vec3(0, 70, 0), 0));
+         l.add(com.avisnetwork.glyphmagic.world.PortalEntity.place("Fortaleza do Nether", net.minecraft.world.level.Level.NETHER, new Vec3(80, 70, 90), 0));
+         t.put("lugares", l);
+         t.putInt("fixos", 2);
+         mc.setScreen(new PortalScreen(t));
+      }
    }
 
    private static List<double[]> dense(List<double[]> l, double mess, Random r) {

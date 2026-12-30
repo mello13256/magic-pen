@@ -483,7 +483,12 @@ public final class Fxs {
             double w = m.size * ease(age / 3) * (left < 8 ? Math.max(0, left / 8) : 1) * (1 + 0.08 * Math.sin(t * 40));
             Shade.begin(Shade.BEAM, t, v.seed, 1, 1, m.c1, m.c2);
             boolean mine = m.ea >= 0;
-            Shade.ribbon(List.of(a, a.lerp(b, 0.04), a.lerp(b, 0.2), a.lerp(b, 0.6), b), mine ? w * 0.35 : w * 1.6, w * 1.6, 0, 0.5 / Math.max(0.3, m.size));
+            List<Vec3> l = new ArrayList<>();
+            for (int i = 0; i <= 24; i++) {
+               l.add(a.lerp(b, i * i / 576.0));
+            }
+
+            Shade.ribbon(l, mine ? w * 0.35 : w * 1.6, w * 1.6, 0, 0.5 / Math.max(0.3, m.size));
             Shade.end();
             Shade.begin(Shade.LIGHT, t, v.seed, 1, 1, m.c1, m.c2);
             Shade.board(b, w * 3.2);
@@ -545,7 +550,7 @@ public final class Fxs {
          case FxMsg.HOLE -> {
             double k = ease(age / 16) * (left < 7 ? Math.max(0, left / 7) : 1) * m.size;
             double half = k * 3.2, dist = Math.max(half * 0.5, Shade.cam.distanceTo(at));
-            Vec3 n = v.b.normalize(), fwd = Shade.right.cross(Shade.up);
+            Vec3 n = v.b.normalize().add(Shade.cam.subtract(at).normalize().scale(0.42)).normalize(), fwd = Shade.right.cross(Shade.up);
             Shade.begin(Shade.HOLE, t, v.seed, 1, 1, m.c1, m.c2, n.dot(Shade.right), n.dot(Shade.up), n.dot(fwd), Math.min(0.2, 0.13 * half / dist));
             Shade.board(at.add(Shade.cam.subtract(at).normalize().scale(Math.min(half * 0.32, dist * 0.6))), half);
             Shade.end();

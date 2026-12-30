@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:spell_tome"
+  },
+  "title": "Risco no ar",
+  "description": "Conjure sua primeira magia",
+  "frame": "task",
+  "announce_to_chat": false,
+  "background": "minecraft:textures/block/purple_concrete.png"
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}

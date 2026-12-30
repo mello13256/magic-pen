@@ -45,6 +45,13 @@ public final class TomeScreen extends Screen {
       step = s;
    }
 
+   public static void mixSample() {
+      MIX.clear();
+      MIX.add(Rune.SOMBRA);
+      MIX.add(Rune.ARCANO);
+      MIX.add(Rune.FOGO);
+   }
+
    static void pick(String id) {
       picked = id;
       tab = 3;
@@ -131,7 +138,7 @@ public final class TomeScreen extends Screen {
             total += this.font.width(TABS[k]) + 17;
          }
 
-         double x0 = this.width / 2.0 - total / 2.0 + x, y0 = this.ly - (on ? 15 : 11);
+         double x0 = this.width / 2.0 - total / 2.0 + x, y0 = this.ly - (on ? 19 : 15);
          boolean over = this.mx >= x0 && this.mx < x0 + w && this.my >= y0 && this.my < this.ly;
          int c = TAB_COLORS[i];
          this.g.fillGradient((int)x0, (int)y0, (int)x0 + w, (int)this.ly - 2, 0xFF000000 | Dust.mix(c, 0x120824, on ? 0.35 : over ? 0.55 : 0.72), 0xFF000000 | Dust.mix(c, 0x120824, 0.8));

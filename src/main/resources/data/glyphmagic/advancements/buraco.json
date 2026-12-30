@@ -1,0 +1,18 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:magic_orb",
+   "nbt": "{Magia:\"SA\"}"
+  },
+  "title": "O que é isso no céu?",
+  "description": "Crie um Buraco Negro",
+  "frame": "goal",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:fusao"
+}
