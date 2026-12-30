@@ -8,18 +8,25 @@ on:
 permissions:
   contents: read
 
+env:
+  PROPS: |
+    online-mode=false
+    level-type=minecraft\:flat
+    level-name=world
+    spawn-monsters=false
+    difficulty=normal
+    max-tick-time=-1
+    view-distance=6
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
+        with: { java-version: '17', distribution: 'temurin' }
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.1.1
+        with: { gradle-version: 8.1.1 }
       - name: Compilar o mod
         run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
@@ -29,25 +36,32 @@ jobs:
       - name: Testar as magias num servidor
         timeout-minutes: 15
         run: |
-          mkdir -p run-server
-          echo eula=true > run-server/eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nlevel-name=world\nspawn-monsters=false\ndifficulty=normal\nmax-tick-time=-1\nview-distance=6\n' > run-server/server.properties
-          gradle runServer -Pautoteste 2>&1 | tee servidor.log | grep -E 'AUTOTESTE|ERROR|Exception|at com.avisnetwork' || true
+          mkdir -p run-server && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
+          gradle runServer -Pautoteste=servidor 2>&1 | tee servidor.log | grep -E 'AUTOTESTE|ERROR|Exception|at com.avisnetwork' || true
           grep -q 'AUTOTESTE FIM falhas=0 erros=0' servidor.log
+
+  fotos:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '17', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.1.1 }
+      - name: Compilar e criar o mundo de teste
+        run: |
+          gradle build
+          mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
+          gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
+          cp -r run-server/world run/saves/autoteste
       - name: Tirar fotos das magias no jogo
-        if: always()
         timeout-minutes: 20
         run: |
           sudo apt-get update -qq && sudo apt-get install -yqq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
-          mkdir -p run/saves
-          cp -r run-server/world run/saves/autoteste
-          printf 'version:3465\nlang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:3\nrenderDistance:5\nsimulationDistance:5\nmaxFps:30\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\nhideGui:false\n' > run/options.txt
-          timeout 1000 xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste 2>&1 | tee cliente.log | grep -E 'AUTOTESTE|FOTO|Exception|at com.avisnetwork|Crash' || true
+          printf 'version:3465\nlang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:3\nrenderDistance:5\nsimulationDistance:5\nmaxFps:30\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\n' > run/options.txt
+          timeout 1000 xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste=cliente 2>&1 | tee cliente.log | grep -E 'AUTOTESTE|FOTO|Exception|at com.avisnetwork|Crash' || true
           grep -q 'AUTOTESTE cliente FIM' cliente.log
-      - uses: actions/upload-artifact@v4
+      - name: Resultado
         if: always()
-        with:
-          name: fotos
-          path: |
-            run/screenshots/*.png
-            run/crash-reports/*
+        run: pip install -q pillow && python3 ferramentas/mostrar.py

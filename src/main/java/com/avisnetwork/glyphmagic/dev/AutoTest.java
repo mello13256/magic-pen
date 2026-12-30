@@ -48,6 +48,10 @@ public final class AutoTest {
 
    @SubscribeEvent
    public static void started(ServerStartedEvent e) {
+      if ("mundo".equals(System.getProperty("glyphmagic.autoteste"))) {
+         e.getServer().halt(false);
+      }
+
       if (!ON) {
          return;
       }

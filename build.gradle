@@ -33,7 +33,7 @@ minecraft {
         server {
             workingDirectory project.file('run-server')
             args '--nogui'
-            if (project.hasProperty('autoteste')) property 'glyphmagic.autoteste', 'servidor'
+            if (project.hasProperty('autoteste')) property 'glyphmagic.autoteste', (project.property('autoteste') ?: 'servidor').toString()
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             mods {

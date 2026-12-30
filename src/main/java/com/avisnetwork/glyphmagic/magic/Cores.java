@@ -145,7 +145,7 @@ final class Cores {
             c.done = true;
          }
          case PUNHO -> {
-            c.target = Aim.target(c, 4.0);
+            c.target = Aim.target(c, 6.0);
             if (c.target != null) {
                c.pos = Aim.ground(level, c.target.position().add(0.0, 0.3, 0.0));
             }
@@ -461,10 +461,14 @@ final class Cores {
       SpellCaster.sound(level, c.pos, s.getSoundType().getBreakSound(), 2.0F, 0.5F);
       SpellCaster.sound(level, c.pos, SoundEvents.GENERIC_EXPLODE, 0.8F, 0.7F);
       Fx.shock(level, c.pos, 4.0, c.color(), 10);
-      for (LivingEntity e : c.living(c.pos.add(0.0, 1.0, 0.0), c.radius)) {
-         c.hit(e, 8.0F + hardness(s, level, below));
-         e.setDeltaMovement(e.getDeltaMovement().x * 0.3, 1.05, e.getDeltaMovement().z * 0.3);
-         e.hurtMarked = true;
+      // A mao tem uns 4 blocos de altura e alcanca quem ainda esta caindo de um golpe anterior.
+      for (LivingEntity e : c.living(c.pos.add(0.0, 3.0, 0.0), c.radius + 4.0)) {
+         double up = e.getY() - c.pos.y;
+         if (up > -2.0 && up < 6.5 && horizontal(e.position(), c.pos) <= c.radius + e.getBbWidth() / 2.0) {
+            c.hit(e, 8.0F + hardness(s, level, below));
+            e.setDeltaMovement(e.getDeltaMovement().x * 0.3, up > 3.0 ? 0.75 : 1.05, e.getDeltaMovement().z * 0.3);
+            e.hurtMarked = true;
+         }
       }
    }
 
