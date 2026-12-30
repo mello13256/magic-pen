@@ -168,11 +168,15 @@ public final class AutoTest {
       step(8, () -> cast(Spell.RETROCESSO));
       check("Retrocesso nao falha", () -> MagicEngine.errors() == 0);
 
-      step(5, arena);
+      // Um mob so: a sombra mira de novo e poderia acertar outro.
+      step(5, () -> {
+         clean();
+         m[0] = mob(0.5, 8.5);
+      });
       step(5, () -> cast(Spell.ECO));
-      step(24, () -> cast(Spell.PUNHO));
-      step(30, () -> f[0] = m[0].getHealth());
-      check("Eco repete", () -> m[0].getHealth() < f[0] || f[0] < 66.0F);
+      step(15, () -> cast(Spell.PUNHO));
+      step(40, () -> f[0] = m[0].getHealth());
+      check("Eco repete", () -> f[0] < 70.0F && m[0].getHealth() < f[0] - 3.0F);
 
       step(5, arena);
       step(10, () -> cast(Spell.POSSESSAO));

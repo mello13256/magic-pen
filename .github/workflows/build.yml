@@ -35,6 +35,7 @@ jobs:
           gradle runServer -Pautoteste 2>&1 | tee servidor.log | grep -E 'AUTOTESTE|ERROR|Exception|at com.avisnetwork' || true
           grep -q 'AUTOTESTE FIM falhas=0 erros=0' servidor.log
       - name: Tirar fotos das magias no jogo
+        if: always()
         timeout-minutes: 20
         run: |
           sudo apt-get update -qq && sudo apt-get install -yqq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
