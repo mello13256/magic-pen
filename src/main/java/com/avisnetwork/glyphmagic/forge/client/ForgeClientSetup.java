@@ -27,7 +27,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public final class ForgeClientSetup {
    static final IKeyConflictContext DRAWING_CONTEXT = new IKeyConflictContext() {
       public boolean isActive() {
-         return ClientCompat.screen(Minecraft.m_91087_()) == null;
+         return ClientCompat.screen(Minecraft.getInstance()) == null;
       }
 
       public boolean conflicts(IKeyConflictContext other) {

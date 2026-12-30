@@ -19,12 +19,12 @@ public final class CastSpellMessage {
 
    public void encode(FriendlyByteBuf buf) {
       buf.writeByte(this.spell);
-      buf.writeFloat((float)this.look.f_82479_);
-      buf.writeFloat((float)this.look.f_82480_);
-      buf.writeFloat((float)this.look.f_82481_);
-      buf.writeFloat((float)this.hand.f_82479_);
-      buf.writeFloat((float)this.hand.f_82480_);
-      buf.writeFloat((float)this.hand.f_82481_);
+      buf.writeFloat((float)this.look.x);
+      buf.writeFloat((float)this.look.y);
+      buf.writeFloat((float)this.look.z);
+      buf.writeFloat((float)this.hand.x);
+      buf.writeFloat((float)this.hand.y);
+      buf.writeFloat((float)this.hand.z);
    }
 
    public static CastSpellMessage decode(FriendlyByteBuf buf) {

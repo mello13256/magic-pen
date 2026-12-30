@@ -262,8 +262,8 @@ public final class CustomAudio {
             return;
          }
 
-         Minecraft mc = Minecraft.m_91087_();
-         float category = positional ? mc.f_91066_.m_92147_(SoundSource.PLAYERS) : 1.0F;
+         Minecraft mc = Minecraft.getInstance();
+         float category = positional ? mc.options.getSoundSourceVolume(SoundSource.PLAYERS) : 1.0F;
          AL10.alSourcei(src, 4105, buffer);
          AL10.alSourcef(src, 4106, Math.max(0.0F, Math.min(1.0F, volume)) * category);
          AL10.alSourcef(src, 4099, Math.max(0.5F, Math.min(2.0F, pitch)));

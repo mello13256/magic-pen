@@ -26,7 +26,7 @@ public final class CustomSpellServer {
    }
 
    public static CustomLimits limitsFor(ServerPlayer player) {
-      return GlyphConfig.customLimits(Mc.server(player).m_6982_(), McServer.isOpOrHost(player));
+      return GlyphConfig.customLimits(Mc.server(player).isDedicatedServer(), McServer.isOpOrHost(player));
    }
 
    public static void onLogin(ServerPlayer player) {
@@ -46,7 +46,7 @@ public final class CustomSpellServer {
    }
 
    static CustomSpell get(ServerPlayer player, int index) {
-      CustomSpell[] list = (CustomSpell[])SPELLS.get(player.m_20148_());
+      CustomSpell[] list = (CustomSpell[])SPELLS.get(player.getUUID());
       return list != null && index >= 0 && index < list.length ? list[index] : null;
    }
 
@@ -55,15 +55,15 @@ public final class CustomSpellServer {
       try {
          m = CustomSpellCodec.readServerbound(data);
       } catch (Exception e) {
-         GlyphMagic.LOGGER.debug("Dropped a malformed custom spell message from {}: {}", player.m_7755_().getString(), e.toString());
+         GlyphMagic.LOGGER.debug("Dropped a malformed custom spell message from {}: {}", player.getName().getString(), e.toString());
          return;
       }
 
       if (m.type == 1) {
-         CustomSpell[] list = (CustomSpell[])SPELLS.get(player.m_20148_());
+         CustomSpell[] list = (CustomSpell[])SPELLS.get(player.getUUID());
          if (m.offset == 0 || list == null || list.length != m.total) {
             list = new CustomSpell[m.total];
-            SPELLS.put(player.m_20148_(), list);
+            SPELLS.put(player.getUUID(), list);
          }
 
          for (int i = 0; i < m.spells.size(); i++) {
@@ -76,12 +76,12 @@ public final class CustomSpellServer {
       } else if (m.type == 4) {
          CustomSoundServer.onPiece(player, m);
       } else if (m.type == 3) {
-         if (!player.m_6084_() || player.m_5833_() || !SpellCaster.cooldownReady(player)) {
+         if (!player.isAlive() || player.isSpectator() || !SpellCaster.cooldownReady(player)) {
             return;
          }
 
          m.spell.drawings.clear();
-         CustomSpellCaster.run(player, Mc.serverLevel(player), m.spell, player.m_20154_(), player.m_146892_().m_82549_(player.m_20154_().m_82490_(0.4)));
+         CustomSpellCaster.run(player, Mc.serverLevel(player), m.spell, player.getLookAngle(), player.getEyePosition().add(player.getLookAngle().scale(0.4)));
       }
    }
 
@@ -89,18 +89,18 @@ public final class CustomSpellServer {
       CustomLimits limits = limitsFor(player);
       if (limits.allowCustom && limits.allowSharing) {
          if (!spell.drawings.isEmpty()) {
-            long now = Mc.serverLevel(player).m_46467_();
-            Long last = (Long)LAST_SHARE.get(player.m_20148_());
+            long now = Mc.serverLevel(player).getGameTime();
+            Long last = (Long)LAST_SHARE.get(player.getUUID());
             if (last != null && now >= last && now - last < 60L) {
-               Mc.actionBar(player, Mc.tr("message.glyphmagic.custom.share_wait").m_130940_(ChatFormatting.GRAY));
+               Mc.actionBar(player, Mc.tr("message.glyphmagic.custom.share_wait").withStyle(ChatFormatting.GRAY));
             } else {
-               LAST_SHARE.put(player.m_20148_(), now);
-               String from = player.m_7755_().getString();
+               LAST_SHARE.put(player.getUUID(), now);
+               String from = player.getName().getString();
                byte[] offer = CustomSpellCodec.offer(from, spell);
                int sent = 0;
 
-               for (ServerPlayer other : Mc.server(player).m_6846_().m_11314_()) {
-                  if (other != player && (scope != 0 || Mc.level(other) == Mc.level(player) && !(other.m_20280_(player) > 1024.0))) {
+               for (ServerPlayer other : Mc.server(player).getPlayerList().getPlayers()) {
+                  if (other != player && (scope != 0 || Mc.level(other) == Mc.level(player) && !(other.distanceToSqr(player) > 1024.0))) {
                      send(other, offer);
                      sent++;
                   }
@@ -110,15 +110,15 @@ public final class CustomSpellServer {
                   Mc.actionBar(
                      player,
                      Mc.tr(scope == 0 ? "message.glyphmagic.custom.share_nobody_near" : "message.glyphmagic.custom.share_nobody")
-                        .m_130940_(ChatFormatting.GRAY)
+                        .withStyle(ChatFormatting.GRAY)
                   );
                } else {
-                  Mc.actionBar(player, Mc.tr("message.glyphmagic.custom.shared", spell.name, sent).m_130940_(ChatFormatting.LIGHT_PURPLE));
+                  Mc.actionBar(player, Mc.tr("message.glyphmagic.custom.shared", spell.name, sent).withStyle(ChatFormatting.LIGHT_PURPLE));
                }
             }
          }
       } else {
-         Mc.actionBar(player, Mc.tr("message.glyphmagic.custom.share_disabled").m_130940_(ChatFormatting.RED));
+         Mc.actionBar(player, Mc.tr("message.glyphmagic.custom.share_disabled").withStyle(ChatFormatting.RED));
       }
    }
 

@@ -14,11 +14,11 @@ public class HoverEffect extends MobEffect {
    }
 
    public static void tickEntity(LivingEntity e) {
-      if (ModContent.HOVERING != null && e.m_21023_((MobEffect)ModContent.HOVERING.get()) && !e.m_21023_(MobEffects.f_19620_)) {
-         if (!Mc.onGround(e) && !e.m_20069_() && !e.m_20077_()) {
-            Vec3 v = e.m_20184_();
-            double y = e.m_6144_() ? -0.18 : Math.sin(e.f_19797_ * 0.15) * 0.025;
-            e.m_20334_(v.f_82479_, y, v.f_82481_);
+      if (ModContent.HOVERING != null && e.hasEffect((MobEffect)ModContent.HOVERING.get()) && !e.hasEffect(MobEffects.LEVITATION)) {
+         if (!Mc.onGround(e) && !e.isInWater() && !e.isInLava()) {
+            Vec3 v = e.getDeltaMovement();
+            double y = e.isShiftKeyDown() ? -0.18 : Math.sin(e.tickCount * 0.15) * 0.025;
+            e.setDeltaMovement(v.x, y, v.z);
             Mc.resetFallDistance(e);
          }
       }

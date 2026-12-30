@@ -46,7 +46,7 @@ public final class MySounds {
    }
 
    public static File folder() {
-      return new File(new File(Minecraft.m_91087_().f_91069_, "drawnmagic"), "sounds");
+      return new File(new File(Minecraft.getInstance().gameDirectory, "drawnmagic"), "sounds");
    }
 
    private static boolean soundFile(String fileName) {
@@ -215,7 +215,7 @@ public final class MySounds {
    }
 
    public static void pickAndAdd(Consumer<MySounds.Added> done) {
-      Minecraft mc = Minecraft.m_91087_();
+      Minecraft mc = Minecraft.getInstance();
       File dir = folder();
 
       try {
@@ -239,7 +239,7 @@ public final class MySounds {
 
       try {
          Files.createDirectories(dir.toPath(), new FileAttribute[0]);
-         Util.m_137581_().m_137644_(dir);
+         Util.getPlatform().openFile(dir);
       } catch (Exception e) {
          GlyphMagic.LOGGER.warn("Could not open {}: {}", dir, e.toString());
       }

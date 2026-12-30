@@ -14,43 +14,43 @@ public final class ClientCompat {
    }
 
    public static Screen screen(Minecraft mc) {
-      return mc.f_91080_;
+      return mc.screen;
    }
 
    public static void setScreen(Minecraft mc, Screen screen) {
-      mc.m_91152_(screen);
+      mc.setScreen(screen);
    }
 
    public static Camera camera(Minecraft mc) {
-      return mc.f_91063_.m_109153_();
+      return mc.gameRenderer.getMainCamera();
    }
 
    public static boolean hideGui(Minecraft mc) {
-      return mc.f_91066_.f_92062_;
+      return mc.options.hideGui;
    }
 
    public static void chat(LocalPlayer player, Component message) {
-      player.m_5661_(message, false);
+      player.displayClientMessage(message, false);
    }
 
    public static void itemUsed(Minecraft mc, InteractionHand hand) {
-      mc.f_91063_.f_109055_.m_109320_(hand);
+      mc.gameRenderer.itemInHandRenderer.itemUsed(hand);
    }
 
    public static double mouseSensitivity(Minecraft mc) {
-      return (Double)mc.f_91066_.m_231964_().m_231551_();
+      return (Double)mc.options.sensitivity().get();
    }
 
    public static Vec3 lookVector(Camera cam) {
-      return vec(cam.m_253058_());
+      return vec(cam.getLookVector());
    }
 
    public static Vec3 upVector(Camera cam) {
-      return vec(cam.m_253028_());
+      return vec(cam.getUpVector());
    }
 
    public static Vec3 leftVector(Camera cam) {
-      return vec(cam.m_252775_());
+      return vec(cam.getLeftVector());
    }
 
    private static Vec3 vec(Vector3fc v) {

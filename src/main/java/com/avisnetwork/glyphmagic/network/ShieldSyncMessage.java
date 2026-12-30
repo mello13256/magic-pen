@@ -13,11 +13,11 @@ public final class ShieldSyncMessage {
    }
 
    public void encode(FriendlyByteBuf buf) {
-      buf.m_130130_(this.entityId);
-      buf.m_130130_(this.ticks);
+      buf.writeVarInt(this.entityId);
+      buf.writeVarInt(this.ticks);
    }
 
    public static ShieldSyncMessage decode(FriendlyByteBuf buf) {
-      return new ShieldSyncMessage(buf.m_130242_(), buf.m_130242_());
+      return new ShieldSyncMessage(buf.readVarInt(), buf.readVarInt());
    }
 }

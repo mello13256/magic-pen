@@ -42,7 +42,7 @@ public final class Summons {
       Iterator<Entity> it = list.iterator();
 
       while (it.hasNext()) {
-         if (!((Entity)it.next()).m_6084_()) {
+         if (!((Entity)it.next()).isAlive()) {
             it.remove();
          }
       }
@@ -51,16 +51,16 @@ public final class Summons {
    }
 
    static void mark(Mob mob, ServerPlayer owner, boolean ally, long until) {
-      mob.m_20049_("glyphcast_summon_until=" + until);
-      mob.m_20049_("glyphcast_summon_owner=" + owner.m_20148_());
+      mob.addTag("glyphcast_summon_until=" + until);
+      mob.addTag("glyphcast_summon_owner=" + owner.getUUID());
       if (ally) {
-         mob.m_20049_("glyphcast_summon_ally");
+         mob.addTag("glyphcast_summon_ally");
          if (mob instanceof TamableAnimal) {
-            ((TamableAnimal)mob).m_21828_(owner);
+            ((TamableAnimal)mob).tame(owner);
          }
       }
 
-      ((List)ALIVE.computeIfAbsent(owner.m_20148_(), k -> new ArrayList())).add(mob);
+      ((List)ALIVE.computeIfAbsent(owner.getUUID(), k -> new ArrayList())).add(mob);
    }
 
    private static String tag(Entity e, String prefix) {
@@ -68,7 +68,7 @@ public final class Summons {
          return null;
       }
 
-      for (String t : e.m_19880_()) {
+      for (String t : e.getTags()) {
          if (t.startsWith(prefix)) {
             return t.substring(prefix.length());
          }
@@ -78,11 +78,11 @@ public final class Summons {
    }
 
    public static boolean isSummon(Entity e) {
-      return e instanceof Mob && !e.m_19880_().isEmpty() && tag(e, "glyphcast_summon_until=") != null;
+      return e instanceof Mob && !e.getTags().isEmpty() && tag(e, "glyphcast_summon_until=") != null;
    }
 
    private static boolean isAlly(Entity e) {
-      return e instanceof Mob && e.m_19880_().contains("glyphcast_summon_ally");
+      return e instanceof Mob && e.getTags().contains("glyphcast_summon_ally");
    }
 
    public static boolean isAllyOf(Entity e, Player player) {
@@ -91,7 +91,7 @@ public final class Summons {
       }
 
       String o = tag(e, "glyphcast_summon_owner=");
-      return o != null && o.equals(player.m_20148_().toString());
+      return o != null && o.equals(player.getUUID().toString());
    }
 
    private static Player owner(Mob mob, ServerLevel level) {
@@ -101,14 +101,14 @@ public final class Summons {
       }
 
       try {
-         return level.m_46003_(UUID.fromString(o));
+         return level.getPlayerByUUID(UUID.fromString(o));
       } catch (IllegalArgumentException e) {
          return null;
       }
    }
 
    public static void tickEntity(LivingEntity e) {
-      if (e instanceof Mob && !e.m_19880_().isEmpty() && !Mc.isClientSide(Mc.level(e))) {
+      if (e instanceof Mob && !e.getTags().isEmpty() && !Mc.isClientSide(Mc.level(e))) {
          String untilS = tag(e, "glyphcast_summon_until=");
          if (untilS != null) {
             Mob mob = (Mob)e;
@@ -121,21 +121,21 @@ public final class Summons {
                until = 0L;
             }
 
-            if (level.m_46467_() >= until) {
+            if (level.getGameTime() >= until) {
                vanish(level, mob);
             } else if (isAlly(mob)) {
                Player owner = owner(mob, level);
-               LivingEntity target = mob.m_5448_();
+               LivingEntity target = mob.getTarget();
                if (target != null && (owner == null ? target instanceof Player : !mayTarget(owner, target))) {
-                  mob.m_6710_(null);
+                  mob.setTarget(null);
                   target = null;
                }
 
                boolean brain = brainTargets(mob);
                if (brain) {
-                  LivingEntity bt = (LivingEntity)mob.m_6274_().m_21952_(MemoryModuleType.f_26372_).orElse(null);
+                  LivingEntity bt = (LivingEntity)mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
                   if (bt != null && (owner == null ? bt instanceof Player : !mayTarget(owner, bt))) {
-                     mob.m_6274_().m_21936_(MemoryModuleType.f_26372_);
+                     mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
                      bt = null;
                   }
 
@@ -144,27 +144,27 @@ public final class Summons {
                   }
                }
 
-               if (owner != null && (target == null || !target.m_6084_()) && mob.f_19797_ % 10 == 0) {
+               if (owner != null && (target == null || !target.isAlive()) && mob.tickCount % 10 == 0) {
                   LivingEntity pick = null;
-                  LivingEntity attacker = owner.m_21188_();
-                  if (attacker != null && attacker.m_6084_() && mayTarget(owner, attacker) && attacker.m_20280_(mob) < 1024.0) {
+                  LivingEntity attacker = owner.getLastHurtByMob();
+                  if (attacker != null && attacker.isAlive() && mayTarget(owner, attacker) && attacker.distanceToSqr(mob) < 1024.0) {
                      pick = attacker;
                   } else {
-                     LivingEntity hit = owner.m_21214_();
-                     if (hit != null && hit.m_6084_() && mayTarget(owner, hit) && hit.m_20280_(mob) < 1024.0) {
+                     LivingEntity hit = owner.getLastHurtMob();
+                     if (hit != null && hit.isAlive() && mayTarget(owner, hit) && hit.distanceToSqr(mob) < 1024.0) {
                         pick = hit;
                      }
                   }
 
                   if (pick == null) {
-                     Vec3 c = owner.m_20182_();
+                     Vec3 c = owner.position();
                      double best = 256.0;
 
-                     for (LivingEntity m : level.m_6443_(
-                        LivingEntity.class, mob.m_20191_().m_82400_(16.0), mx -> mx instanceof Enemy && !(mx instanceof Creeper) && mx.m_6084_()
+                     for (LivingEntity m : level.getEntitiesOfClass(
+                        LivingEntity.class, mob.getBoundingBox().inflate(16.0), mx -> mx instanceof Enemy && !(mx instanceof Creeper) && mx.isAlive()
                      )) {
                         if (mayTarget(owner, m)) {
-                           double d = m.m_20238_(c);
+                           double d = m.distanceToSqr(c);
                            if (d < best) {
                               best = d;
                               pick = m;
@@ -174,9 +174,9 @@ public final class Summons {
                   }
 
                   if (pick != null) {
-                     mob.m_6710_(pick);
+                     mob.setTarget(pick);
                      if (brain) {
-                        mob.m_6274_().m_21879_(MemoryModuleType.f_26372_, pick);
+                        mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, pick);
                      }
                   }
                }
@@ -187,7 +187,7 @@ public final class Summons {
 
    private static boolean brainTargets(Mob mob) {
       try {
-         return mob.m_6274_().m_21876_(MemoryModuleType.f_26372_, MemoryStatus.REGISTERED);
+         return mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED);
       } catch (RuntimeException e) {
          return false;
       }
@@ -195,12 +195,12 @@ public final class Summons {
 
    private static boolean mayTarget(Player owner, LivingEntity target) {
       if (target != owner && !isAllyOf(target, owner)) {
-         if (target instanceof TamableAnimal && ((TamableAnimal)target).m_21830_(owner)) {
+         if (target instanceof TamableAnimal && ((TamableAnimal)target).isOwnedBy(owner)) {
             return false;
          } else if (SpectralWolves.isSpectral(target)) {
             return false;
          } else {
-            return !(target instanceof Player p) ? true : !p.m_7500_() && !p.m_5833_() && owner.m_7099_(p);
+            return !(target instanceof Player p) ? true : !p.isCreative() && !p.isSpectator() && owner.canHarmPlayer(p);
          }
       } else {
          return false;
@@ -208,15 +208,15 @@ public final class Summons {
    }
 
    private static void vanish(ServerLevel level, Mob mob) {
-      Vec3 p = mob.m_20182_();
-      level.m_8767_(ParticleTypes.f_123759_, p.f_82479_, p.f_82480_ + mob.m_20206_() / 2.0F, p.f_82481_, 12, 0.3, 0.4, 0.3, 0.03);
-      level.m_8767_(ParticleTypes.f_123771_, p.f_82479_, p.f_82480_ + mob.m_20206_() / 2.0F, p.f_82481_, 8, 0.3, 0.4, 0.3, 0.02);
-      SpellCaster.sound(level, p, SoundEvents.f_12052_, 0.8F, 1.3F);
-      mob.m_146870_();
+      Vec3 p = mob.position();
+      level.sendParticles(ParticleTypes.POOF, p.x, p.y + mob.getBbHeight() / 2.0F, p.z, 12, 0.3, 0.4, 0.3, 0.03);
+      level.sendParticles(ParticleTypes.WITCH, p.x, p.y + mob.getBbHeight() / 2.0F, p.z, 8, 0.3, 0.4, 0.3, 0.02);
+      SpellCaster.sound(level, p, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8F, 1.3F);
+      mob.discard();
    }
 
    public static boolean blocksDamage(LivingEntity target, DamageSource source) {
-      Entity attacker = source.m_7639_();
+      Entity attacker = source.getEntity();
       return target instanceof Player && attacker != null && isAllyOf(attacker, (Player)target);
    }
 

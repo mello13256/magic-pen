@@ -15,11 +15,11 @@ public class ConjuredStoneBlock extends Block {
       super(props);
    }
 
-   public void m_213897_(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-      level.m_8767_(ParticleTypes.f_123759_, pos.m_123341_() + 0.5, pos.m_123342_() + 0.5, pos.m_123343_() + 0.5, 4, 0.3, 0.3, 0.3, 0.01);
-      level.m_46961_(pos, false);
-      if (random.m_188503_(3) == 0) {
-         level.m_5594_(null, pos, SoundEvents.f_11993_, SoundSource.BLOCKS, 0.6F, 0.7F);
+   public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+      level.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.01);
+      level.destroyBlock(pos, false);
+      if (random.nextInt(3) == 0) {
+         level.playSound(null, pos, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 0.6F, 0.7F);
       }
    }
 }

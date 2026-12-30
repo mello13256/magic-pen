@@ -58,10 +58,10 @@ public final class CommonEvents {
    }
 
    public static void onLogout(ServerPlayer player) {
-      RecallManager.forget(player.m_20148_());
-      ShieldManager.forget(player.m_20148_());
-      SpellCaster.forget(player.m_20148_());
-      CustomSpellServer.forget(player.m_20148_());
+      RecallManager.forget(player.getUUID());
+      ShieldManager.forget(player.getUUID());
+      SpellCaster.forget(player.getUUID());
+      CustomSpellServer.forget(player.getUUID());
    }
 
    public static boolean onLivingAttacked(LivingEntity target, DamageSource source) {

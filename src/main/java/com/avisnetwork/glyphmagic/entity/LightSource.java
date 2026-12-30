@@ -10,18 +10,18 @@ final class LightSource {
    }
 
    static BlockState state() {
-      return (BlockState)Blocks.f_152480_.m_49966_().m_61124_(LightBlock.f_153657_, 15);
+      return (BlockState)Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15);
    }
 
    static boolean is(BlockState state) {
-      return state.m_60713_(Blocks.f_152480_);
+      return state.is(Blocks.LIGHT);
    }
 
    static BlockState waterlogged(BlockState light) {
-      return (BlockState)light.m_61124_(BlockStateProperties.f_61362_, true);
+      return (BlockState)light.setValue(BlockStateProperties.WATERLOGGED, true);
    }
 
    static boolean isWaterlogged(BlockState state) {
-      return (Boolean)state.m_61143_(BlockStateProperties.f_61362_);
+      return (Boolean)state.getValue(BlockStateProperties.WATERLOGGED);
    }
 }

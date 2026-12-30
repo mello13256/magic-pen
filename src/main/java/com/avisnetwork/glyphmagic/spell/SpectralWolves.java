@@ -28,7 +28,7 @@ public final class SpectralWolves {
    }
 
    private static long expiry(Entity e) {
-      for (String t : e.m_19880_()) {
+      for (String t : e.getTags()) {
          if (t.startsWith("glyphcast_spectral_until=")) {
             try {
                return Long.parseLong(t.substring("glyphcast_spectral_until=".length()));
@@ -42,9 +42,9 @@ public final class SpectralWolves {
    }
 
    static void summon(ServerPlayer player, ServerLevel level) {
-      long until = level.m_46467_() + 600L;
-      Vec3 p = player.m_20182_();
-      float yaw = player.m_146908_() * (float) (Math.PI / 180.0);
+      long until = level.getGameTime() + 600L;
+      Vec3 p = player.position();
+      float yaw = player.getYRot() * (float) (Math.PI / 180.0);
       int spawned = 0;
 
       for (int i = 0; i < 3; i++) {
@@ -52,33 +52,33 @@ public final class SpectralWolves {
          double fz = Math.cos(yaw);
          double rx = -Math.cos(yaw);
          double rz = -Math.sin(yaw);
-         double x = p.f_82479_ + fx * 2.0 + rx * (i - 1) * 1.5;
-         double z = p.f_82481_ + fz * 2.0 + rz * (i - 1) * 1.5;
-         Wolf wolf = Mc.create(EntityType.f_20499_, level);
+         double x = p.x + fx * 2.0 + rx * (i - 1) * 1.5;
+         double z = p.z + fz * 2.0 + rz * (i - 1) * 1.5;
+         Wolf wolf = Mc.create(EntityType.WOLF, level);
          if (wolf != null) {
-            Mc.moveTo(wolf, x, p.f_82480_, z, player.m_146908_(), 0.0F);
-            if (!level.m_45786_(wolf)) {
-               Mc.moveTo(wolf, p.f_82479_, p.f_82480_, p.f_82481_, player.m_146908_(), 0.0F);
+            Mc.moveTo(wolf, x, p.y, z, player.getYRot(), 0.0F);
+            if (!level.noCollision(wolf)) {
+               Mc.moveTo(wolf, p.x, p.y, p.z, player.getYRot(), 0.0F);
             }
 
-            wolf.m_21828_(player);
+            wolf.tame(player);
             Mc.setCollarColor(wolf, DyeColor.CYAN);
-            wolf.m_6593_(Mc.tr("entity.glyphmagic.spectral_wolf"));
-            wolf.m_7292_(new MobEffectInstance(MobEffects.f_19619_, 620, 0, false, false));
-            wolf.m_7292_(new MobEffectInstance(MobEffects.f_19596_, 620, 1, false, false));
-            wolf.m_20049_("glyphcast_spectral_until=" + until);
-            level.m_7967_(wolf);
-            level.m_8767_(ParticleTypes.f_123746_, wolf.m_20185_(), wolf.m_20186_() + 0.5, wolf.m_20189_(), 14, 0.3, 0.4, 0.3, 0.03);
-            level.m_8767_(ParticleTypes.f_123745_, wolf.m_20185_(), wolf.m_20186_() + 0.3, wolf.m_20189_(), 8, 0.3, 0.2, 0.3, 0.02);
+            wolf.setCustomName(Mc.tr("entity.glyphmagic.spectral_wolf"));
+            wolf.addEffect(new MobEffectInstance(MobEffects.GLOWING, 620, 0, false, false));
+            wolf.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 620, 1, false, false));
+            wolf.addTag("glyphcast_spectral_until=" + until);
+            level.addFreshEntity(wolf);
+            level.sendParticles(ParticleTypes.SOUL, wolf.getX(), wolf.getY() + 0.5, wolf.getZ(), 14, 0.3, 0.4, 0.3, 0.03);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, wolf.getX(), wolf.getY() + 0.3, wolf.getZ(), 8, 0.3, 0.2, 0.3, 0.02);
             spawned++;
          }
       }
 
       if (spawned == 0) {
-         SpellCaster.fizzle(level, player.m_146892_());
+         SpellCaster.fizzle(level, player.getEyePosition());
       } else {
          SpellCaster.sound(level, p, Sounds.WOLF_HOWL, 1.2F, 0.8F);
-         SpellCaster.sound(level, p, SoundEvents.f_12404_, 1.5F, 1.0F);
+         SpellCaster.sound(level, p, SoundEvents.SOUL_ESCAPE, 1.5F, 1.0F);
       }
    }
 
@@ -88,27 +88,27 @@ public final class SpectralWolves {
          if (until >= 0L) {
             Wolf wolf = (Wolf)e;
             ServerLevel level = (ServerLevel)Mc.level(wolf);
-            if (level.m_46467_() >= until) {
-               level.m_8767_(ParticleTypes.f_123746_, wolf.m_20185_(), wolf.m_20186_() + 0.5, wolf.m_20189_(), 16, 0.3, 0.4, 0.3, 0.04);
-               level.m_8767_(ParticleTypes.f_123759_, wolf.m_20185_(), wolf.m_20186_() + 0.5, wolf.m_20189_(), 6, 0.3, 0.3, 0.3, 0.02);
-               SpellCaster.sound(level, wolf.m_20182_(), SoundEvents.f_12404_, 1.2F, 1.3F);
-               wolf.m_146870_();
+            if (level.getGameTime() >= until) {
+               level.sendParticles(ParticleTypes.SOUL, wolf.getX(), wolf.getY() + 0.5, wolf.getZ(), 16, 0.3, 0.4, 0.3, 0.04);
+               level.sendParticles(ParticleTypes.POOF, wolf.getX(), wolf.getY() + 0.5, wolf.getZ(), 6, 0.3, 0.3, 0.3, 0.02);
+               SpellCaster.sound(level, wolf.position(), SoundEvents.SOUL_ESCAPE, 1.2F, 1.3F);
+               wolf.discard();
             } else {
-               wolf.m_27594_();
-               if (wolf.f_19797_ % 8 == 0) {
-                  level.m_8767_(ParticleTypes.f_123745_, wolf.m_20185_(), wolf.m_20186_() + 0.4, wolf.m_20189_(), 1, 0.25, 0.25, 0.25, 0.005);
+               wolf.resetLove();
+               if (wolf.tickCount % 8 == 0) {
+                  level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, wolf.getX(), wolf.getY() + 0.4, wolf.getZ(), 1, 0.25, 0.25, 0.25, 0.005);
                }
 
-               if (wolf.f_19797_ % 20 == 0 && (wolf.m_5448_() == null || !wolf.m_5448_().m_6084_()) && !wolf.m_21827_()) {
-                  LivingEntity owner = wolf.m_269323_();
-                  Vec3 c = owner != null ? owner.m_20182_() : wolf.m_20182_();
+               if (wolf.tickCount % 20 == 0 && (wolf.getTarget() == null || !wolf.getTarget().isAlive()) && !wolf.isOrderedToSit()) {
+                  LivingEntity owner = wolf.getOwner();
+                  Vec3 c = owner != null ? owner.position() : wolf.position();
                   LivingEntity best = null;
                   double bestD = 196.0;
 
-                  for (LivingEntity m : level.m_6443_(
-                     LivingEntity.class, wolf.m_20191_().m_82400_(14.0), mx -> mx instanceof Enemy && !(mx instanceof Creeper) && mx.m_6084_()
+                  for (LivingEntity m : level.getEntitiesOfClass(
+                     LivingEntity.class, wolf.getBoundingBox().inflate(14.0), mx -> mx instanceof Enemy && !(mx instanceof Creeper) && mx.isAlive()
                   )) {
-                     double d = m.m_20238_(c);
+                     double d = m.distanceToSqr(c);
                      if (d < bestD) {
                         bestD = d;
                         best = m;
@@ -116,7 +116,7 @@ public final class SpectralWolves {
                   }
 
                   if (best != null) {
-                     wolf.m_6710_(best);
+                     wolf.setTarget(best);
                   }
                }
             }

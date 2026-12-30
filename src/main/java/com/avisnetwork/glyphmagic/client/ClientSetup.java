@@ -14,6 +14,6 @@ public final class ClientSetup {
    }
 
    public static void openTome() {
-      ClientCompat.setScreen(Minecraft.m_91087_(), new TomeScreen());
+      ClientCompat.setScreen(Minecraft.getInstance(), new TomeScreen());
    }
 }

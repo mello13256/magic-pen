@@ -13,7 +13,7 @@ public final class ServerScheduler {
    }
 
    public static void schedule(ServerLevel level, int delayTicks, Runnable action) {
-      TASKS.add(new ServerScheduler.Task(level, level.m_46467_() + delayTicks, action));
+      TASKS.add(new ServerScheduler.Task(level, level.getGameTime() + delayTicks, action));
    }
 
    public static void tick() {
@@ -23,7 +23,7 @@ public final class ServerScheduler {
 
          while (it.hasNext()) {
             ServerScheduler.Task t = (ServerScheduler.Task)it.next();
-            if (t.level.m_46467_() >= t.runAt) {
+            if (t.level.getGameTime() >= t.runAt) {
                due.add(t);
                it.remove();
             }

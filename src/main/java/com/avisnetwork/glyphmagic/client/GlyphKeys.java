@@ -19,27 +19,27 @@ public final class GlyphKeys {
    public static final GlyphKeys.Input VANILLA = new GlyphKeys.Input() {
       @Override
       public boolean drawDown() {
-         return GlyphKeys.DRAW.m_90857_();
+         return GlyphKeys.DRAW.isDown();
       }
 
       @Override
       public boolean consumeDraw() {
-         return GlyphKeys.DRAW.m_90859_();
+         return GlyphKeys.DRAW.consumeClick();
       }
 
       @Override
       public boolean consumeCast() {
-         return GlyphKeys.CAST.m_90859_();
+         return GlyphKeys.CAST.consumeClick();
       }
 
       @Override
       public boolean consumeDetach() {
-         return GlyphKeys.DETACH.m_90859_();
+         return GlyphKeys.DETACH.consumeClick();
       }
 
       @Override
       public boolean consumeSpellbook() {
-         return GlyphKeys.SPELLBOOK.m_90859_();
+         return GlyphKeys.SPELLBOOK.consumeClick();
       }
    };
    public static GlyphKeys.Input input = VANILLA;

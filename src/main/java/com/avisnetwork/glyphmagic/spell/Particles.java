@@ -4,10 +4,10 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 
 public final class Particles {
-   public static final ParticleOptions FLASH = ParticleTypes.f_123747_;
-   public static final ParticleOptions SPARK = ParticleTypes.f_175830_;
-   public static final ParticleOptions SNOWFLAKE = ParticleTypes.f_175821_;
-   public static final ParticleOptions SPORE_BLOSSOM = ParticleTypes.f_175833_;
+   public static final ParticleOptions FLASH = ParticleTypes.FLASH;
+   public static final ParticleOptions SPARK = ParticleTypes.ELECTRIC_SPARK;
+   public static final ParticleOptions SNOWFLAKE = ParticleTypes.SNOWFLAKE;
+   public static final ParticleOptions SPORE_BLOSSOM = ParticleTypes.SPORE_BLOSSOM_AIR;
 
    private Particles() {
    }

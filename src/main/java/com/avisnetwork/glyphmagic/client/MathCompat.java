@@ -18,6 +18,6 @@ public final class MathCompat {
    }
 
    public static void rotateTo(PoseStack pose, float dx, float dy, float dz) {
-      pose.m_252781_(new Quaternionf().rotationTo(new Vector3f(0.0F, 0.0F, -1.0F), new Vector3f(dx, dy, dz)));
+      pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0.0F, 0.0F, -1.0F), new Vector3f(dx, dy, dz)));
    }
 }

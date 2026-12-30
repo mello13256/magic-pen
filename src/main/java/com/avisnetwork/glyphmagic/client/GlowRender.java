@@ -39,27 +39,27 @@ public final class GlowRender {
          RenderSystem.disableCull();
          RenderSystem.depthMask(false);
          if (b.textured) {
-            RenderSystem.setShader(GameRenderer::m_172820_);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, GLOW);
          } else {
-            RenderSystem.setShader(GameRenderer::m_172811_);
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
          }
 
-         VertexFormat format = b.textured ? DefaultVertexFormat.f_85819_ : DefaultVertexFormat.f_85815_;
-         BufferBuilder bb = Tesselator.m_85913_().m_85915_();
-         bb.m_166779_(Mode.QUADS, format);
+         VertexFormat format = b.textured ? DefaultVertexFormat.POSITION_TEX_COLOR : DefaultVertexFormat.POSITION_COLOR;
+         BufferBuilder bb = Tesselator.getInstance().getBuilder();
+         bb.begin(Mode.QUADS, format);
          float[] d = b.data;
 
          for (int v = 0; v < b.vertices; v++) {
             int i = v * 8;
             if (b.textured) {
-               bb.m_252986_(m, d[i], d[i + 1], 0.0F).m_7421_(d[i + 2], d[i + 3]).m_85950_(d[i + 4], d[i + 5], d[i + 6], d[i + 7]).m_5752_();
+               bb.vertex(m, d[i], d[i + 1], 0.0F).uv(d[i + 2], d[i + 3]).color(d[i + 4], d[i + 5], d[i + 6], d[i + 7]).endVertex();
             } else {
-               bb.m_252986_(m, d[i], d[i + 1], 0.0F).m_85950_(d[i + 4], d[i + 5], d[i + 6], d[i + 7]).m_5752_();
+               bb.vertex(m, d[i], d[i + 1], 0.0F).color(d[i + 4], d[i + 5], d[i + 6], d[i + 7]).endVertex();
             }
          }
 
-         BufferUploader.m_231202_(bb.m_231175_());
+         BufferUploader.drawWithShader(bb.end());
          RenderSystem.depthMask(true);
          RenderSystem.enableCull();
          RenderSystem.enableDepthTest();

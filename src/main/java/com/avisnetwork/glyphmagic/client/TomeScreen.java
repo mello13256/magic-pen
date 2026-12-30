@@ -131,21 +131,21 @@ public class TomeScreen extends Screen {
       return (pageCount() + 1) / 2;
    }
 
-   protected void m_7856_() {
-      this.bookW = (int)Math.min(Math.min(this.f_96543_ - 12, (this.f_96544_ - 8) * 1.6F), 460.0F);
+   protected void init() {
+      this.bookW = (int)Math.min(Math.min(this.width - 12, (this.height - 8) * 1.6F), 460.0F);
       this.bookH = (int)(this.bookW * 320 / 512.0F);
-      this.bookX = (this.f_96543_ - this.bookW) / 2;
-      this.bookY = (this.f_96544_ - this.bookH) / 2;
+      this.bookX = (this.width - this.bookW) / 2;
+      this.bookY = (this.height - this.bookH) / 2;
       this.k = this.bookW / 512.0F;
       this.textScale = Math.max(0.55F, Math.min(1.0F, this.k * 1.25F));
       int by = this.bookY + (int)(294.0F * this.k) - 13;
-      this.prev = (PageButton)this.m_142416_(new PageButton(this.bookX + (int)(34.0F * this.k), by, false, b -> this.turn(-1), true));
-      this.next = (PageButton)this.m_142416_(new PageButton(this.bookX + (int)(478.0F * this.k) - 23, by, true, b -> this.turn(1), true));
+      this.prev = (PageButton)this.addRenderableWidget(new PageButton(this.bookX + (int)(34.0F * this.k), by, false, b -> this.turn(-1), true));
+      this.next = (PageButton)this.addRenderableWidget(new PageButton(this.bookX + (int)(478.0F * this.k) - 23, by, true, b -> this.turn(1), true));
       int[] c = this.canvasRect();
-      this.clear = (Button)this.m_142416_(
-         Button.m_253074_(Mc.tr("screen.glyphmagic.tome.clear"), b -> this.clearPractice())
-            .m_252987_(c[0] + c[2] / 2 - 30, c[1] + c[3] + 3, 60, 16)
-            .m_253136_()
+      this.clear = (Button)this.addRenderableWidget(
+         Button.builder(Mc.tr("screen.glyphmagic.tome.clear"), b -> this.clearPractice())
+            .bounds(c[0] + c[2] / 2 - 30, c[1] + c[3] + 3, 60, 16)
+            .build()
       );
       this.updateWidgets();
    }
@@ -153,9 +153,9 @@ public class TomeScreen extends Screen {
    private void updateWidgets() {
       this.spread = Math.max(0, Math.min(spreads() - 1, this.spread));
       boolean overlay = this.editPart >= 0 || this.pickKind != null;
-      this.prev.f_93624_ = this.spread > 0 && !overlay;
-      this.next.f_93624_ = this.spread < spreads() - 1 && !overlay;
-      this.clear.f_93624_ = this.spread == PRACTICE_PAGE / 2 && !overlay;
+      this.prev.visible = this.spread > 0 && !overlay;
+      this.next.visible = this.spread < spreads() - 1 && !overlay;
+      this.clear.visible = this.spread == PRACTICE_PAGE / 2 && !overlay;
       lastSpread = this.spread;
       if (this.spread != CREATE_PAGE / 2 && this.focus == 1) {
          this.focus = 0;
@@ -194,10 +194,10 @@ public class TomeScreen extends Screen {
       return !CustomSpellsClient.offers().isEmpty() || this.editPart >= 0 || this.pickKind != null;
    }
 
-   public void m_88315_(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-      this.m_280273_(gg);
+   public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
+      this.renderBackground(gg);
       this.drawBook(new GuiCtx(gg), mouseX, mouseY);
-      super.m_88315_(gg, mouseX, mouseY, partialTick);
+      super.render(gg, mouseX, mouseY, partialTick);
       this.drawOverlay(new GuiCtx(gg), mouseX, mouseY);
    }
 
@@ -253,10 +253,10 @@ public class TomeScreen extends Screen {
          }
 
          if (showToast) {
-            int w = (int)(this.f_96547_.m_92852_(this.toast) * this.textScale);
+            int w = (int)(this.font.width(this.toast) * this.textScale);
             int y = Math.max(2, this.bookY - 12);
-            g.fill(this.f_96543_ / 2 - w / 2 - 4, y - 2, this.f_96543_ / 2 + w / 2 + 4, y + (int)(10.0F * this.textScale) + 1, -1072689128);
-            this.drawScaled(g, this.toast, this.f_96543_ / 2 - w / 2, y, this.textScale, 0xFF000000 | this.toastColor);
+            g.fill(this.width / 2 - w / 2 - 4, y - 2, this.width / 2 + w / 2 + 4, y + (int)(10.0F * this.textScale) + 1, -1072689128);
+            this.drawScaled(g, this.toast, this.width / 2 - w / 2, y, this.textScale, 0xFF000000 | this.toastColor);
          }
 
          g.pop();
@@ -302,7 +302,7 @@ public class TomeScreen extends Screen {
          float s = this.textScale * 0.85F;
          int cx = r[0] + r[2] / 2;
          int y = this.bookY + (int)(286.0F * this.k);
-         this.drawScaled(g, Mc.lit(num), cx - (int)(this.f_96547_.m_92895_(num) * s / 2.0F), y, s, -9742269);
+         this.drawScaled(g, Mc.lit(num), cx - (int)(this.font.width(num) * s / 2.0F), y, s, -9742269);
       }
    }
 
@@ -356,7 +356,7 @@ public class TomeScreen extends Screen {
          int px = r[0] + (r[2] - size) / 2;
          int py = y + 8;
          GlyphDiagram.panel(g, px, py, size, size);
-         GlyphDiagram.draw(g, this.f_96547_, Spell.STARFALL, px, py, size, this.seconds(), true);
+         GlyphDiagram.draw(g, this.font, Spell.STARFALL, px, py, size, this.seconds(), true);
       }
    }
 
@@ -364,18 +364,18 @@ public class TomeScreen extends Screen {
       int y = r[1] + 4;
       y = this.title(g, Mc.tr("screen.glyphmagic.tome.how_title"), r, y, 1.4F) + 6;
       Component[] steps = new Component[]{
-         Mc.tr("screen.glyphmagic.tome.how1", GlyphKeys.DETACH.m_90863_()),
-         Mc.tr("screen.glyphmagic.tome.how2", GlyphKeys.DRAW.m_90863_()),
-         Mc.tr("screen.glyphmagic.tome.how3", GlyphKeys.DRAW.m_90863_()),
-         Mc.tr("screen.glyphmagic.tome.how4", GlyphKeys.CAST.m_90863_()),
-         Mc.tr("screen.glyphmagic.tome.how5", GlyphKeys.DETACH.m_90863_())
+         Mc.tr("screen.glyphmagic.tome.how1", GlyphKeys.DETACH.getTranslatedKeyMessage()),
+         Mc.tr("screen.glyphmagic.tome.how2", GlyphKeys.DRAW.getTranslatedKeyMessage()),
+         Mc.tr("screen.glyphmagic.tome.how3", GlyphKeys.DRAW.getTranslatedKeyMessage()),
+         Mc.tr("screen.glyphmagic.tome.how4", GlyphKeys.CAST.getTranslatedKeyMessage()),
+         Mc.tr("screen.glyphmagic.tome.how5", GlyphKeys.DETACH.getTranslatedKeyMessage())
       };
 
       for (int i = 0; i < steps.length; i++) {
          String n = i + 1 + ".";
          float s = this.textScale;
-         this.drawScaled(g, Mc.lit(n).m_130940_(ChatFormatting.BOLD), r[0], y, s, -11918512);
-         int indent = (int)(this.f_96547_.m_92895_("5. ") * s) + 2;
+         this.drawScaled(g, Mc.lit(n).withStyle(ChatFormatting.BOLD), r[0], y, s, -11918512);
+         int indent = (int)(this.font.width("5. ") * s) + 2;
          y = this.paragraph(g, steps[i], r[0] + indent, y, r[2] - indent, 1.0F, -12899814) + 4;
       }
    }
@@ -388,7 +388,7 @@ public class TomeScreen extends Screen {
          Mc.tr("screen.glyphmagic.tome.tip2"),
          Mc.tr("screen.glyphmagic.tome.tip3"),
          Mc.tr("screen.glyphmagic.tome.tip4"),
-         Mc.tr("screen.glyphmagic.tome.tip5", GlyphKeys.SPELLBOOK.m_90863_()),
+         Mc.tr("screen.glyphmagic.tome.tip5", GlyphKeys.SPELLBOOK.getTranslatedKeyMessage()),
          Mc.tr("screen.glyphmagic.tome.tip6")
       };
 
@@ -413,7 +413,7 @@ public class TomeScreen extends Screen {
       }
 
       int ly = y + spells.length * line + line / 2;
-      this.tocLine(g, r, ly, line, s, Mc.tr("screen.glyphmagic.tome.custom_title").m_130940_(ChatFormatting.ITALIC), 12739839, CUSTOM_TOC_PAGE, mouseX, mouseY);
+      this.tocLine(g, r, ly, line, s, Mc.tr("screen.glyphmagic.tome.custom_title").withStyle(ChatFormatting.ITALIC), 12739839, CUSTOM_TOC_PAGE, mouseX, mouseY);
    }
 
    private void tocLine(GuiCtx g, int[] r, int ly, int line, float s, Component label, int rgb, int page, int mouseX, int mouseY) {
@@ -423,12 +423,12 @@ public class TomeScreen extends Screen {
          g.fill(r[0], ly + 1, r[0] + sw, ly + 1 + sw, 0xFF000000 | darken(rgb, 0.75F));
       }
 
-      Component name = label.m_6881_().m_130940_(hover ? ChatFormatting.UNDERLINE : ChatFormatting.RESET);
+      Component name = label.copy().withStyle(hover ? ChatFormatting.UNDERLINE : ChatFormatting.RESET);
       this.drawScaled(g, name, r[0] + sw + 4, ly, s, hover ? -11918512 : -12899814);
       String pg = Integer.toString(page + 1);
-      int pw = (int)(this.f_96547_.m_92895_(pg) * s);
+      int pw = (int)(this.font.width(pg) * s);
       this.drawScaled(g, Mc.lit(pg), r[0] + r[2] - pw, ly, s, -9742269);
-      int nameEnd = r[0] + sw + 4 + (int)(this.f_96547_.m_92852_(name) * s) + 3;
+      int nameEnd = r[0] + sw + 4 + (int)(this.font.width(name) * s) + 3;
 
       for (int dx = nameEnd; !this.measuring && dx < r[0] + r[2] - pw - 3; dx += 3) {
          g.fill(dx, ly + (int)(7.0F * s), dx + 1, ly + (int)(7.0F * s) + 1, 1610612736);
@@ -443,7 +443,7 @@ public class TomeScreen extends Screen {
       int y = r[1] + 2;
       Component name = spell.displayName();
       float ts = 1.5F * this.textScale;
-      int tw = (int)(this.f_96547_.m_92852_(name) * ts);
+      int tw = (int)(this.font.width(name) * ts);
       this.drawScaled(g, name, r[0] + (r[2] - tw) / 2, y, ts, 0xFF000000 | darken(spell.color(), 0.55F));
       y += (int)(10.0F * ts);
       y = this.centered(g, Mc.tr("screen.glyphmagic.spellbook.glyph", spell.glyphName()), r, y, 0.8F, -9742269) + 3;
@@ -452,7 +452,7 @@ public class TomeScreen extends Screen {
       int px = r[0] + (r[2] - size) / 2;
       if (!this.measuring) {
          GlyphDiagram.panel(g, px, y, size, size);
-         GlyphDiagram.draw(g, this.f_96547_, spell, px, y, size, this.seconds(), true);
+         GlyphDiagram.draw(g, this.font, spell, px, y, size, this.seconds(), true);
       }
 
       y += size + 5;
@@ -475,7 +475,7 @@ public class TomeScreen extends Screen {
          float ts = 1.5F * this.textScale;
          Component nm = CustomSpellsClient.glyphTitle(glyph);
          this.drawScaled(
-            g, nm, r[0] + (r[2] - (int)(this.f_96547_.m_92852_(nm) * ts)) / 2, y, ts, 0xFF000000 | darken(CustomSpellsClient.glyphColor(glyph), 0.55F)
+            g, nm, r[0] + (r[2] - (int)(this.font.width(nm) * ts)) / 2, y, ts, 0xFF000000 | darken(CustomSpellsClient.glyphColor(glyph), 0.55F)
          );
          y += (int)(11.0F * ts);
          int barX = r[0] + 4;
@@ -519,7 +519,7 @@ public class TomeScreen extends Screen {
       GlyphDiagram.panel(g, c[0], c[1], c[2], c[3]);
       if (this.practiceStrokes.isEmpty()) {
          Component hint = Mc.tr("screen.glyphmagic.tome.practice_draw_here");
-         this.drawScaled(g, hint, c[0] + (c[2] - (int)(this.f_96547_.m_92852_(hint) * this.textScale)) / 2, c[1] + c[3] / 2 - 4, this.textScale, -9670758);
+         this.drawScaled(g, hint, c[0] + (c[2] - (int)(this.font.width(hint) * this.textScale)) / 2, c[1] + c[3] / 2 - 4, this.textScale, -9670758);
       } else {
          int rgb = 5949695;
          if (this.practiceResult != null
@@ -620,7 +620,7 @@ public class TomeScreen extends Screen {
 
       for (int i = from; i < to; i++) {
          CustomSpell s = (CustomSpell)list.get(i);
-         Component label = SpellText.missing(s).isEmpty() ? Mc.lit(s.name) : Mc.lit(s.name + " ").m_7220_(Mc.lit("⚠").m_130940_(ChatFormatting.RED));
+         Component label = SpellText.missing(s).isEmpty() ? Mc.lit(s.name) : Mc.lit(s.name + " ").append(Mc.lit("⚠").withStyle(ChatFormatting.RED));
          this.tocLine(g, r, y, line, this.textScale, label, s.color, FIRST_CUSTOM_PAGE + i, mouseX, mouseY);
          y += line;
       }
@@ -670,13 +670,13 @@ public class TomeScreen extends Screen {
    }
 
    private static boolean showServerRules() {
-      Minecraft mc = Minecraft.m_91087_();
-      if (mc.m_91403_() == null) {
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.getConnection() == null) {
          return false;
       }
 
-      IntegratedServer sp = mc.m_91092_();
-      return sp == null || sp.m_6992_();
+      IntegratedServer sp = mc.getSingleplayerServer();
+      return sp == null || sp.isPublished();
    }
 
    private int serverRules(GuiCtx g, int[] r, int y) {
@@ -771,7 +771,7 @@ public class TomeScreen extends Screen {
       if (this.drawStrokes.isEmpty()) {
          Component hint = Mc.tr("screen.glyphmagic.tome.create_draw_here", e.slot + 1);
          float hs = 0.85F * this.textScale;
-         this.drawScaled(g, hint, cx + (canvasW - (int)(this.f_96547_.m_92852_(hint) * hs)) / 2, y + canvasH / 2 - 4, hs, -9670758);
+         this.drawScaled(g, hint, cx + (canvasW - (int)(this.font.width(hint) * hs)) / 2, y + canvasH / 2 - 4, hs, -9670758);
       } else {
          drawGuiStrokes(g, this.drawStrokes, e.color, Math.max(1.2F, canvasH / 70.0F));
       }
@@ -849,7 +849,7 @@ public class TomeScreen extends Screen {
 
          this.drawStrokes.clear();
          this.drawCurrent = null;
-         playUi(SoundEvents.f_11871_, 1.6F, 0.4F);
+         playUi(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.6F, 0.4F);
       }
    }
 
@@ -963,9 +963,9 @@ public class TomeScreen extends Screen {
          float s = 0.8F * fs;
          boolean missing = p.type.registry != null && !p.id.isEmpty() && !SpellOptions.exists(p.type.registry, p.id);
          String text = SpellText.typeName(p.type).getString() + ": " + SpellText.part(built, p, false).getString();
-         String cut = this.f_96547_.m_92834_(text, (int)((x + w - xw - 4 - tx) / s));
+         String cut = this.font.plainSubstrByWidth(text, (int)((x + w - xw - 4 - tx) / s));
          if (cut.length() < text.length()) {
-            cut = this.f_96547_.m_92834_(text, (int)((x + w - xw - 4 - tx) / s) - this.f_96547_.m_92895_("...")) + "...";
+            cut = this.font.plainSubstrByWidth(text, (int)((x + w - xw - 4 - tx) / s) - this.font.width("...")) + "...";
          }
 
          this.drawScaled(g, Mc.lit(cut), tx, y + (h - (int)(8.0F * s)) / 2, s, missing ? -6671580 : -12899814);
@@ -998,7 +998,7 @@ public class TomeScreen extends Screen {
          if (!CustomSpellsClient.testCast(e.build())) {
             this.showToast(Mc.tr("screen.glyphmagic.tome.test_offline"), 16756896);
          } else {
-            this.m_7379_();
+            this.onClose();
          }
       }
    }
@@ -1014,7 +1014,7 @@ public class TomeScreen extends Screen {
       int lw = 0;
 
       for (String key : keys) {
-         lw = Math.max(lw, (int)(this.f_96547_.m_92852_(Mc.tr("screen.glyphmagic.tome.create_" + key)) * 0.8F * fs));
+         lw = Math.max(lw, (int)(this.font.width(Mc.tr("screen.glyphmagic.tome.create_" + key)) * 0.8F * fs));
       }
 
       y = this.slider(g, r[0], y, r[2], rowH, lw, "power", e.power, 1, 10, l == null ? -1 : l.maxPower, "", v -> editor.power = v, fs, mouseX, mouseY);
@@ -1122,7 +1122,7 @@ public class TomeScreen extends Screen {
          }
 
          if (d != null) {
-            GlyphDiagram.draw(g, this.f_96547_, d, e.color, px, y, size, this.seconds(), true);
+            GlyphDiagram.draw(g, this.font, d, e.color, px, y, size, this.seconds(), true);
          }
 
          y += size + 3;
@@ -1167,7 +1167,7 @@ public class TomeScreen extends Screen {
       } else {
          SoundEvent s = SpellRegistry.sound(id);
          if (s != null) {
-            Minecraft.m_91087_().m_91106_().m_120367_(SimpleSoundInstance.m_119755_(s, 1.0F, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(s, 1.0F, 1.0F));
          }
       }
    }
@@ -1194,14 +1194,14 @@ public class TomeScreen extends Screen {
          if (id != null && !id.isEmpty()) {
             name = SpellText.idName(kind, id, variant);
          } else {
-            name = Mc.tr(kind == OptionKind.SOUND ? "custom.glyphmagic.default_sound" : "custom.glyphmagic.choose").m_130940_(ChatFormatting.ITALIC);
+            name = Mc.tr(kind == OptionKind.SOUND ? "custom.glyphmagic.default_sound" : "custom.glyphmagic.choose").withStyle(ChatFormatting.ITALIC);
          }
 
-         float s = Math.min(0.85F * this.textScale, (float)(x + w - 10 - tx) / Math.max(1, this.f_96547_.m_92852_(name)));
+         float s = Math.min(0.85F * this.textScale, (float)(x + w - 10 - tx) / Math.max(1, this.font.width(name)));
          this.drawScaled(g, name, tx, y + (h - (int)(8.0F * s)) / 2, s, hover ? -11918512 : -12899814);
          this.drawScaled(g, Mc.lit("▸"), x + w - 8, y + (h - (int)(6.4F * this.textScale)) / 2, 0.8F * this.textScale, -9742269);
          this.addHot(new TomeScreen.Hot(x, y, x + w, y + h, () -> {
-            playUi(SoundEvents.f_12490_, 1.0F, 0.6F);
+            playUi(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.6F);
             this.openPicker(kind, titleKey, onPick);
          }));
       }
@@ -1233,13 +1233,13 @@ public class TomeScreen extends Screen {
    }
 
    private int[] panelRect() {
-      int w = Math.min(this.f_96543_ - 16, (int)(this.bookW * 0.94F));
-      int h = Math.min(this.f_96544_ - 12, (int)(this.bookH * 0.94F));
-      return new int[]{(this.f_96543_ - w) / 2, (this.f_96544_ - h) / 2, w, h};
+      int w = Math.min(this.width - 16, (int)(this.bookW * 0.94F));
+      int h = Math.min(this.height - 12, (int)(this.bookH * 0.94F));
+      return new int[]{(this.width - w) / 2, (this.height - h) / 2, w, h};
    }
 
    private void panelFrame(GuiCtx g, int[] b) {
-      g.fill(0, 0, this.f_96543_, this.f_96544_, -2013265920);
+      g.fill(0, 0, this.width, this.height, -2013265920);
       g.fill(b[0] - 1, b[1] - 1, b[0] + b[2] + 1, b[1] + b[3] + 1, -14018032);
       g.fill(b[0], b[1], b[0] + b[2], b[1] + b[3], -924477);
       g.fill(b[0] + 2, b[1] + 2, b[0] + b[2] - 2, b[1] + 3, 1073741824);
@@ -1332,11 +1332,11 @@ public class TomeScreen extends Screen {
          int slw = 0;
          String levelLabel = p.type.levelKey == null ? null : "custom.glyphmagic.level." + p.type.levelKey;
          if (levelLabel != null) {
-            slw = (int)(this.f_96547_.m_92852_(Mc.tr(levelLabel)) * 0.8F * fs);
+            slw = (int)(this.font.width(Mc.tr(levelLabel)) * 0.8F * fs);
          }
 
          if (p.type.usesSeconds) {
-            slw = Math.max(slw, (int)(this.f_96547_.m_92852_(Mc.tr("custom.glyphmagic.level.seconds")) * 0.8F * fs));
+            slw = Math.max(slw, (int)(this.font.width(Mc.tr("custom.glyphmagic.level.seconds")) * 0.8F * fs));
          }
 
          boolean showLevel = levelLabel != null && (p.type != PartType.ELEMENTAL || p.mode == 3);
@@ -1411,7 +1411,7 @@ public class TomeScreen extends Screen {
          }
 
          oy += 2;
-         this.paragraph(g, Mc.lit("“").m_7220_(SpellText.part(built, p, false)).m_130946_("”"), ox, oy, ow, 0.85F, 0xFF000000 | darken(e.color, 0.5F));
+         this.paragraph(g, Mc.lit("“").append(SpellText.part(built, p, false)).append("”"), ox, oy, ow, 0.85F, 0xFF000000 | darken(e.color, 0.5F));
          int bbh = (int)(14.0F * fs) + 2;
          int by = r[1] + r[3] - bbh;
          int bw = Math.min(110, (ow - 4) / 2);
@@ -1456,8 +1456,8 @@ public class TomeScreen extends Screen {
                "screen.glyphmagic.tome.mod_filter",
                this.pickMod.isEmpty() ? Mc.tr("screen.glyphmagic.tome.mod_all") : Mc.lit(SpellOptions.modName(this.pickMod))
             );
-            float ms = Math.min(0.8F * fs, (float)(fw - 2 * aw - 6) / Math.max(1, this.f_96547_.m_92852_(modLabel)));
-            int mw = (int)(this.f_96547_.m_92852_(modLabel) * ms);
+            float ms = Math.min(0.8F * fs, (float)(fw - 2 * aw - 6) / Math.max(1, this.font.width(modLabel)));
+            int mw = (int)(this.font.width(modLabel) * ms);
             if (!this.measuring) {
                this.drawScaled(g, modLabel, r[0] + (fw - mw) / 2, y + (fh - (int)(8.0F * ms)) / 2, ms, -12899814);
                this.addHot(new TomeScreen.Hot(r[0] + aw, y, r[0] + fw - aw, y + fh, () -> this.cycleMod(mods, 1)));
@@ -1527,11 +1527,11 @@ public class TomeScreen extends Screen {
          boolean blocked = limits != null && limits.blocked(this.pickKind, o.id);
          this.drawScaled(g, o.name, tx, ty, s, blocked ? -6671580 : (hover ? -11918512 : -12899814));
          Component right = blocked
-            ? Mc.tr("screen.glyphmagic.tome.blocked_here").m_130940_(ChatFormatting.RED)
-            : (o.note != null ? o.note.m_6881_().m_130940_(ChatFormatting.GOLD) : Mc.lit(o.mod.equals("mysound") ? SpellOptions.modName(o.mod) : o.id));
+            ? Mc.tr("screen.glyphmagic.tome.blocked_here").withStyle(ChatFormatting.RED)
+            : (o.note != null ? o.note.copy().withStyle(ChatFormatting.GOLD) : Mc.lit(o.mod.equals("mysound") ? SpellOptions.modName(o.mod) : o.id));
          float rs = 0.65F * fs;
-         int rw = (int)(this.f_96547_.m_92852_(right) * rs);
-         int nameEnd = tx + (int)(this.f_96547_.m_92852_(o.name) * s) + 6;
+         int rw = (int)(this.font.width(right) * rs);
+         int nameEnd = tx + (int)(this.font.width(o.name) * s) + 6;
          if (r[0] + r[2] - 10 - rw > nameEnd) {
             this.drawScaled(g, right, r[0] + r[2] - 10 - rw, ry + (rowH - (int)(8.0F * rs)) / 2, rs, -7701400);
          }
@@ -1600,13 +1600,13 @@ public class TomeScreen extends Screen {
          } else {
             this.drawScaled(g, Mc.lit(value), x + 3, ty, s, -12899814);
             if (focused && System.currentTimeMillis() / 500L % 2L == 0L) {
-               int cx = x + 3 + (int)(this.f_96547_.m_92895_(value) * s) + 1;
+               int cx = x + 3 + (int)(this.font.width(value) * s) + 1;
                g.fill(cx, ty - 1, cx + 1, ty + (int)(9.0F * s), -12899814);
             }
 
             String count = value.length() + "/" + max;
             float cs = s * 0.75F;
-            this.drawScaled(g, Mc.lit(count), x + w - 3 - (int)(this.f_96547_.m_92895_(count) * cs), ty + 1, cs, -6648712);
+            this.drawScaled(g, Mc.lit(count), x + w - 3 - (int)(this.font.width(count) * cs), ty + 1, cs, -6648712);
          }
 
          this.addHot(new TomeScreen.Hot(x, y, x + w, y + h, onClick));
@@ -1620,8 +1620,8 @@ public class TomeScreen extends Screen {
          g.fill(x, y, x + w, y + h, selected ? -14018032 : -7702432);
          int fill = selected ? 0xFF000000 | mix(rgb, 16050896, 0.55F) : (hover ? -924477 : -1911632);
          g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
-         float s = Math.min(0.85F * fs, (float)(w - 3) / Math.max(1, this.f_96547_.m_92852_(text)));
-         int tw = (int)(this.f_96547_.m_92852_(text) * s);
+         float s = Math.min(0.85F * fs, (float)(w - 3) / Math.max(1, this.font.width(text)));
+         int tw = (int)(this.font.width(text) * s);
          this.drawScaled(g, text, x + (w - tw) / 2, y + (h - (int)(8.0F * s)) / 2, s, selected ? -15068664 : -12899814);
          this.addHot(new TomeScreen.Hot(x, y, x + w, y + h, action));
       }
@@ -1637,12 +1637,12 @@ public class TomeScreen extends Screen {
             g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 805306368);
          }
 
-         float s = Math.min(0.9F * this.textScale, (float)(w - 4) / Math.max(1, this.f_96547_.m_92852_(text)));
-         int tw = (int)(this.f_96547_.m_92852_(text) * s);
+         float s = Math.min(0.9F * this.textScale, (float)(w - 4) / Math.max(1, this.font.width(text)));
+         int tw = (int)(this.font.width(text) * s);
          this.drawScaled(g, text, x + (w - tw) / 2, y + (h - (int)(8.0F * s)) / 2, s, enabled ? (hover ? -11918512 : -12899814) : -7701400);
          if (enabled) {
             this.addHot(new TomeScreen.Hot(x, y, x + w, y + h, () -> {
-               playUi(SoundEvents.f_12490_, 1.0F, 0.6F);
+               playUi(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.6F);
                action.run();
             }));
          }
@@ -1651,14 +1651,14 @@ public class TomeScreen extends Screen {
 
    private void textLink(GuiCtx g, Component text, int x, int y, float scale, int mouseX, int mouseY, boolean alignRight, Runnable action) {
       float s = scale * this.textScale;
-      int w = (int)(this.f_96547_.m_92852_(text) * s);
+      int w = (int)(this.font.width(text) * s);
       int h = (int)Math.ceil(9.0F * s);
       int x0 = alignRight ? x - w : x;
       boolean hover = inside(mouseX, mouseY, x0, y - 1, w, h + 2);
-      this.drawScaled(g, text.m_6881_().m_130940_(ChatFormatting.UNDERLINE), x0, y, s, hover ? -11918512 : -9742269);
+      this.drawScaled(g, text.copy().withStyle(ChatFormatting.UNDERLINE), x0, y, s, hover ? -11918512 : -9742269);
       if (!this.measuring) {
          this.addHot(new TomeScreen.Hot(x0, y - 1, x0 + w, y + h + 1, () -> {
-            playUi(SoundEvents.f_12490_, 1.0F, 0.6F);
+            playUi(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.6F);
             action.run();
          }));
       }
@@ -1712,7 +1712,7 @@ public class TomeScreen extends Screen {
       int ty = y + (h - (int)(8.0F * s)) / 2;
       this.drawScaled(g, label, x, ty, s, -9742269);
       String val = value + suffix;
-      int vw = (int)(this.f_96547_.m_92895_("00×") * s) + 2;
+      int vw = (int)(this.font.width("00×") * s) + 2;
       int x0 = x + lw + 4;
       int x1 = x + w - vw - 3;
       int mid = y + h / 2;
@@ -1730,7 +1730,7 @@ public class TomeScreen extends Screen {
       int kh = Math.max(3, h / 2 - 1);
       g.fill(kx - 2, mid - kh, kx + 3, mid + kh, -14018032);
       g.fill(kx - 1, mid - kh + 1, kx + 2, mid + kh - 1, hover ? -2858 : -1911632);
-      this.drawScaled(g, Mc.lit(val), x + w - (int)(this.f_96547_.m_92895_(val) * s), ty, s, over ? -6671580 : -12899814);
+      this.drawScaled(g, Mc.lit(val), x + w - (int)(this.font.width(val) * s), ty, s, over ? -6671580 : -12899814);
       this.addHot(new TomeScreen.Hot(x0 - 3, y, x1 + 3, y + h, () -> {
          this.dragSetter = setter;
          this.dragX0 = x0;
@@ -1810,7 +1810,7 @@ public class TomeScreen extends Screen {
       int y = r[1] + 2;
       Component name = Mc.lit(spell.name);
       float ts = 1.5F * this.textScale;
-      int tw = (int)(this.f_96547_.m_92852_(name) * ts);
+      int tw = (int)(this.font.width(name) * ts);
       if (tw > r[2]) {
          ts = ts * r[2] / tw;
          tw = r[2];
@@ -1841,7 +1841,7 @@ public class TomeScreen extends Screen {
       int px = r[0] + (r[2] - size) / 2;
       if (!this.measuring && !spell.drawings.isEmpty()) {
          GlyphDiagram.panel(g, px, y, size, size);
-         GlyphDiagram.draw(g, this.f_96547_, (double[][])spell.drawings.get(0), spell.color, px, y, size, this.seconds(), true);
+         GlyphDiagram.draw(g, this.font, (double[][])spell.drawings.get(0), spell.color, px, y, size, this.seconds(), true);
       }
 
       y += size + 5;
@@ -1947,8 +1947,8 @@ public class TomeScreen extends Screen {
    }
 
    private void offerPrompt(GuiCtx g, Offer o, int mouseX, int mouseY) {
-      g.fill(0, 0, this.f_96543_, this.f_96544_, -1728053248);
-      int w = Math.min(this.f_96543_ - 20, (int)(this.bookW * 0.62F));
+      g.fill(0, 0, this.width, this.height, -1728053248);
+      int w = Math.min(this.width - 20, (int)(this.bookW * 0.62F));
       float s = this.textScale;
       int line = (int)Math.ceil(10.0F * s);
       Component question = o.imported
@@ -1961,18 +1961,18 @@ public class TomeScreen extends Screen {
       int h = 10
          + line
          + 4
-         + this.f_96547_.m_92923_(question, (int)(inner / s)).size() * line
+         + this.font.split(question, (int)(inner / s)).size() * line
          + 4
          + dia
          + 4
-         + this.f_96547_.m_92923_(summary, (int)(inner / (0.8F * s))).size() * (int)Math.ceil(8.0F * s)
-         + (missing.isEmpty() ? 0 : this.f_96547_.m_92923_(SpellText.missingLine(missing), (int)(inner / (0.75F * s))).size() * (int)Math.ceil(7.5F * s))
+         + this.font.split(summary, (int)(inner / (0.8F * s))).size() * (int)Math.ceil(8.0F * s)
+         + (missing.isEmpty() ? 0 : this.font.split(SpellText.missingLine(missing), (int)(inner / (0.75F * s))).size() * (int)Math.ceil(7.5F * s))
          + 6
          + (int)(14.0F * s)
          + 2
          + 10;
-      int x = (this.f_96543_ - w) / 2;
-      int y = (this.f_96544_ - h) / 2;
+      int x = (this.width - w) / 2;
+      int y = (this.height - h) / 2;
       g.fill(x - 1, y - 1, x + w + 1, y + h + 1, -14018032);
       g.fill(x, y, x + w, y + h, -924477);
       g.fill(x + 2, y + 2, x + w - 2, y + 3, 1073741824);
@@ -1982,7 +1982,7 @@ public class TomeScreen extends Screen {
       if (!o.spell.drawings.isEmpty()) {
          int dx = x + (w - dia) / 2;
          GlyphDiagram.panel(g, dx, ty, dia, dia);
-         GlyphDiagram.draw(g, this.f_96547_, (double[][])o.spell.drawings.get(0), o.spell.color, dx, ty, dia, this.seconds(), true);
+         GlyphDiagram.draw(g, this.font, (double[][])o.spell.drawings.get(0), o.spell.color, dx, ty, dia, this.seconds(), true);
       }
 
       ty += dia + 4;
@@ -2031,15 +2031,15 @@ public class TomeScreen extends Screen {
 
    private int title(GuiCtx g, Component text, int[] r, int y, float scale) {
       float s = scale * this.textScale;
-      this.drawScaled(g, text, r[0] + (r[2] - (int)(this.f_96547_.m_92852_(text) * s)) / 2, y, s, -11918512);
+      this.drawScaled(g, text, r[0] + (r[2] - (int)(this.font.width(text) * s)) / 2, y, s, -11918512);
       return y + (int)(10.0F * s);
    }
 
    private int centered(GuiCtx g, Component text, int[] r, int y, float scale, int color) {
       float s = scale * this.textScale;
 
-      for (FormattedCharSequence line : this.f_96547_.m_92923_(text, (int)(r[2] / s))) {
-         int w = (int)(this.f_96547_.m_92724_(line) * s);
+      for (FormattedCharSequence line : this.font.split(text, (int)(r[2] / s))) {
+         int w = (int)(this.font.width(line) * s);
          this.contentBottom = Math.max(this.contentBottom, y + (int)Math.ceil(9.0F * s));
          if (this.measuring) {
             y += (int)Math.ceil(10.0F * s);
@@ -2047,7 +2047,7 @@ public class TomeScreen extends Screen {
             g.push();
             g.translate(r[0] + (r[2] - w) / 2.0F, y);
             g.scale(s);
-            g.text(this.f_96547_, line, 0, 0, color, false);
+            g.text(this.font, line, 0, 0, color, false);
             g.pop();
             y += (int)Math.ceil(10.0F * s);
          }
@@ -2059,7 +2059,7 @@ public class TomeScreen extends Screen {
    private int paragraph(GuiCtx g, Component text, int x, int y, int w, float scale, int color) {
       float s = scale * this.textScale;
 
-      for (FormattedCharSequence line : this.f_96547_.m_92923_(text, (int)(w / s))) {
+      for (FormattedCharSequence line : this.font.split(text, (int)(w / s))) {
          this.contentBottom = Math.max(this.contentBottom, y + (int)Math.ceil(9.0F * s));
          if (this.measuring) {
             y += (int)Math.ceil(10.0F * s);
@@ -2067,7 +2067,7 @@ public class TomeScreen extends Screen {
             g.push();
             g.translate(x, y);
             g.scale(s);
-            g.text(this.f_96547_, line, 0, 0, color, false);
+            g.text(this.font, line, 0, 0, color, false);
             g.pop();
             y += (int)Math.ceil(10.0F * s);
          }
@@ -2078,7 +2078,7 @@ public class TomeScreen extends Screen {
 
    private int linesHeight(Component text, int w, float scale) {
       float s = scale * this.textScale;
-      return this.f_96547_.m_92923_(text, (int)(w / s)).size() * (int)Math.ceil(10.0F * s);
+      return this.font.split(text, (int)(w / s)).size() * (int)Math.ceil(10.0F * s);
    }
 
    private void drawScaled(GuiCtx g, Component text, int x, int y, float s, int color) {
@@ -2087,7 +2087,7 @@ public class TomeScreen extends Screen {
          g.push();
          g.translate(x, y);
          g.scale(s);
-         g.text(this.f_96547_, text, 0, 0, color, false);
+         g.text(this.font, text, 0, 0, color, false);
          g.pop();
       }
    }
@@ -2147,24 +2147,24 @@ public class TomeScreen extends Screen {
       return c != null && mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3];
    }
 
-   public boolean m_6375_(double mx, double my, int button) {
-      return this.modalBlocks(mx, my, button) ? true : this.onClick(mx, my, button) || super.m_6375_(mx, my, button);
+   public boolean mouseClicked(double mx, double my, int button) {
+      return this.modalBlocks(mx, my, button) ? true : this.onClick(mx, my, button) || super.mouseClicked(mx, my, button);
    }
 
-   public boolean m_7979_(double mx, double my, int button, double dx, double dy) {
-      return this.onDrag(mx, my) || super.m_7979_(mx, my, button, dx, dy);
+   public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+      return this.onDrag(mx, my) || super.mouseDragged(mx, my, button, dx, dy);
    }
 
-   public boolean m_6348_(double mx, double my, int button) {
-      return this.onRelease(button) || super.m_6348_(mx, my, button);
+   public boolean mouseReleased(double mx, double my, int button) {
+      return this.onRelease(button) || super.mouseReleased(mx, my, button);
    }
 
-   public boolean m_7933_(int keyCode, int scanCode, int modifiers) {
-      return this.onKey(keyCode, GlyphKeys.SPELLBOOK.m_90832_(keyCode, scanCode)) || super.m_7933_(keyCode, scanCode, modifiers);
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      return this.onKey(keyCode, GlyphKeys.SPELLBOOK.matches(keyCode, scanCode)) || super.keyPressed(keyCode, scanCode, modifiers);
    }
 
-   public boolean m_5534_(char c, int modifiers) {
-      return this.onChar(c) || super.m_5534_(c, modifiers);
+   public boolean charTyped(char c, int modifiers) {
+      return this.onChar(c) || super.charTyped(c, modifiers);
    }
 
    private boolean modalBlocks(double mx, double my, int button) {
@@ -2301,7 +2301,7 @@ public class TomeScreen extends Screen {
       this.practiceResult = null;
    }
 
-   public boolean m_6050_(double mx, double my, double delta) {
+   public boolean mouseScrolled(double mx, double my, double delta) {
       if (delta != 0.0 && this.pickKind != null && CustomSpellsClient.offers().isEmpty()) {
          this.pickScroll = Math.max(0, this.pickScroll - (int)Math.signum(delta) * Math.max(1, this.pickVisible / 3));
          return true;
@@ -2316,7 +2316,7 @@ public class TomeScreen extends Screen {
 
          return true;
       } else {
-         return super.m_6050_(mx, my, delta);
+         return super.mouseScrolled(mx, my, delta);
       }
    }
 
@@ -2358,7 +2358,7 @@ public class TomeScreen extends Screen {
          }
       } else if (keyCode != 256 || !CustomSpellsClient.offers().isEmpty() || this.pickKind == null && this.editPart < 0) {
          if (isSpellbookKey) {
-            this.m_7379_();
+            this.onClose();
             return true;
          }
 
@@ -2413,11 +2413,11 @@ public class TomeScreen extends Screen {
    }
 
    private static void pageTurnSound() {
-      Minecraft.m_91087_().m_91106_().m_120367_(SimpleSoundInstance.m_119752_(Sounds.BOOK_PAGE_TURN, 1.0F));
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Sounds.BOOK_PAGE_TURN, 1.0F));
    }
 
    private static void playUi(Object sound, float pitch, float volume) {
-      Minecraft.m_91087_().m_91106_().m_120367_(SimpleSoundInstance.m_119755_(Sounds.v(sound), pitch, volume));
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Sounds.v(sound), pitch, volume));
    }
 
    public TomeScreen atPage(int page) {

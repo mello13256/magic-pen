@@ -13,12 +13,12 @@ final class HandCompat {
    }
 
    static boolean isSlim(AbstractClientPlayer player) {
-      return "slim".equals(player.m_108564_());
+      return "slim".equals(player.getModelName());
    }
 
    static void identity(PoseStack pose) {
-      pose.m_85850_().m_252922_().identity();
-      pose.m_85850_().m_252943_().identity();
+      pose.last().pose().identity();
+      pose.last().normal().identity();
    }
 
    static float[] handProjection(Minecraft mc) {
@@ -27,12 +27,12 @@ final class HandCompat {
    }
 
    static void renderArm(Minecraft mc, AbstractClientPlayer player, boolean rightArm, PoseStack pose, Object buffers, int light) {
-      PlayerRenderer renderer = (PlayerRenderer)mc.m_91290_().m_114382_(player);
+      PlayerRenderer renderer = (PlayerRenderer)mc.getEntityRenderDispatcher().getRenderer(player);
       MultiBufferSource source = (MultiBufferSource)buffers;
       if (rightArm) {
-         renderer.m_117770_(pose, source, light, player);
+         renderer.renderRightHand(pose, source, light, player);
       } else {
-         renderer.m_117813_(pose, source, light, player);
+         renderer.renderLeftHand(pose, source, light, player);
       }
    }
 }

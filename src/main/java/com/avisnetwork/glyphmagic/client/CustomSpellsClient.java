@@ -198,18 +198,18 @@ public final class CustomSpellsClient {
 
          m.spell.author = m.from;
          OFFERS.add(new CustomSpellsClient.Offer(m.from, m.spell, false));
-         Minecraft mc = Minecraft.m_91087_();
-         if (mc.f_91074_ != null) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.player != null) {
             ClientCompat.chat(
-               mc.f_91074_,
-               Mc.tr("message.glyphmagic.custom.offer", m.from, m.spell.name, GlyphKeys.SPELLBOOK.m_90863_()).m_130940_(ChatFormatting.LIGHT_PURPLE)
+               mc.player,
+               Mc.tr("message.glyphmagic.custom.offer", m.from, m.spell.name, GlyphKeys.SPELLBOOK.getTranslatedKeyMessage()).withStyle(ChatFormatting.LIGHT_PURPLE)
             );
          }
       }
    }
 
    public static void upload() {
-      if (serverLimits != null && Minecraft.m_91087_().m_91403_() != null) {
+      if (serverLimits != null && Minecraft.getInstance().getConnection() != null) {
          MySounds.sendFiles(spells());
          List<CustomSpell> out = new ArrayList();
 
@@ -237,12 +237,12 @@ public final class CustomSpellsClient {
 
    public static String exportToClipboard(CustomSpell spell) {
       String code = CustomSpellCodec.exportCode(spell);
-      Minecraft.m_91087_().f_91068_.m_90911_(code);
+      Minecraft.getInstance().keyboardHandler.setClipboard(code);
       return code;
    }
 
    public static boolean importFromClipboard() {
-      String text = Minecraft.m_91087_().f_91068_.m_90876_();
+      String text = Minecraft.getInstance().keyboardHandler.getClipboard();
       CustomSpell s = CustomSpellCodec.importCode(text);
       if (s == null) {
          return false;
@@ -254,7 +254,7 @@ public final class CustomSpellsClient {
    }
 
    public static boolean connected() {
-      return serverLimits != null && Minecraft.m_91087_().m_91403_() != null;
+      return serverLimits != null && Minecraft.getInstance().getConnection() != null;
    }
 
    public static void share(CustomSpell spell, int scope) {
@@ -292,7 +292,7 @@ public final class CustomSpellsClient {
    }
 
    public static File file() {
-      return new File(new File(Minecraft.m_91087_().f_91069_, "drawnmagic"), "custom_spells_v2.json");
+      return new File(new File(Minecraft.getInstance().gameDirectory, "drawnmagic"), "custom_spells_v2.json");
    }
 
    private static void load() {

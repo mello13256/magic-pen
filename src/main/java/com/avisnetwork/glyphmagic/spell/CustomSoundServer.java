@@ -34,7 +34,7 @@ public final class CustomSoundServer {
 
    static void onPiece(ServerPlayer player, Message m) {
       CustomLimits limits = CustomSpellServer.limitsFor(player);
-      UUID id = player.m_20148_();
+      UUID id = player.getUUID();
       if (limits.allowCustom && limits.allowCustomSounds && m.total <= limits.maxSoundBytes) {
          Set<String> own = (Set<String>)OWN.computeIfAbsent(id, k -> new HashSet());
          CustomSoundServer.Upload u = (CustomSoundServer.Upload)UPLOADS.get(id);
@@ -95,20 +95,20 @@ public final class CustomSoundServer {
 
       CustomLimits limits = CustomSpellServer.limitsFor(caster);
       byte[] data = limits.allowCustomSounds ? (byte[])DATA.get(hash) : null;
-      byte[] play = CustomSpellCodec.soundPlay(hash, at.f_82479_, at.f_82480_, at.f_82481_, volume, pitch);
+      byte[] play = CustomSpellCodec.soundPlay(hash, at.x, at.y, at.z, volume, pitch);
       double range = 16.0F * Math.max(1.0F, volume);
       if (data == null) {
-         level.m_6263_(caster, at.f_82479_, at.f_82480_, at.f_82481_, Sounds.v(fallback), SoundSource.PLAYERS, volume, pitch);
-         if (Mc.level(caster) == level && caster.m_20275_(at.f_82479_, at.f_82480_, at.f_82481_) < range * range) {
+         level.playSound(caster, at.x, at.y, at.z, Sounds.v(fallback), SoundSource.PLAYERS, volume, pitch);
+         if (Mc.level(caster) == level && caster.distanceToSqr(at.x, at.y, at.z) < range * range) {
             send(caster, play);
          }
 
          return true;
       } else {
-         for (ServerPlayer p : level.m_6907_()) {
-            if (!(p.m_20275_(at.f_82479_, at.f_82480_, at.f_82481_) > range * range)) {
+         for (ServerPlayer p : level.players()) {
+            if (!(p.distanceToSqr(at.x, at.y, at.z) > range * range)) {
                if (p != caster) {
-                  Set<String> got = (Set<String>)DELIVERED.computeIfAbsent(p.m_20148_(), k -> new HashSet());
+                  Set<String> got = (Set<String>)DELIVERED.computeIfAbsent(p.getUUID(), k -> new HashSet());
                   if (got.add(hash)) {
                      for (byte[] piece : CustomSpellCodec.soundPieces(false, hash, data)) {
                         send(p, piece);

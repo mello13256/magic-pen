@@ -65,15 +65,15 @@ final class ForgePlatform implements Platform {
 
    @Override
    public boolean tomeGiven(ServerPlayer player) {
-      return player.getPersistentData().m_128469_("PlayerPersisted").m_128471_("glyphcast_tome_given");
+      return player.getPersistentData().getCompound("PlayerPersisted").getBoolean("glyphcast_tome_given");
    }
 
    @Override
    public void setTomeGiven(ServerPlayer player) {
       CompoundTag root = player.getPersistentData();
-      CompoundTag persisted = root.m_128469_("PlayerPersisted");
-      persisted.m_128379_("glyphcast_tome_given", true);
-      root.m_128365_("PlayerPersisted", persisted);
+      CompoundTag persisted = root.getCompound("PlayerPersisted");
+      persisted.putBoolean("glyphcast_tome_given", true);
+      root.put("PlayerPersisted", persisted);
    }
 
    @Override

@@ -30,126 +30,126 @@ public class SpellProjectile extends Fireball {
 
    public static SpellProjectile create(EntityType<SpellProjectile> type, Level level, LivingEntity owner, Vec3 pos, Vec3 velocity) {
       SpellProjectile p = new SpellProjectile(type, level);
-      p.m_5602_(owner);
-      Mc.moveTo(p, pos.f_82479_, pos.f_82480_, pos.f_82481_, owner.m_146908_(), owner.m_146909_());
-      p.m_20256_(velocity);
+      p.setOwner(owner);
+      Mc.moveTo(p, pos.x, pos.y, pos.z, owner.getYRot(), owner.getXRot());
+      p.setDeltaMovement(velocity);
       noPower(p);
       if (type == ModContent.METEOR.get()) {
-         p.m_37010_(new ItemStack(Items.f_42258_));
+         p.setItem(new ItemStack(Items.MAGMA_BLOCK));
       }
 
       return p;
    }
 
    private static void noPower(SpellProjectile p) {
-      p.f_36813_ = 0.0;
-      p.f_36814_ = 0.0;
-      p.f_36815_ = 0.0;
+      p.xPower = 0.0;
+      p.yPower = 0.0;
+      p.zPower = 0.0;
    }
 
    public boolean isMeteor() {
-      return this.m_6095_() == ModContent.METEOR.get();
+      return this.getType() == ModContent.METEOR.get();
    }
 
-   public void m_8119_() {
-      super.m_8119_();
+   public void tick() {
+      super.tick();
       Level level = Mc.level(this);
       if (Mc.isClientSide(level)) {
-         Vec3 c = this.m_20182_().m_82520_(0.0, this.m_20206_() / 2.0F, 0.0);
+         Vec3 c = this.position().add(0.0, this.getBbHeight() / 2.0F, 0.0);
          if (this.isMeteor()) {
-            level.m_7106_(ParticleTypes.f_123756_, c.f_82479_, c.f_82480_, c.f_82481_, 0.0, 0.0, 0.0);
-            level.m_7106_(
-               ParticleTypes.f_123755_,
-               c.f_82479_ + (this.f_19796_.m_188500_() - 0.5) * 0.6,
-               c.f_82480_ + 0.4,
-               c.f_82481_ + (this.f_19796_.m_188500_() - 0.5) * 0.6,
+            level.addParticle(ParticleTypes.LAVA, c.x, c.y, c.z, 0.0, 0.0, 0.0);
+            level.addParticle(
+               ParticleTypes.LARGE_SMOKE,
+               c.x + (this.random.nextDouble() - 0.5) * 0.6,
+               c.y + 0.4,
+               c.z + (this.random.nextDouble() - 0.5) * 0.6,
                0.0,
                0.02,
                0.0
             );
-            level.m_7106_(
-               ParticleTypes.f_123815_,
-               c.f_82479_,
-               c.f_82480_,
-               c.f_82481_,
-               (this.f_19796_.m_188500_() - 0.5) * 0.1,
+            level.addParticle(
+               ParticleTypes.FIREWORK,
+               c.x,
+               c.y,
+               c.z,
+               (this.random.nextDouble() - 0.5) * 0.1,
                0.05,
-               (this.f_19796_.m_188500_() - 0.5) * 0.1
+               (this.random.nextDouble() - 0.5) * 0.1
             );
          } else {
             for (int i = 0; i < 2; i++) {
-               level.m_7106_(
-                  ParticleTypes.f_123744_,
-                  c.f_82479_ + (this.f_19796_.m_188500_() - 0.5) * 0.5,
-                  c.f_82480_ + (this.f_19796_.m_188500_() - 0.5) * 0.5,
-                  c.f_82481_ + (this.f_19796_.m_188500_() - 0.5) * 0.5,
+               level.addParticle(
+                  ParticleTypes.FLAME,
+                  c.x + (this.random.nextDouble() - 0.5) * 0.5,
+                  c.y + (this.random.nextDouble() - 0.5) * 0.5,
+                  c.z + (this.random.nextDouble() - 0.5) * 0.5,
                   0.0,
                   0.0,
                   0.0
                );
             }
 
-            level.m_7106_(ParticleTypes.f_175834_, c.f_82479_, c.f_82480_, c.f_82481_, 0.0, 0.0, 0.0);
+            level.addParticle(ParticleTypes.SMALL_FLAME, c.x, c.y, c.z, 0.0, 0.0, 0.0);
          }
-      } else if (this.f_19797_ > 200) {
-         this.m_146870_();
+      } else if (this.tickCount > 200) {
+         this.discard();
       }
    }
 
-   protected ParticleOptions m_5967_() {
-      return this.isMeteor() ? ParticleTypes.f_123755_ : ParticleTypes.f_123762_;
+   protected ParticleOptions getTrailParticle() {
+      return this.isMeteor() ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE;
    }
 
-   protected float m_6884_() {
+   protected float getInertia() {
       return 1.0F;
    }
 
-   protected void m_5790_(EntityHitResult hit) {
-      super.m_5790_(hit);
+   protected void onHitEntity(EntityHitResult hit) {
+      super.onHitEntity(hit);
       if (!Mc.isClientSide(Mc.level(this))) {
-         Entity target = hit.m_82443_();
-         Entity owner = this.m_19749_();
+         Entity target = hit.getEntity();
+         Entity owner = this.getOwner();
          Mc.hurt(target, Mc.fireball(this, owner), this.isMeteor() ? 8.0F : 6.0F);
          Mc.setOnFire(target, 5);
       }
    }
 
-   protected void m_6532_(HitResult hit) {
-      super.m_6532_(hit);
+   protected void onHit(HitResult hit) {
+      super.onHit(hit);
       if (!Mc.isClientSide(Mc.level(this))) {
          boolean grief = GlyphConfig.griefing();
          float power = this.isMeteor() ? 1.6F : 2.0F;
          Mc.level(this)
-            .m_255391_(this, this.m_20185_(), this.m_20186_(), this.m_20189_(), power, grief, grief ? ExplosionInteraction.TNT : ExplosionInteraction.NONE);
-         this.m_146870_();
+            .explode(this, this.getX(), this.getY(), this.getZ(), power, grief, grief ? ExplosionInteraction.TNT : ExplosionInteraction.NONE);
+         this.discard();
       }
    }
 
-   public Packet<ClientGamePacketListener> m_5654_() {
-      Entity owner = this.m_19749_();
+   public Packet<ClientGamePacketListener> getAddEntityPacket() {
+      Entity owner = this.getOwner();
       return new ClientboundAddEntityPacket(
-         this.m_19879_(),
-         this.m_20148_(),
-         this.m_20185_(),
-         this.m_20186_(),
-         this.m_20189_(),
-         this.m_146909_(),
-         this.m_146908_(),
-         this.m_6095_(),
-         owner == null ? 0 : owner.m_19879_(),
-         this.m_20184_(),
+         this.getId(),
+         this.getUUID(),
+         this.getX(),
+         this.getY(),
+         this.getZ(),
+         this.getXRot(),
+         this.getYRot(),
+         this.getType(),
+         owner == null ? 0 : owner.getId(),
+         this.getDeltaMovement(),
          0.0
       );
    }
 
-   public void m_141965_(ClientboundAddEntityPacket packet) {
-      super.m_141965_(packet);
+   public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+      super.recreateFromPacket(packet);
       noPower(this);
-      this.m_20334_(packet.m_131503_(), packet.m_131504_(), packet.m_131505_());
+      this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
    }
 
-   public void m_7378_(CompoundTag tag) {
-      super.m_7378_(tag);
+   public void readAdditionalSaveData(CompoundTag tag) {
+      super.readAdditionalSaveData(tag);
       noPower(this);
    }
 }

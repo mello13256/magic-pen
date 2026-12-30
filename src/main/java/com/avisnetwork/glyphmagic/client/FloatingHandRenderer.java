@@ -25,9 +25,9 @@ public final class FloatingHandRenderer {
 
    public static void render(PoseStack pose, Object buffers, int packedLight) {
       if (DrawingController.handDetached()) {
-         Minecraft mc = Minecraft.m_91087_();
-         AbstractClientPlayer player = mc.f_91074_;
-         if (player != null && !player.m_20145_()) {
+         Minecraft mc = Minecraft.getInstance();
+         AbstractClientPlayer player = mc.player;
+         if (player != null && !player.isInvisible()) {
             float[] proj = HandCompat.handProjection(mc);
             float m00 = proj[0];
             float m11 = proj[1];
@@ -40,7 +40,7 @@ public final class FloatingHandRenderer {
             float time = (float)(System.nanoTime() / 1.0E9 % 1000.0);
             float swayX = clamp((float)DrawingController.velX * 0.25F, -0.7F, 0.7F) + 0.04F * (float)Math.sin(time * 1.7);
             float swayY = clamp((float)(-DrawingController.velY) * 0.25F, -0.7F, 0.7F) + 0.03F * (float)Math.sin(time * 1.3 + 1.0);
-            boolean rightArm = player.m_5737_() == HumanoidArm.RIGHT;
+            boolean rightArm = player.getMainArm() == HumanoidArm.RIGHT;
             float dx = (rightArm ? -0.55F : 0.55F) + swayX;
             float dy = 0.8F + swayY;
             float dz = -0.5F;
@@ -51,17 +51,17 @@ public final class FloatingHandRenderer {
             float roll = clamp((float)DrawingController.velX * -0.25F, -0.5F, 0.5F);
             boolean slim = HandCompat.isSlim(player);
             float handCenterX = (slim ? 5.5F : 6.0F) * (rightArm ? -1 : 1);
-            pose.m_85836_();
+            pose.pushPose();
             HandCompat.identity(pose);
-            pose.m_252880_(tipX, tipY, tipZ);
+            pose.translate(tipX, tipY, tipZ);
             MathCompat.rotateTo(pose, dx, dy, dz);
-            pose.m_252781_(Axis.f_252403_.m_252961_(roll));
-            pose.m_252781_(Axis.f_252529_.m_252977_(90.0F));
-            pose.m_252781_(Axis.f_252403_.m_252977_(180.0F));
-            pose.m_85841_(0.42F, 0.42F, 0.42F);
-            pose.m_252880_(-handCenterX / 16.0F, -0.75F, 0.0F);
+            pose.mulPose(Axis.ZP.rotation(roll));
+            pose.mulPose(Axis.XP.rotationDegrees(90.0F));
+            pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            pose.scale(0.42F, 0.42F, 0.42F);
+            pose.translate(-handCenterX / 16.0F, -0.75F, 0.0F);
             HandCompat.renderArm(mc, player, rightArm, pose, buffers, packedLight);
-            pose.m_85849_();
+            pose.popPose();
             float back = -0.29925F;
             float wristX = dx * back + tipX;
             float wristY = dy * back + tipY;

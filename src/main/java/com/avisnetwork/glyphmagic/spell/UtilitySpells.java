@@ -53,7 +53,7 @@ final class UtilitySpells {
    static boolean isFriendly(ServerPlayer player, Entity e) {
       if (e == player) {
          return true;
-      } else if (e instanceof TamableAnimal && ((TamableAnimal)e).m_21830_(player)) {
+      } else if (e instanceof TamableAnimal && ((TamableAnimal)e).isOwnedBy(player)) {
          return true;
       } else {
          return Summons.isAllyOf(e, player) ? true : SpectralWolves.isSpectral(e);
@@ -63,22 +63,22 @@ final class UtilitySpells {
    static void gust(ServerPlayer player, ServerLevel level, Vec3 look, Vec3 origin) {
       double range = 10.0;
       double cosHalf = Math.cos(Math.toRadians(40.0));
-      Vec3 eye = player.m_146892_();
+      Vec3 eye = player.getEyePosition();
 
-      for (Entity e : level.m_6249_(player, player.m_20191_().m_82400_(range), Entity::m_6084_)) {
+      for (Entity e : level.getEntities(player, player.getBoundingBox().inflate(range), Entity::isAlive)) {
          boolean living = e instanceof LivingEntity;
-         if ((living || e instanceof ItemEntity || e instanceof ExperienceOrb) && !isFriendly(player, e) && !e.m_5833_()) {
-            Vec3 to = e.m_20191_().m_82399_().m_82546_(eye);
-            double dist = to.m_82553_();
-            if (!(dist > range) && (!(dist > 1.2) || !(to.m_82541_().m_82526_(look) < cosHalf))) {
+         if ((living || e instanceof ItemEntity || e instanceof ExperienceOrb) && !isFriendly(player, e) && !e.isSpectator()) {
+            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+            double dist = to.length();
+            if (!(dist > range) && (!(dist > 1.2) || !(to.normalize().dot(look) < cosHalf))) {
                double falloff = 1.0 - dist / (range * 1.4);
-               Vec3 push = living ? look.m_82490_(2.3 * falloff).m_82520_(0.0, 0.45, 0.0) : look.m_82490_(1.7 * falloff).m_82520_(0.0, 0.3, 0.0);
-               if (!living || !(e instanceof Player) || !((Player)e).m_7500_()) {
-                  e.m_20256_(e.m_20184_().m_82490_(0.2).m_82549_(push));
-                  e.f_19864_ = true;
-                  e.f_19812_ = true;
+               Vec3 push = living ? look.scale(2.3 * falloff).add(0.0, 0.45, 0.0) : look.scale(1.7 * falloff).add(0.0, 0.3, 0.0);
+               if (!living || !(e instanceof Player) || !((Player)e).isCreative()) {
+                  e.setDeltaMovement(e.getDeltaMovement().scale(0.2).add(push));
+                  e.hurtMarked = true;
+                  e.hasImpulse = true;
                   if (living) {
-                     level.m_8767_(ParticleTypes.f_123766_, e.m_20185_(), e.m_20186_() + e.m_20206_() / 2.0F, e.m_20189_(), 1, 0.0, 0.0, 0.0, 0.0);
+                     level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() / 2.0F, e.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
                   }
                }
             }
@@ -86,65 +86,65 @@ final class UtilitySpells {
       }
 
       for (int i = 0; i < 70; i++) {
-         Vec3 d = SpellCaster.randomInCone(level, look, 32.0).m_82490_(0.9 + level.m_213780_().m_188500_() * 0.9);
-         level.m_8767_(
-            i % 4 == 0 ? ParticleTypes.f_123759_ : ParticleTypes.f_123796_,
-            origin.f_82479_,
-            origin.f_82480_,
-            origin.f_82481_,
+         Vec3 d = SpellCaster.randomInCone(level, look, 32.0).scale(0.9 + level.getRandom().nextDouble() * 0.9);
+         level.sendParticles(
+            i % 4 == 0 ? ParticleTypes.POOF : ParticleTypes.CLOUD,
+            origin.x,
+            origin.y,
+            origin.z,
             0,
-            d.f_82479_,
-            d.f_82480_,
-            d.f_82481_,
+            d.x,
+            d.y,
+            d.z,
             1.0
          );
       }
 
       for (int i = 0; i < 30; i++) {
-         Vec3 d = SpellCaster.randomInCone(level, look, 38.0).m_82490_(1.6);
-         level.m_8767_(ParticleTypes.f_123790_, origin.f_82479_, origin.f_82480_, origin.f_82481_, 0, d.f_82479_, d.f_82480_, d.f_82481_, 1.0);
+         Vec3 d = SpellCaster.randomInCone(level, look, 38.0).scale(1.6);
+         level.sendParticles(ParticleTypes.WHITE_ASH, origin.x, origin.y, origin.z, 0, d.x, d.y, d.z, 1.0);
       }
 
       for (int i = 1; i <= 3; i++) {
-         Vec3 p = origin.m_82549_(look.m_82490_(i * 2.2));
-         level.m_8767_(ParticleTypes.f_123766_, p.f_82479_, p.f_82480_, p.f_82481_, 1, 0.0, 0.0, 0.0, 0.0);
+         Vec3 p = origin.add(look.scale(i * 2.2));
+         level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
       }
 
-      SpellCaster.sound(level, origin, SoundEvents.f_12232_, 1.0F, 0.7F);
-      SpellCaster.sound(level, origin, SoundEvents.f_12317_, 1.0F, 0.6F);
+      SpellCaster.sound(level, origin, SoundEvents.PHANTOM_SWOOP, 1.0F, 0.7F);
+      SpellCaster.sound(level, origin, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F);
    }
 
    static void wall(ServerPlayer player, ServerLevel level) {
       boolean grief = GlyphConfig.griefing();
-      Direction facing = player.m_6350_();
-      Direction side = facing.m_122427_();
-      BlockPos center = player.m_20183_().m_5484_(facing, 3);
+      Direction facing = player.getDirection();
+      Direction side = facing.getClockWise();
+      BlockPos center = player.blockPosition().relative(facing, 3);
       Block stone = (Block)ModContent.CONJURED_STONE.get();
       int placed = 0;
 
       for (int i = -2; i <= 2; i++) {
-         BlockPos column = center.m_5484_(side, i);
+         BlockPos column = center.relative(side, i);
          BlockPos base = findGround(level, column, grief);
 
          for (int h = 0; h < 3; h++) {
-            BlockPos pos = base.m_6630_(h);
-            BlockState state = level.m_8055_(pos);
-            boolean replaceable = state.m_60795_() || grief && Mc.canBeReplaced(state) && state.m_60819_().m_76178_();
-            if (replaceable && level.m_7966_(player, pos) && level.m_45976_(Player.class, new AABB(pos)).isEmpty()) {
+            BlockPos pos = base.above(h);
+            BlockState state = level.getBlockState(pos);
+            boolean replaceable = state.isAir() || grief && Mc.canBeReplaced(state) && state.getFluidState().isEmpty();
+            if (replaceable && level.mayInteract(player, pos) && level.getEntitiesOfClass(Player.class, new AABB(pos)).isEmpty()) {
                int row = h;
                placed++;
                ServerScheduler.schedule(
                   level,
                   row * 2 + Math.abs(i),
                   () -> {
-                     if (Mc.canBeReplaced(level.m_8055_(pos)) || level.m_8055_(pos).m_60795_()) {
-                        level.m_7731_(pos, stone.m_49966_(), 3);
-                        level.m_186460_(pos, stone, 400 + (2 - row) * 8 + level.m_213780_().m_188503_(14));
-                        level.m_8767_(
-                           new BlockParticleOption(ParticleTypes.f_123794_, stone.m_49966_()),
-                           pos.m_123341_() + 0.5,
-                           pos.m_123342_() + 0.5,
-                           pos.m_123343_() + 0.5,
+                     if (Mc.canBeReplaced(level.getBlockState(pos)) || level.getBlockState(pos).isAir()) {
+                        level.setBlock(pos, stone.defaultBlockState(), 3);
+                        level.scheduleTick(pos, stone, 400 + (2 - row) * 8 + level.getRandom().nextInt(14));
+                        level.sendParticles(
+                           new BlockParticleOption(ParticleTypes.BLOCK, stone.defaultBlockState()),
+                           pos.getX() + 0.5,
+                           pos.getY() + 0.5,
+                           pos.getZ() + 0.5,
                            8,
                            0.3,
                            0.3,
@@ -152,7 +152,7 @@ final class UtilitySpells {
                            0.05
                         );
                         if (row == 0) {
-                           level.m_5594_(null, pos, SoundEvents.f_12447_, SoundSource.BLOCKS, 1.0F, 0.6F);
+                           level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
                         }
                      }
                   }
@@ -162,22 +162,22 @@ final class UtilitySpells {
       }
 
       if (placed == 0) {
-         SpellCaster.fizzle(level, player.m_146892_());
+         SpellCaster.fizzle(level, player.getEyePosition());
       } else {
-         Vec3 c = Vec3.m_82539_(center);
-         level.m_8767_(ParticleTypes.f_123777_, c.f_82479_, c.f_82480_ + 0.2, c.f_82481_, 10, 1.5, 0.1, 1.5, 0.01);
-         SpellCaster.sound(level, c, SoundEvents.f_12312_, 1.0F, 0.5F);
-         SpellCaster.sound(level, c, SoundEvents.f_12653_, 1.0F, 0.7F);
+         Vec3 c = Vec3.atBottomCenterOf(center);
+         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x, c.y + 0.2, c.z, 10, 1.5, 0.1, 1.5, 0.01);
+         SpellCaster.sound(level, c, SoundEvents.PISTON_EXTEND, 1.0F, 0.5F);
+         SpellCaster.sound(level, c, SoundEvents.ANCIENT_DEBRIS_PLACE, 1.0F, 0.7F);
       }
    }
 
    private static BlockPos findGround(ServerLevel level, BlockPos column, boolean grief) {
       for (int dy = 2; dy >= -4; dy--) {
-         BlockPos pos = column.m_6630_(dy);
-         BlockState state = level.m_8055_(pos);
-         boolean free = state.m_60795_() || grief && Mc.canBeReplaced(state) && state.m_60819_().m_76178_();
-         BlockPos below = pos.m_7495_();
-         if (free && level.m_8055_(below).m_60783_(level, below, Direction.UP)) {
+         BlockPos pos = column.above(dy);
+         BlockState state = level.getBlockState(pos);
+         boolean free = state.isAir() || grief && Mc.canBeReplaced(state) && state.getFluidState().isEmpty();
+         BlockPos below = pos.below();
+         if (free && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
             return pos;
          }
       }
@@ -187,19 +187,19 @@ final class UtilitySpells {
 
    static void shockwave(ServerPlayer player, ServerLevel level) {
       double radius = 6.0;
-      Vec3 c = player.m_20182_();
+      Vec3 c = player.position();
 
-      for (LivingEntity e : level.m_6443_(LivingEntity.class, player.m_20191_().m_82377_(radius, 3.0, radius), ex -> ex.m_6084_() && !ex.m_5833_())) {
+      for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 3.0, radius), ex -> ex.isAlive() && !ex.isSpectator())) {
          if (!isFriendly(player, e)) {
-            Vec3 rel = e.m_20182_().m_82546_(c);
+            Vec3 rel = e.position().subtract(c);
             double dist = Mc.horizontalDistance(rel);
             if (!(dist > radius)) {
                double strength = 1.0 - dist / (radius + 1.0);
                boolean hurt = Mc.hurt(e, Mc.playerAttack(player), 5.0F);
                if (!(e instanceof Player) || hurt) {
-                  Vec3 out = dist < 0.1 ? Vec3.f_82478_ : new Vec3(rel.f_82479_ / dist, 0.0, rel.f_82481_ / dist);
-                  e.m_20334_(out.f_82479_ * 0.7 * strength, 0.75 + 0.35 * strength, out.f_82481_ * 0.7 * strength);
-                  e.f_19864_ = true;
+                  Vec3 out = dist < 0.1 ? Vec3.ZERO : new Vec3(rel.x / dist, 0.0, rel.z / dist);
+                  e.setDeltaMovement(out.x * 0.7 * strength, 0.75 + 0.35 * strength, out.z * 0.7 * strength);
+                  e.hurtMarked = true;
                }
             }
          }
@@ -212,49 +212,49 @@ final class UtilitySpells {
 
             for (int i = 0; i < n; i++) {
                double a = i * Math.PI * 2.0 / n;
-               double x = c.f_82479_ + Math.cos(a) * ring;
-               double z = c.f_82481_ + Math.sin(a) * ring;
-               BlockPos below = Mc.pos(x, c.f_82480_ - 0.5, z);
-               BlockState ground = level.m_8055_(below);
-               if (!ground.m_60795_()) {
-                  level.m_8767_(new BlockParticleOption(ParticleTypes.f_123794_, ground), x, c.f_82480_ + 0.1, z, 4, 0.15, 0.05, 0.15, 0.15);
+               double x = c.x + Math.cos(a) * ring;
+               double z = c.z + Math.sin(a) * ring;
+               BlockPos below = Mc.pos(x, c.y - 0.5, z);
+               BlockState ground = level.getBlockState(below);
+               if (!ground.isAir()) {
+                  level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), x, c.y + 0.1, z, 4, 0.15, 0.05, 0.15, 0.15);
                }
 
-               level.m_8767_(ParticleTypes.f_123796_, x, c.f_82480_ + 0.1, z, 1, 0.05, 0.02, 0.05, 0.02);
+               level.sendParticles(ParticleTypes.CLOUD, x, c.y + 0.1, z, 1, 0.05, 0.02, 0.05, 0.02);
             }
          });
       }
 
-      level.m_8767_(ParticleTypes.f_123813_, c.f_82479_, c.f_82480_ + 0.3, c.f_82481_, 1, 0.0, 0.0, 0.0, 0.0);
-      SpellCaster.sound(level, c, SoundEvents.f_11913_, 0.8F, 0.55F);
-      SpellCaster.sound(level, c, SoundEvents.f_11668_, 0.6F, 0.5F);
+      level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.3, c.z, 1, 0.0, 0.0, 0.0, 0.0);
+      SpellCaster.sound(level, c, SoundEvents.GENERIC_EXPLODE, 0.8F, 0.55F);
+      SpellCaster.sound(level, c, SoundEvents.ANVIL_LAND, 0.6F, 0.5F);
    }
 
    static void tunnel(ServerPlayer player, ServerLevel level, Vec3 look) {
       if (!GlyphConfig.griefing()) {
          Mc.actionBar(player, Mc.tr("message.glyphmagic.needs_griefing", Spell.TUNNEL.displayName()));
-         SpellCaster.fizzle(level, player.m_146892_());
-      } else if (!player.m_36326_()) {
-         SpellCaster.fizzle(level, player.m_146892_());
+         SpellCaster.fizzle(level, player.getEyePosition());
+      } else if (!player.mayBuild()) {
+         SpellCaster.fizzle(level, player.getEyePosition());
       } else {
-         Vec3 start = player.m_20182_().m_82520_(0.0, 1.0, 0.0);
-         Vec3 right = look.m_82537_(new Vec3(0.0, 1.0, 0.0));
-         if (right.m_82556_() < 1.0E-4) {
-            Direction f = player.m_6350_().m_122427_();
-            right = new Vec3(f.m_122429_(), 0.0, f.m_122431_());
+         Vec3 start = player.position().add(0.0, 1.0, 0.0);
+         Vec3 right = look.cross(new Vec3(0.0, 1.0, 0.0));
+         if (right.lengthSqr() < 1.0E-4) {
+            Direction f = player.getDirection().getClockWise();
+            right = new Vec3(f.getStepX(), 0.0, f.getStepZ());
          }
 
-         right = right.m_82541_();
-         Vec3 up = right.m_82537_(look).m_82541_();
+         right = right.normalize();
+         Vec3 up = right.cross(look).normalize();
          Map<Integer, Set<BlockPos>> slices = new LinkedHashMap();
          Set<BlockPos> seen = new LinkedHashSet();
 
          for (double d = 0.5; d <= 12.0; d += 0.5) {
-            Vec3 c = start.m_82549_(look.m_82490_(d));
+            Vec3 c = start.add(look.scale(d));
 
             for (int u = -1; u <= 1; u++) {
                for (int v = -1; v <= 1; v++) {
-                  BlockPos pos = Mc.pos(c.m_82549_(right.m_82490_(u)).m_82549_(up.m_82490_(v)));
+                  BlockPos pos = Mc.pos(c.add(right.scale(u)).add(up.scale(v)));
                   if (seen.add(pos)) {
                      ((Set)slices.computeIfAbsent((int)Math.ceil(d), k -> new LinkedHashSet())).add(pos);
                   }
@@ -268,37 +268,37 @@ final class UtilitySpells {
                level,
                (Integer)e.getKey(),
                () -> {
-                  if (player.m_6084_()) {
+                  if (player.isAlive()) {
                      for (BlockPos posx : list) {
-                        BlockState state = level.m_8055_(posx);
-                        if (!state.m_60795_()
-                           && state.m_60819_().m_76178_()
+                        BlockState state = level.getBlockState(posx);
+                        if (!state.isAir()
+                           && state.getFluidState().isEmpty()
                            && !Mc.hasBlockEntity(state)
-                           && !(state.m_60800_(level, posx) < 0.0F)
-                           && level.m_7966_(player, posx)
+                           && !(state.getDestroySpeed(level, posx) < 0.0F)
+                           && level.mayInteract(player, posx)
                            && Platform.get().mayBreak(level, posx, state, player)) {
-                           level.m_46953_(posx, true, player);
+                           level.destroyBlock(posx, true, player);
                         }
                      }
 
-                     Vec3 c = start.m_82549_(look.m_82490_(((Integer)e.getKey()).intValue()));
-                     level.m_8767_(ParticleTypes.f_123789_, c.f_82479_, c.f_82480_, c.f_82481_, 12, 0.8, 0.8, 0.8, 0.05);
-                     level.m_8767_(Mc.dust(Spell.TUNNEL.color(), 1.4F), c.f_82479_, c.f_82480_, c.f_82481_, 8, 0.9, 0.9, 0.9, 0.0);
+                     Vec3 c = start.add(look.scale(((Integer)e.getKey()).intValue()));
+                     level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 12, 0.8, 0.8, 0.8, 0.05);
+                     level.sendParticles(Mc.dust(Spell.TUNNEL.color(), 1.4F), c.x, c.y, c.z, 8, 0.9, 0.9, 0.9, 0.0);
                   }
                }
             );
          }
 
-         Vec3 eye = player.m_146892_();
-         SpellCaster.sound(level, eye, SoundEvents.f_11739_, 1.0F, 0.6F);
-         SpellCaster.sound(level, eye, SoundEvents.f_11998_, 1.0F, 0.6F);
+         Vec3 eye = player.getEyePosition();
+         SpellCaster.sound(level, eye, SoundEvents.BEACON_POWER_SELECT, 1.0F, 0.6F);
+         SpellCaster.sound(level, eye, SoundEvents.GRINDSTONE_USE, 1.0F, 0.6F);
       }
    }
 
    static void grow(ServerPlayer player, ServerLevel level) {
       int r = 7;
-      BlockPos c = player.m_20183_();
-      ItemStack meal = new ItemStack(Items.f_42499_, 64);
+      BlockPos c = player.blockPosition();
+      ItemStack meal = new ItemStack(Items.BONE_MEAL, 64);
       int grown = 0;
       MutableBlockPos pos = new MutableBlockPos();
 
@@ -306,28 +306,28 @@ final class UtilitySpells {
          for (int dz = -r; dz <= r; dz++) {
             if (dx * dx + dz * dz <= r * r) {
                for (int dy = -3; dy <= 3; dy++) {
-                  pos.m_122178_(c.m_123341_() + dx, c.m_123342_() + dy, c.m_123343_() + dz);
-                  Block b = level.m_8055_(pos).m_60734_();
+                  pos.set(c.getX() + dx, c.getY() + dy, c.getZ() + dz);
+                  Block b = level.getBlockState(pos).getBlock();
                   boolean plant = b instanceof CropBlock
                      || b instanceof StemBlock
                      || b instanceof SaplingBlock
                      || b instanceof SweetBerryBushBlock
                      || b instanceof CocoaBlock
                      || b instanceof BambooSaplingBlock;
-                  boolean grass = b instanceof GrassBlock && level.m_213780_().m_188501_() < 0.18F && level.m_8055_(pos.m_7494_()).m_60795_();
+                  boolean grass = b instanceof GrassBlock && level.getRandom().nextFloat() < 0.18F && level.getBlockState(pos.above()).isAir();
                   if (plant || grass) {
-                     BlockPos at = pos.m_7949_();
+                     BlockPos at = pos.immutable();
                      boolean any = false;
 
                      for (int i = 0; i < (plant ? 2 : 1); i++) {
-                        meal.m_41764_(64);
+                        meal.setCount(64);
                         if (Platform.get().applyBonemeal(meal, level, at, player)) {
                            any = true;
                         }
                      }
 
                      if (any) {
-                        level.m_46796_(1505, at, 0);
+                        level.levelEvent(1505, at, 0);
                         grown++;
                      }
                   }
@@ -336,18 +336,18 @@ final class UtilitySpells {
          }
       }
 
-      Vec3 p = player.m_20182_();
+      Vec3 p = player.position();
 
       for (int i = 0; i < 40; i++) {
          double a = i / 40.0 * Math.PI * 2.0;
-         level.m_8767_(
-            Mc.dust(Spell.GROW.color(), 1.3F), p.f_82479_ + Math.cos(a) * 1.2, p.f_82480_ + 0.3, p.f_82481_ + Math.sin(a) * 1.2, 1, 0.0, 0.2, 0.0, 0.0
+         level.sendParticles(
+            Mc.dust(Spell.GROW.color(), 1.3F), p.x + Math.cos(a) * 1.2, p.y + 0.3, p.z + Math.sin(a) * 1.2, 1, 0.0, 0.2, 0.0, 0.0
          );
       }
 
-      level.m_8767_(ParticleTypes.f_123748_, p.f_82479_, p.f_82480_ + 1.0, p.f_82481_, 20, 2.5, 0.5, 2.5, 0.0);
-      level.m_8767_(Particles.SPORE_BLOSSOM, p.f_82479_, p.f_82480_ + 1.5, p.f_82481_, 30, 3.0, 1.0, 3.0, 0.0);
-      SpellCaster.sound(level, p, SoundEvents.f_144074_, 1.0F, 0.8F);
+      level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.0, p.z, 20, 2.5, 0.5, 2.5, 0.0);
+      level.sendParticles(Particles.SPORE_BLOSSOM, p.x, p.y + 1.5, p.z, 30, 3.0, 1.0, 3.0, 0.0);
+      SpellCaster.sound(level, p, SoundEvents.BONE_MEAL_USE, 1.0F, 0.8F);
       SpellCaster.sound(level, p, Sounds.AZALEA_LEAVES_PLACE, 1.0F, 0.7F);
       if (grown == 0) {
          Mc.actionBar(player, Mc.tr("message.glyphmagic.nothing_to_grow"));
@@ -355,19 +355,19 @@ final class UtilitySpells {
    }
 
    static void light(ServerPlayer player, ServerLevel level, Vec3 origin) {
-      for (LightOrb old : level.m_143280_((EntityTypeTest)ModContent.LIGHT_ORB.get(), o -> o.isOwnedBy(player))) {
+      for (LightOrb old : level.getEntities((EntityTypeTest)ModContent.LIGHT_ORB.get(), o -> o.isOwnedBy(player))) {
          old.expire();
       }
 
       LightOrb orb = Mc.create((EntityType<LightOrb>)ModContent.LIGHT_ORB.get(), level);
       if (orb != null) {
          orb.setOwner(player);
-         Mc.moveTo(orb, origin.f_82479_, origin.f_82480_ - 0.2, origin.f_82481_);
-         level.m_7967_(orb);
-         level.m_8767_(ParticleTypes.f_123810_, origin.f_82479_, origin.f_82480_, origin.f_82481_, 24, 0.1, 0.1, 0.1, 0.12);
-         level.m_8767_(Particles.FLASH, origin.f_82479_, origin.f_82480_, origin.f_82481_, 1, 0.0, 0.0, 0.0, 0.0);
+         Mc.moveTo(orb, origin.x, origin.y - 0.2, origin.z);
+         level.addFreshEntity(orb);
+         level.sendParticles(ParticleTypes.END_ROD, origin.x, origin.y, origin.z, 24, 0.1, 0.1, 0.1, 0.12);
+         level.sendParticles(Particles.FLASH, origin.x, origin.y, origin.z, 1, 0.0, 0.0, 0.0, 0.0);
          SpellCaster.sound(level, origin, Sounds.AMETHYST_CLUSTER_PLACE, 1.0F, 1.4F);
-         SpellCaster.sound(level, origin, SoundEvents.f_11739_, 0.5F, 1.8F);
+         SpellCaster.sound(level, origin, SoundEvents.BEACON_POWER_SELECT, 0.5F, 1.8F);
       }
    }
 }

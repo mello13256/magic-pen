@@ -29,12 +29,12 @@ public class LightOrb extends Entity {
 
    public LightOrb(EntityType<? extends LightOrb> type, Level level) {
       super(type, level);
-      this.f_19794_ = true;
-      this.m_20242_(true);
+      this.noPhysics = true;
+      this.setNoGravity(true);
    }
 
    public void setOwner(Player player) {
-      this.owner = player.m_20148_();
+      this.owner = player.getUUID();
    }
 
    public void setLifetime(int ticks) {
@@ -46,22 +46,22 @@ public class LightOrb extends Entity {
    }
 
    public boolean isOwnedBy(Player player) {
-      return player.m_20148_().equals(this.owner);
+      return player.getUUID().equals(this.owner);
    }
 
-   protected void m_8097_() {
+   protected void defineSynchedData() {
    }
 
-   public void m_8119_() {
-      super.m_8119_();
+   public void tick() {
+      super.tick();
       Level level = Mc.level(this);
       if (Mc.isClientSide(level)) {
-         if (this.f_19796_.m_188503_(4) == 0) {
-            level.m_7106_(
-               ParticleTypes.f_123810_,
-               this.m_20185_() + (this.f_19796_.m_188500_() - 0.5) * 0.4,
-               this.m_20186_() + 0.2 + (this.f_19796_.m_188500_() - 0.5) * 0.4,
-               this.m_20189_() + (this.f_19796_.m_188500_() - 0.5) * 0.4,
+         if (this.random.nextInt(4) == 0) {
+            level.addParticle(
+               ParticleTypes.END_ROD,
+               this.getX() + (this.random.nextDouble() - 0.5) * 0.4,
+               this.getY() + 0.2 + (this.random.nextDouble() - 0.5) * 0.4,
+               this.getZ() + (this.random.nextDouble() - 0.5) * 0.4,
                0.0,
                -0.01,
                0.0
@@ -74,19 +74,19 @@ public class LightOrb extends Entity {
             this.updateLightBlock();
          }
       } else {
-         Player p = this.owner == null ? null : level.m_46003_(this.owner);
-         if (p != null && p.m_6084_() && Mc.level(p) == level && ++this.life <= this.lifetime) {
-            float yaw = p.m_146908_() * (float) (Math.PI / 180.0);
+         Player p = this.owner == null ? null : level.getPlayerByUUID(this.owner);
+         if (p != null && p.isAlive() && Mc.level(p) == level && ++this.life <= this.lifetime) {
+            float yaw = p.getYRot() * (float) (Math.PI / 180.0);
             Vec3 behind = new Vec3(Math.sin(yaw) * 0.7, 0.0, -Math.cos(yaw) * 0.7);
             Vec3 side = new Vec3(-Math.cos(yaw) * 0.6, 0.0, -Math.sin(yaw) * 0.6);
-            Vec3 target = p.m_146892_().m_82549_(behind).m_82549_(side).m_82520_(0.0, 0.55 + Math.sin(this.f_19797_ * 0.12) * 0.08, 0.0);
-            Vec3 pos = this.m_20182_().m_82520_(0.0, 0.2, 0.0);
-            Vec3 next = pos.m_82549_(target.m_82546_(pos).m_82490_(0.25));
-            if (target.m_82557_(pos) > 64.0) {
+            Vec3 target = p.getEyePosition().add(behind).add(side).add(0.0, 0.55 + Math.sin(this.tickCount * 0.12) * 0.08, 0.0);
+            Vec3 pos = this.position().add(0.0, 0.2, 0.0);
+            Vec3 next = pos.add(target.subtract(pos).scale(0.25));
+            if (target.distanceToSqr(pos) > 64.0) {
                next = target;
             }
 
-            this.m_6034_(next.f_82479_, next.f_82480_ - 0.2, next.f_82481_);
+            this.setPos(next.x, next.y - 0.2, next.z);
             this.updateLightBlock();
          } else {
             this.expire();
@@ -96,16 +96,16 @@ public class LightOrb extends Entity {
 
    private void updateLightBlock() {
       Level level = Mc.level(this);
-      BlockPos here = Mc.pos(this.m_20185_(), this.m_20186_() + 0.2, this.m_20189_());
+      BlockPos here = Mc.pos(this.getX(), this.getY() + 0.2, this.getZ());
       if (!here.equals(this.lightPos)) {
          this.removeLightBlock();
-         BlockState state = level.m_8055_(here);
+         BlockState state = level.getBlockState(here);
          BlockState light = LightSource.state();
-         if (state.m_60795_()) {
-            level.m_7731_(here, light, 3);
+         if (state.isAir()) {
+            level.setBlock(here, light, 3);
             this.lightPos = here;
-         } else if (state.m_60713_(Blocks.f_49990_) && state.m_60819_().m_76170_()) {
-            level.m_7731_(here, LightSource.waterlogged(light), 3);
+         } else if (state.is(Blocks.WATER) && state.getFluidState().isSource()) {
+            level.setBlock(here, LightSource.waterlogged(light), 3);
             this.lightPos = here;
          }
       }
@@ -113,10 +113,10 @@ public class LightOrb extends Entity {
 
    private void removeLightBlock() {
       if (this.lightPos != null) {
-         BlockState state = Mc.level(this).m_8055_(this.lightPos);
+         BlockState state = Mc.level(this).getBlockState(this.lightPos);
          if (LightSource.is(state)) {
             boolean water = LightSource.isWaterlogged(state);
-            Mc.level(this).m_7731_(this.lightPos, water ? Fluids.f_76193_.m_76145_().m_76188_() : Blocks.f_50016_.m_49966_(), 3);
+            Mc.level(this).setBlock(this.lightPos, water ? Fluids.WATER.defaultFluidState().createLegacyBlock() : Blocks.AIR.defaultBlockState(), 3);
          }
 
          this.lightPos = null;
@@ -126,49 +126,49 @@ public class LightOrb extends Entity {
    public void expire() {
       if (!Mc.isClientSide(Mc.level(this))) {
          this.removeLightBlock();
-         ((ServerLevel)Mc.level(this)).m_8767_(ParticleTypes.f_123810_, this.m_20185_(), this.m_20186_() + 0.2, this.m_20189_(), 12, 0.15, 0.15, 0.15, 0.04);
+         ((ServerLevel)Mc.level(this)).sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 0.2, this.getZ(), 12, 0.15, 0.15, 0.15, 0.04);
       }
 
-      this.m_146870_();
+      this.discard();
    }
 
-   protected void m_7378_(CompoundTag tag) {
-      if (tag.m_128403_("Owner")) {
-         this.owner = tag.m_128342_("Owner");
+   protected void readAdditionalSaveData(CompoundTag tag) {
+      if (tag.hasUUID("Owner")) {
+         this.owner = tag.getUUID("Owner");
       }
 
-      this.life = tag.m_128451_("Life");
-      if (tag.m_128441_("LightPos")) {
-         this.lightPos = NbtUtils.m_129239_(tag.m_128469_("LightPos"));
+      this.life = tag.getInt("Life");
+      if (tag.contains("LightPos")) {
+         this.lightPos = NbtUtils.readBlockPos(tag.getCompound("LightPos"));
       }
 
-      this.lifetime = tag.m_128441_("Lifetime") ? tag.m_128451_("Lifetime") : 2400;
-      this.fixed = tag.m_128471_("Fixed");
+      this.lifetime = tag.contains("Lifetime") ? tag.getInt("Lifetime") : 2400;
+      this.fixed = tag.getBoolean("Fixed");
    }
 
-   protected void m_7380_(CompoundTag tag) {
+   protected void addAdditionalSaveData(CompoundTag tag) {
       if (this.owner != null) {
-         tag.m_128362_("Owner", this.owner);
+         tag.putUUID("Owner", this.owner);
       }
 
-      tag.m_128405_("Life", this.life);
+      tag.putInt("Life", this.life);
       if (this.lightPos != null) {
-         tag.m_128365_("LightPos", NbtUtils.m_129224_(this.lightPos));
+         tag.put("LightPos", NbtUtils.writeBlockPos(this.lightPos));
       }
 
-      tag.m_128405_("Lifetime", this.lifetime);
-      tag.m_128379_("Fixed", this.fixed);
+      tag.putInt("Lifetime", this.lifetime);
+      tag.putBoolean("Fixed", this.fixed);
    }
 
-   public boolean m_6087_() {
+   public boolean isPickable() {
       return false;
    }
 
-   public boolean m_6097_() {
+   public boolean isAttackable() {
       return false;
    }
 
-   public Packet<ClientGamePacketListener> m_5654_() {
+   public Packet<ClientGamePacketListener> getAddEntityPacket() {
       return new ClientboundAddEntityPacket(this);
    }
 }

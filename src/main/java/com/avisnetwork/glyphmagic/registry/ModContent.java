@@ -34,11 +34,11 @@ public final class ModContent {
    }
 
    public static Item newSpellTome() {
-      return new SpellTomeItem(new Properties().m_41487_(1).m_41497_(Rarity.UNCOMMON));
+      return new SpellTomeItem(new Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
    }
 
    public static Block newConjuredStone() {
-      return new ConjuredStoneBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.m_60926_(Blocks.f_50069_).m_222994_().m_60953_(s -> 3));
+      return new ConjuredStoneBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.copy(Blocks.STONE).noLootTable().lightLevel(s -> 3));
    }
 
    public static MobEffect newHoverEffect() {
@@ -46,15 +46,15 @@ public final class ModContent {
    }
 
    public static EntityType<SpellProjectile> newSpellFireball() {
-      return Builder.m_20704_(SpellProjectile::new, MobCategory.MISC).m_20699_(1.0F, 1.0F).m_20702_(8).m_20717_(2).m_20712_(entityKey("spell_fireball"));
+      return Builder.of(SpellProjectile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(8).updateInterval(2).build(entityKey("spell_fireball"));
    }
 
    public static EntityType<SpellProjectile> newMeteor() {
-      return Builder.m_20704_(SpellProjectile::new, MobCategory.MISC).m_20699_(1.0F, 1.0F).m_20702_(10).m_20717_(2).m_20712_(entityKey("meteor"));
+      return Builder.of(SpellProjectile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(10).updateInterval(2).build(entityKey("meteor"));
    }
 
    public static EntityType<LightOrb> newLightOrb() {
-      return Builder.m_20704_(LightOrb::new, MobCategory.MISC).m_20699_(0.4F, 0.4F).m_20719_().m_20702_(8).m_20717_(1).m_20712_(entityKey("light_orb"));
+      return Builder.of(LightOrb::new, MobCategory.MISC).sized(0.4F, 0.4F).fireImmune().clientTrackingRange(8).updateInterval(1).build(entityKey("light_orb"));
    }
 
    private static String entityKey(String id) {

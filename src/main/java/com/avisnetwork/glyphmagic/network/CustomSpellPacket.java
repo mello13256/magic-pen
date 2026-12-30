@@ -12,12 +12,12 @@ public final class CustomSpellPacket {
    }
 
    static void write(FriendlyByteBuf buf, byte[] data) {
-      buf.m_130130_(data.length);
+      buf.writeVarInt(data.length);
       buf.writeBytes(data);
    }
 
    static byte[] read(FriendlyByteBuf buf, int max) {
-      int n = buf.m_130242_();
+      int n = buf.readVarInt();
       if (n >= 0 && n <= max && n <= buf.readableBytes()) {
          byte[] data = new byte[n];
          buf.readBytes(data);

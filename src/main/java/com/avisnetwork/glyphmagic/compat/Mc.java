@@ -29,115 +29,115 @@ public final class Mc {
    }
 
    public static MutableComponent tr(String key, Object... args) {
-      return Component.m_237110_(key, args);
+      return Component.translatable(key, args);
    }
 
    public static MutableComponent lit(String text) {
-      return Component.m_237113_(text);
+      return Component.literal(text);
    }
 
    public static void sendSystemMessage(ServerPlayer player, Component message) {
-      player.m_213846_(message);
+      player.sendSystemMessage(message);
    }
 
    public static void actionBar(Player player, Component message) {
-      player.m_5661_(message, true);
+      player.displayClientMessage(message, true);
    }
 
    public static Level level(Entity e) {
-      return e.m_9236_();
+      return e.level();
    }
 
    public static ServerLevel serverLevel(ServerPlayer p) {
-      return p.m_284548_();
+      return p.serverLevel();
    }
 
    public static MinecraftServer server(ServerPlayer p) {
-      return serverLevel(p).m_7654_();
+      return serverLevel(p).getServer();
    }
 
    public static boolean isClientSide(Level level) {
-      return level.m_5776_();
+      return level.isClientSide();
    }
 
    public static boolean onGround(Entity e) {
-      return e.m_20096_();
+      return e.onGround();
    }
 
    public static void resetFallDistance(Entity e) {
-      e.m_183634_();
+      e.resetFallDistance();
    }
 
    public static <T extends Entity> T create(EntityType<T> type, Level level) {
-      return (T)type.m_20615_(level);
+      return (T)type.create(level);
    }
 
    public static void moveTo(Entity e, double x, double y, double z, float yRot, float xRot) {
-      e.m_7678_(x, y, z, yRot, xRot);
+      e.moveTo(x, y, z, yRot, xRot);
    }
 
    public static void moveTo(Entity e, double x, double y, double z) {
-      e.m_6027_(x, y, z);
+      e.moveTo(x, y, z);
    }
 
    public static void setCollarColor(Wolf wolf, DyeColor color) {
-      wolf.m_30397_(color);
+      wolf.setCollarColor(color);
    }
 
    public static void addEffect(LivingEntity e, MobEffectInstance effect, Entity source) {
-      e.m_147207_(effect, source);
+      e.addEffect(effect, source);
    }
 
    public static void knockback(LivingEntity e, double strength, double x, double z) {
-      e.m_147240_(strength, x, z);
+      e.knockback(strength, x, z);
    }
 
    public static void setOnFire(Entity e, int seconds) {
-      e.m_20254_(seconds);
+      e.setSecondsOnFire(seconds);
    }
 
    public static boolean hurt(Entity target, DamageSource source, float amount) {
-      return target.m_6469_(source, amount);
+      return target.hurt(source, amount);
    }
 
    public static DamageSource indirectMagic(Entity source, Entity owner) {
-      return source.m_269291_().m_269104_(source, owner);
+      return source.damageSources().indirectMagic(source, owner);
    }
 
    public static DamageSource playerAttack(Player player) {
-      return player.m_269291_().m_269075_(player);
+      return player.damageSources().playerAttack(player);
    }
 
    public static DamageSource fireball(Fireball fireball, Entity owner) {
-      return fireball.m_269291_().m_269453_(fireball, owner);
+      return fireball.damageSources().fireball(fireball, owner);
    }
 
    public static boolean isProjectile(DamageSource source) {
-      return source.m_269533_(DamageTypeTags.f_268524_);
+      return source.is(DamageTypeTags.IS_PROJECTILE);
    }
 
    public static BlockPos pos(double x, double y, double z) {
-      return BlockPos.m_274561_(x, y, z);
+      return BlockPos.containing(x, y, z);
    }
 
    public static BlockPos pos(Vec3 v) {
-      return pos(v.f_82479_, v.f_82480_, v.f_82481_);
+      return pos(v.x, v.y, v.z);
    }
 
    public static int minBuildHeight(Level level) {
-      return level.m_141937_();
+      return level.getMinBuildHeight();
    }
 
    public static boolean inWorldBounds(Level level, BlockPos pos) {
-      return level.m_46739_(pos);
+      return level.isInWorldBounds(pos);
    }
 
    public static boolean canBeReplaced(BlockState state) {
-      return state.m_247087_();
+      return state.canBeReplaced();
    }
 
    public static boolean hasBlockEntity(BlockState state) {
-      return state.m_155947_();
+      return state.hasBlockEntity();
    }
 
    public static DustParticleOptions dust(int rgb, float size) {
@@ -148,10 +148,10 @@ public final class Mc {
    }
 
    public static double horizontalDistanceSqr(Vec3 v) {
-      return v.f_82479_ * v.f_82479_ + v.f_82481_ * v.f_82481_;
+      return v.x * v.x + v.z * v.z;
    }
 
    public static double horizontalDistance(Vec3 v) {
-      return Math.sqrt(v.f_82479_ * v.f_82479_ + v.f_82481_ * v.f_82481_);
+      return Math.sqrt(v.x * v.x + v.z * v.z);
    }
 }

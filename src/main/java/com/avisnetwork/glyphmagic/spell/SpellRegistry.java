@@ -25,33 +25,33 @@ public final class SpellRegistry {
    }
 
    static Registry<EntityType<?>> entityRegistry() {
-      return BuiltInRegistries.f_256780_;
+      return BuiltInRegistries.ENTITY_TYPE;
    }
 
    static Registry<MobEffect> effectRegistry() {
-      return BuiltInRegistries.f_256974_;
+      return BuiltInRegistries.MOB_EFFECT;
    }
 
    static Registry<Block> blockRegistry() {
-      return BuiltInRegistries.f_256975_;
+      return BuiltInRegistries.BLOCK;
    }
 
    static Registry<ParticleType<?>> particleRegistry() {
-      return BuiltInRegistries.f_257034_;
+      return BuiltInRegistries.PARTICLE_TYPE;
    }
 
    static Registry<SoundEvent> soundRegistry() {
-      return BuiltInRegistries.f_256894_;
+      return BuiltInRegistries.SOUND_EVENT;
    }
 
    static Registry<Item> itemRegistry() {
-      return BuiltInRegistries.f_257033_;
+      return BuiltInRegistries.ITEM;
    }
 
    public static ResourceLocation rl(String id) {
       if (id != null && !id.isEmpty()) {
          try {
-            return ResourceLocation.m_135820_(id);
+            return ResourceLocation.tryParse(id);
          } catch (RuntimeException e) {
             return null;
          }
@@ -62,7 +62,7 @@ public final class SpellRegistry {
 
    private static <T> T get(Registry<T> r, String id) {
       ResourceLocation rl = rl(id);
-      return (T)(rl != null && r.m_7804_(rl) ? r.m_7745_(rl) : null);
+      return (T)(rl != null && r.containsKey(rl) ? r.get(rl) : null);
    }
 
    private static <T> String key(Registry<T> r, T value) {
@@ -70,14 +70,14 @@ public final class SpellRegistry {
          return "";
       }
 
-      ResourceLocation k = r.m_7981_(value);
+      ResourceLocation k = r.getKey(value);
       return k == null ? "" : k.toString();
    }
 
    private static <T> List<String> ids(Registry<T> r) {
       List<String> out = new ArrayList();
 
-      for (ResourceLocation k : r.m_6566_()) {
+      for (ResourceLocation k : r.keySet()) {
          out.add(k.toString());
       }
 

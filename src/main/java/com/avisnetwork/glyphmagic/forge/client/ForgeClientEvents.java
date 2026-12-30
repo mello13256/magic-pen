@@ -44,7 +44,7 @@ public final class ForgeClientEvents {
       if (event.getStage() == Stage.AFTER_SKY) {
          DrawingController.onWorldProjection(MathCompat.m00(event.getProjectionMatrix()), MathCompat.m11(event.getProjectionMatrix()));
       } else if (event.getStage() == Stage.AFTER_PARTICLES && !ShieldBubbleRenderer.isEmpty()) {
-         ShieldBubbleRenderer.render(event.getPoseStack(), event.getCamera().m_90583_(), event.getPartialTick());
+         ShieldBubbleRenderer.render(event.getPoseStack(), event.getCamera().getPosition(), event.getPartialTick());
       }
    }
 

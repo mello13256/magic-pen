@@ -25,16 +25,16 @@ public final class SpellBlocks {
    }
 
    private static String key(ServerLevel level, BlockPos pos) {
-      return System.identityHashCode(level) + "/" + pos.m_121878_();
+      return System.identityHashCode(level) + "/" + pos.asLong();
    }
 
    public static boolean mayChange(ServerLevel level, BlockPos pos, ServerPlayer player) {
-      if (Mc.inWorldBounds(level, pos) && level.m_7966_(player, pos)) {
-         BlockState state = level.m_8055_(pos);
+      if (Mc.inWorldBounds(level, pos) && level.mayInteract(player, pos)) {
+         BlockState state = level.getBlockState(pos);
          if (Mc.hasBlockEntity(state)) {
             return false;
          } else {
-            return state.m_60800_(level, pos) < 0.0F ? false : state.m_60795_() || Platform.get().mayBreak(level, pos, state, player);
+            return state.getDestroySpeed(level, pos) < 0.0F ? false : state.isAir() || Platform.get().mayBreak(level, pos, state, player);
          }
       } else {
          return false;
@@ -46,7 +46,7 @@ public final class SpellBlocks {
          return false;
       }
 
-      BlockState from = level.m_8055_(pos);
+      BlockState from = level.getBlockState(pos);
       if (from == to) {
          return false;
       }
@@ -59,8 +59,8 @@ public final class SpellBlocks {
          return false;
       }
 
-      pos = pos.m_7949_();
-      if (!level.m_7731_(pos, to, 3)) {
+      pos = pos.immutable();
+      if (!level.setBlock(pos, to, 3)) {
          return false;
       }
 
@@ -74,12 +74,12 @@ public final class SpellBlocks {
 
          return true;
       } else {
-         long at = level.m_46467_() + Math.max(1, revertTicks);
+         long at = level.getGameTime() + Math.max(1, revertTicks);
          if (old != null) {
-            old.placed = level.m_8055_(pos);
+            old.placed = level.getBlockState(pos);
             old.revertAt = Math.max(old.revertAt, at);
          } else {
-            PENDING.put(k, new SpellBlocks.Change(level, pos, from, level.m_8055_(pos), at));
+            PENDING.put(k, new SpellBlocks.Change(level, pos, from, level.getBlockState(pos), at));
          }
 
          return true;
@@ -92,14 +92,14 @@ public final class SpellBlocks {
 
          while (it.hasNext()) {
             SpellBlocks.Change c = (SpellBlocks.Change)it.next();
-            if (!c.placed.m_60795_() && c.level.m_46749_(c.pos)) {
-               BlockState now = c.level.m_8055_(c.pos);
-               if (now.m_60734_() != c.placed.m_60734_()) {
+            if (!c.placed.isAir() && c.level.isLoaded(c.pos)) {
+               BlockState now = c.level.getBlockState(c.pos);
+               if (now.getBlock() != c.placed.getBlock()) {
                   it.remove();
                   sweepDrops(c.level, c.pos);
-                  if (now.m_60795_()) {
+                  if (now.isAir()) {
                      try {
-                        c.level.m_7731_(c.pos, c.original, 3);
+                        c.level.setBlock(c.pos, c.original, 3);
                      } catch (RuntimeException var4) {
                      }
                   }
@@ -113,7 +113,7 @@ public final class SpellBlocks {
 
             while (itx.hasNext()) {
                SpellBlocks.Change c = (SpellBlocks.Change)itx.next();
-               if (c.level.m_46467_() >= c.revertAt) {
+               if (c.level.getGameTime() >= c.revertAt) {
                   due.add(c);
                   itx.remove();
                }
@@ -128,9 +128,9 @@ public final class SpellBlocks {
 
    private static void revert(SpellBlocks.Change c) {
       try {
-         BlockState now = c.level.m_8055_(c.pos);
-         if (now == c.placed || now.m_60734_() == c.placed.m_60734_() || c.placed.m_60795_() && now.m_60734_() == Blocks.f_50083_) {
-            c.level.m_7731_(c.pos, c.original, 3);
+         BlockState now = c.level.getBlockState(c.pos);
+         if (now == c.placed || now.getBlock() == c.placed.getBlock() || c.placed.isAir() && now.getBlock() == Blocks.FIRE) {
+            c.level.setBlock(c.pos, c.original, 3);
          }
       } catch (RuntimeException e) {
          GlyphMagic.LOGGER.warn("Could not put back a block changed by a spell at {}: {}", c.pos, e.toString());
@@ -139,15 +139,15 @@ public final class SpellBlocks {
 
    private static void sweepDrops(ServerLevel level, BlockPos pos) {
       AABB box = new AABB(
-         pos.m_123341_() - 0.75, pos.m_123342_() - 0.75, pos.m_123343_() - 0.75, pos.m_123341_() + 1.75, pos.m_123342_() + 1.75, pos.m_123343_() + 1.75
+         pos.getX() - 0.75, pos.getY() - 0.75, pos.getZ() - 0.75, pos.getX() + 1.75, pos.getY() + 1.75, pos.getZ() + 1.75
       );
 
-      for (ItemEntity item : level.m_6443_(ItemEntity.class, box, e -> e.f_19797_ < 5)) {
-         item.m_146870_();
+      for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box, e -> e.tickCount < 5)) {
+         item.discard();
       }
 
-      for (ExperienceOrb orb : level.m_6443_(ExperienceOrb.class, box, e -> e.f_19797_ < 5)) {
-         orb.m_146870_();
+      for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, box, e -> e.tickCount < 5)) {
+         orb.discard();
       }
    }
 

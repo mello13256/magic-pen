@@ -76,8 +76,8 @@ public final class DrawingController {
    }
 
    public static double aspect() {
-      Window w = Minecraft.m_91087_().m_91268_();
-      return w.m_85444_() == 0 ? 1.7777778F : (double)w.m_85443_() / w.m_85444_();
+      Window w = Minecraft.getInstance().getWindow();
+      return w.getScreenHeight() == 0 ? 1.7777778F : (double)w.getScreenWidth() / w.getScreenHeight();
    }
 
    static double secondsInMode() {
@@ -85,16 +85,16 @@ public final class DrawingController {
    }
 
    static void enter() {
-      Minecraft mc = Minecraft.m_91087_();
-      LocalPlayer player = mc.f_91074_;
-      if (player != null && ClientCompat.screen(mc) == null && !player.m_5833_() && player.m_6084_()) {
+      Minecraft mc = Minecraft.getInstance();
+      LocalPlayer player = mc.player;
+      if (player != null && ClientCompat.screen(mc) == null && !player.isSpectator() && player.isAlive()) {
          mode = DrawingController.Mode.DRAWING;
          modeStartNanos = System.nanoTime();
-         lockedYaw = player.m_146908_();
-         lockedPitch = player.m_146909_();
-         savedCamera = mc.f_91066_.m_92176_();
-         if (!savedCamera.m_90612_()) {
-            mc.f_91066_.m_92157_(CameraType.FIRST_PERSON);
+         lockedYaw = player.getYRot();
+         lockedPitch = player.getXRot();
+         savedCamera = mc.options.getCameraType();
+         if (!savedCamera.isFirstPerson()) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
          }
 
          strokes.clear();
@@ -107,18 +107,18 @@ public final class DrawingController {
          velY = 0.0;
          velX = 0.0;
          mouseValid = false;
-         mc.f_91066_.f_92096_.m_7249_(false);
-         mc.f_91066_.f_92095_.m_7249_(false);
-         if (player.m_6117_() && mc.f_91072_ != null) {
-            mc.f_91072_.m_105277_(player);
+         mc.options.keyAttack.setDown(false);
+         mc.options.keyUse.setDown(false);
+         if (player.isUsingItem() && mc.gameMode != null) {
+            mc.gameMode.releaseUsingItem(player);
          }
 
-         if (mc.f_91072_ != null) {
-            mc.f_91072_.m_105276_();
+         if (mc.gameMode != null) {
+            mc.gameMode.stopDestroyBlock();
          }
 
          drainClicks();
-         playUi(SoundEvents.f_12054_, 1.6F, 0.35F);
+         playUi(SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.6F, 0.35F);
       }
    }
 
@@ -146,9 +146,9 @@ public final class DrawingController {
 
    private static void finishReturn() {
       mode = DrawingController.Mode.IDLE;
-      Minecraft mc = Minecraft.m_91087_();
-      if (savedCamera != null && mc.f_91066_.m_92176_() != savedCamera) {
-         mc.f_91066_.m_92157_(savedCamera);
+      Minecraft mc = Minecraft.getInstance();
+      if (savedCamera != null && mc.options.getCameraType() != savedCamera) {
+         mc.options.setCameraType(savedCamera);
       }
 
       savedCamera = null;
@@ -159,7 +159,7 @@ public final class DrawingController {
 
    private static void reset() {
       if (mode != DrawingController.Mode.IDLE && savedCamera != null) {
-         Minecraft.m_91087_().f_91066_.m_92157_(savedCamera);
+         Minecraft.getInstance().options.setCameraType(savedCamera);
       }
 
       mode = DrawingController.Mode.IDLE;
@@ -173,8 +173,8 @@ public final class DrawingController {
    private static void cast() {
       if (mode == DrawingController.Mode.DRAWING) {
          if (!(totalLength() < 0.03)) {
-            Minecraft mc = Minecraft.m_91087_();
-            LocalPlayer player = mc.f_91074_;
+            Minecraft mc = Minecraft.getInstance();
+            LocalPlayer player = mc.player;
             if (player != null) {
                List<Point> pts = new ArrayList();
 
@@ -205,11 +205,11 @@ public final class DrawingController {
                               }
                            )
                         )
-                        .m_130940_(ChatFormatting.GRAY)
+                        .withStyle(ChatFormatting.GRAY)
                   );
                }
 
-               Vec3 look = Vec3.m_82498_(lockedPitch, lockedYaw);
+               Vec3 look = Vec3.directionFromRotation(lockedPitch, lockedYaw);
                Vec3 hand = handWorldOffset();
                int sent = !success ? -1 : (custom != null ? 64 + customIndex : spell.ordinal());
                Platform.get().sendToServer(new CastSpellMessage(sent, look, hand));
@@ -221,7 +221,7 @@ public final class DrawingController {
                   flashColor = color;
                   flashSmall = false;
                   flashStartNanos = now;
-                  playUi(SoundEvents.f_11862_, 1.5F, 0.55F);
+                  playUi(SoundEvents.EVOKER_CAST_SPELL, 1.5F, 0.55F);
                   playUi(Sounds.CHIME, 1.0F, 1.0F);
                } else {
                   fading.add(new DrawingController.FadingGlyph(copyStrokes(), 7829367, true, now));
@@ -262,7 +262,7 @@ public final class DrawingController {
    }
 
    private static Vec3 handWorldOffset() {
-      Camera cam = ClientCompat.camera(Minecraft.m_91087_());
+      Camera cam = ClientCompat.camera(Minecraft.getInstance());
       double ndcX = handX / aspect() * 2.0 - 1.0;
       double ndcY = 1.0 - handY * 2.0;
       double vx = ndcX / worldM00;
@@ -276,15 +276,15 @@ public final class DrawingController {
       Vec3 up = ClientCompat.upVector(cam);
       Vec3 left = ClientCompat.leftVector(cam);
       return new Vec3(
-         -left.f_82479_ * vx + up.f_82479_ * vy - fwd.f_82479_ * vz,
-         -left.f_82480_ * vx + up.f_82480_ * vy - fwd.f_82480_ * vz,
-         -left.f_82481_ * vx + up.f_82481_ * vy - fwd.f_82481_ * vz
+         -left.x * vx + up.x * vy - fwd.x * vz,
+         -left.y * vx + up.y * vy - fwd.y * vz,
+         -left.z * vx + up.z * vy - fwd.z * vz
       );
    }
 
    public static void onClientTickEnd() {
       CustomAudio.tick();
-      Minecraft mc = Minecraft.m_91087_();
+      Minecraft mc = Minecraft.getInstance();
       Input in = GlyphKeys.input;
 
       while (in.consumeSpellbook()) {
@@ -292,7 +292,7 @@ public final class DrawingController {
             cancel();
          }
 
-         if (ClientCompat.screen(mc) == null && mc.f_91074_ != null) {
+         if (ClientCompat.screen(mc) == null && mc.player != null) {
             ClientSetup.openTome();
          }
       }
@@ -306,14 +306,14 @@ public final class DrawingController {
       }
 
       if (mode == DrawingController.Mode.DRAWING) {
-         LocalPlayer player = mc.f_91074_;
-         if (player == null || !player.m_6084_() || player.m_5833_()) {
+         LocalPlayer player = mc.player;
+         if (player == null || !player.isAlive() || player.isSpectator()) {
             cancel();
             return;
          }
 
-         if (!mc.f_91066_.m_92176_().m_90612_()) {
-            mc.f_91066_.m_92157_(CameraType.FIRST_PERSON);
+         if (!mc.options.getCameraType().isFirstPerson()) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
          }
 
          while (in.consumeCast()) {
@@ -344,7 +344,7 @@ public final class DrawingController {
       double fadeSeconds = GlyphConfig.trailFadeSeconds();
       long nowF = now;
       fading.removeIf(f -> (nowF - f.startNanos()) / 1.0E9 > fadeSeconds);
-      Minecraft mc = Minecraft.m_91087_();
+      Minecraft mc = Minecraft.getInstance();
       if (mode == DrawingController.Mode.DRAWING) {
          frameDrawing(mc, dt);
       } else if (mode == DrawingController.Mode.RETURNING) {
@@ -370,17 +370,17 @@ public final class DrawingController {
    }
 
    private static void frameDrawing(Minecraft mc, double dt) {
-      LocalPlayer player = mc.f_91074_;
+      LocalPlayer player = mc.player;
       if (player != null) {
-         player.m_146922_(lockedYaw);
-         player.m_146926_(lockedPitch);
-         player.f_19859_ = lockedYaw;
-         player.f_19860_ = lockedPitch;
-         double mx = mc.f_91067_.m_91589_();
-         double my = mc.f_91067_.m_91594_();
-         if (mc.f_91067_.m_91600_() && ClientCompat.screen(mc) == null && mouseValid) {
-            Window w = mc.m_91268_();
-            double h = Math.max(1, w.m_85444_());
+         player.setYRot(lockedYaw);
+         player.setXRot(lockedPitch);
+         player.yRotO = lockedYaw;
+         player.xRotO = lockedPitch;
+         double mx = mc.mouseHandler.xpos();
+         double my = mc.mouseHandler.ypos();
+         if (mc.mouseHandler.isMouseGrabbed() && ClientCompat.screen(mc) == null && mouseValid) {
+            Window w = mc.getWindow();
+            double h = Math.max(1, w.getScreenHeight());
             double sens = (0.4 + ClientCompat.mouseSensitivity(mc) * 1.2) * GlyphConfig.handSensitivity();
             cursorX = cursorX + (mx - lastMouseX) / h * sens;
             cursorY = cursorY + (my - lastMouseY) / h * sens;
@@ -391,7 +391,7 @@ public final class DrawingController {
 
          lastMouseX = mx;
          lastMouseY = my;
-         mouseValid = mc.f_91067_.m_91600_() && ClientCompat.screen(mc) == null;
+         mouseValid = mc.mouseHandler.isMouseGrabbed() && ClientCompat.screen(mc) == null;
          if (dt > 0.0) {
             double tau = secondsInMode() < 0.22 ? 0.07 : 0.022;
             double a = 1.0 - Math.exp(-dt / tau);
@@ -432,7 +432,7 @@ public final class DrawingController {
    }
 
    public static boolean blocksScroll() {
-      return mode == DrawingController.Mode.DRAWING && ClientCompat.screen(Minecraft.m_91087_()) == null;
+      return mode == DrawingController.Mode.DRAWING && ClientCompat.screen(Minecraft.getInstance()) == null;
    }
 
    public static boolean onScreenOpening(Screen screen) {
@@ -452,7 +452,7 @@ public final class DrawingController {
    }
 
    private static void playUi(Object sound, float pitch, float volume) {
-      Minecraft.m_91087_().m_91106_().m_120367_(SimpleSoundInstance.m_119755_(Sounds.v(sound), pitch, volume));
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Sounds.v(sound), pitch, volume));
    }
 
    public static final class FadingGlyph {

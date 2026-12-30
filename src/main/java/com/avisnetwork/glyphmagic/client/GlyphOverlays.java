@@ -18,7 +18,7 @@ public final class GlyphOverlays {
    }
 
    public static void renderTrail(GuiCtx g, int width, int height) {
-      if (!ClientCompat.hideGui(Minecraft.m_91087_())) {
+      if (!ClientCompat.hideGui(Minecraft.getInstance())) {
          Mode mode = DrawingController.mode();
          boolean drawing = mode == Mode.DRAWING;
          if (drawing || !DrawingController.fading.isEmpty() || !HandEffects.WISPS.isEmpty()) {
@@ -137,11 +137,11 @@ public final class GlyphOverlays {
    }
 
    public static void renderHud(GuiCtx g, int width, int height) {
-      Minecraft mc = Minecraft.m_91087_();
+      Minecraft mc = Minecraft.getInstance();
       if (!ClientCompat.hideGui(mc)) {
-         Font font = mc.f_91062_;
+         Font font = mc.font;
          if (DrawingController.mode() == Mode.DRAWING) {
-            Component hint = Mc.tr("hud.glyphmagic.hint", GlyphKeys.DRAW.m_90863_(), GlyphKeys.CAST.m_90863_(), GlyphKeys.DETACH.m_90863_());
+            Component hint = Mc.tr("hud.glyphmagic.hint", GlyphKeys.DRAW.getTranslatedKeyMessage(), GlyphKeys.CAST.getTranslatedKeyMessage(), GlyphKeys.DETACH.getTranslatedKeyMessage());
             g.text(font, hint, 6, 6, -1596987137, true);
          }
 
@@ -165,7 +165,7 @@ public final class GlyphOverlays {
             g.push();
             g.translate(width / 2.0F, height * 0.3F);
             g.scale(scale);
-            g.text(font, flash, -font.m_92852_(flash) / 2, -4, a << 24 | DrawingController.flashColor, true);
+            g.text(font, flash, -font.width(flash) / 2, -4, a << 24 | DrawingController.flashColor, true);
             g.pop();
          }
       }

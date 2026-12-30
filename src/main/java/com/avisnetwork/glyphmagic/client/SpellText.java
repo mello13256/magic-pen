@@ -34,9 +34,9 @@ public final class SpellText {
 
    public static MutableComponent idName(OptionKind kind, String id, int variant) {
       if (id == null || id.isEmpty()) {
-         return Mc.tr("custom.glyphmagic.choose").m_130940_(ChatFormatting.ITALIC);
+         return Mc.tr("custom.glyphmagic.choose").withStyle(ChatFormatting.ITALIC);
       } else {
-         return !SpellOptions.exists(kind, id) ? missingName(id).m_130940_(ChatFormatting.RED) : SpellOptions.name(kind, id, variant).m_6881_();
+         return !SpellOptions.exists(kind, id) ? missingName(id).withStyle(ChatFormatting.RED) : SpellOptions.name(kind, id, variant).copy();
       }
    }
 
@@ -60,14 +60,14 @@ public final class SpellText {
                p.seconds
             );
          case PLACE:
-            return Mc.tr("custom.glyphmagic.part.place." + p.type.modeName(p.mode), idName(OptionKind.BLOCK, p.id, 0)).m_7220_(permanence(p));
+            return Mc.tr("custom.glyphmagic.part.place." + p.type.modeName(p.mode), idName(OptionKind.BLOCK, p.id, 0)).append(permanence(p));
          case TRANSFORM:
             return Mc.tr(
                   "custom.glyphmagic.part.transform",
                   p.from.isEmpty() ? Mc.tr("custom.glyphmagic.any_block") : idName(OptionKind.BLOCK, p.from, 0),
                   idName(OptionKind.BLOCK, p.id, 0)
                )
-               .m_7220_(permanence(p));
+               .append(permanence(p));
          case DAMAGE:
             return Mc.tr("custom.glyphmagic.part.damage." + p.type.modeName(p.mode), hearts(1.5F * s.power));
          case ELEMENTAL:
@@ -120,7 +120,7 @@ public final class SpellText {
                ? Mc.tr("custom.glyphmagic.sum.projectile_shoot", s.multishot, idName(OptionKind.PROJECTILE, shoot.id, shoot.mode))
                : Mc.tr("custom.glyphmagic.sum.projectile", s.multishot);
             if (!none) {
-               out.m_130946_(" ").m_7220_(Mc.tr("custom.glyphmagic.sum.on_hit", list));
+               out.append(" ").append(Mc.tr("custom.glyphmagic.sum.on_hit", list));
             }
             break;
          case RAIN:
@@ -129,7 +129,7 @@ public final class SpellText {
                ? Mc.tr("custom.glyphmagic.sum.rain_shoot", drops, idName(OptionKind.PROJECTILE, shoot.id, shoot.mode))
                : Mc.tr("custom.glyphmagic.sum.rain", drops);
             if (!none) {
-               out.m_130946_(" ").m_7220_(Mc.tr("custom.glyphmagic.sum.each", list));
+               out.append(" ").append(Mc.tr("custom.glyphmagic.sum.each", list));
             }
             break;
          case AREA:
@@ -143,11 +143,11 @@ public final class SpellText {
       }
 
       if (s.repeat > 0) {
-         out.m_130946_(" ").m_7220_(Mc.tr("custom.glyphmagic.sum.repeat", s.repeat));
+         out.append(" ").append(Mc.tr("custom.glyphmagic.sum.repeat", s.repeat));
       }
 
       if (s.delay > 0) {
-         out.m_130946_(" ").m_7220_(Mc.tr("custom.glyphmagic.sum.delay", s.delay));
+         out.append(" ").append(Mc.tr("custom.glyphmagic.sum.delay", s.delay));
       }
 
       return out;
@@ -162,10 +162,10 @@ public final class SpellText {
 
       for (int i = 0; i < parts.size(); i++) {
          if (i > 0) {
-            out.m_130946_(", ");
+            out.append(", ");
          }
 
-         out.m_7220_((Component)parts.get(i));
+         out.append((Component)parts.get(i));
       }
 
       return out;
@@ -174,19 +174,19 @@ public final class SpellText {
    public static MutableComponent details(CustomSpell s) {
       MutableComponent out = Mc.tr("custom.glyphmagic.details", s.power, s.radius, s.duration, s.range);
       if (s.multishot > 1) {
-         out.m_130946_(" · ").m_7220_(Mc.tr("custom.glyphmagic.details.multishot", s.multishot, s.spread));
+         out.append(" · ").append(Mc.tr("custom.glyphmagic.details.multishot", s.multishot, s.spread));
       }
 
       if (s.speed != 5) {
-         out.m_130946_(" · ").m_7220_(Mc.tr("custom.glyphmagic.details.speed", s.speed));
+         out.append(" · ").append(Mc.tr("custom.glyphmagic.details.speed", s.speed));
       }
 
       if (s.repeat > 0) {
-         out.m_130946_(" · ").m_7220_(Mc.tr("custom.glyphmagic.details.repeat", s.repeat));
+         out.append(" · ").append(Mc.tr("custom.glyphmagic.details.repeat", s.repeat));
       }
 
       if (s.delay > 0) {
-         out.m_130946_(" · ").m_7220_(Mc.tr("custom.glyphmagic.details.delay", s.delay));
+         out.append(" · ").append(Mc.tr("custom.glyphmagic.details.delay", s.delay));
       }
 
       return out;
@@ -248,15 +248,15 @@ public final class SpellText {
          }
 
          if (!first) {
-            list.m_130946_(", ");
+            list.append(", ");
          }
 
          first = false;
-         list.m_7220_(missingName(id));
+         list.append(missingName(id));
       }
 
       return !needs.isEmpty()
-         ? Mc.tr("screen.glyphmagic.tome.missing_parts_needs", String.join(", ", needs), list).m_130940_(ChatFormatting.RED)
-         : Mc.tr("screen.glyphmagic.tome.missing_parts", list).m_130940_(ChatFormatting.RED);
+         ? Mc.tr("screen.glyphmagic.tome.missing_parts_needs", String.join(", ", needs), list).withStyle(ChatFormatting.RED)
+         : Mc.tr("screen.glyphmagic.tome.missing_parts", list).withStyle(ChatFormatting.RED);
    }
 }

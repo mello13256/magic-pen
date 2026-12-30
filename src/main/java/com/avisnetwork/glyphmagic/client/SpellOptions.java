@@ -215,7 +215,7 @@ public final class SpellOptions {
       switch (kind) {
          case PROJECTILE:
          case MOB:
-            Level level = Minecraft.m_91087_().f_91073_;
+            Level level = Minecraft.getInstance().level;
             if (level == null) {
                return null;
             }
@@ -226,7 +226,7 @@ public final class SpellOptions {
             for (String id : SpellRegistry.effectIds()) {
                MobEffect e = SpellRegistry.effect(id);
                if (e != null) {
-                  out.add(new SpellOptions.Option(kind, id, 0, e.m_19482_(), null, e.m_19484_() & 16777215));
+                  out.add(new SpellOptions.Option(kind, id, 0, e.getDisplayName(), null, e.getColor() & 16777215));
                }
             }
             break;
@@ -234,7 +234,7 @@ public final class SpellOptions {
             for (String id : SpellRegistry.blockIds()) {
                Block b = SpellRegistry.block(id);
                if (b != null && !id.endsWith(":air") && !id.endsWith("_air")) {
-                  out.add(new SpellOptions.Option(kind, id, 0, b.m_49954_(), icon(new ItemStack(b)), -1));
+                  out.add(new SpellOptions.Option(kind, id, 0, b.getName(), icon(new ItemStack(b)), -1));
                }
             }
             break;
@@ -274,7 +274,7 @@ public final class SpellOptions {
 
       for (String id : SpellRegistry.entityIds()) {
          EntityType<?> type = SpellRegistry.entity(id);
-         if (type != null && type.m_20654_()) {
+         if (type != null && type.canSummon()) {
             Entity e;
             try {
                e = Mc.create((EntityType<Entity>)type, level);
@@ -284,7 +284,7 @@ public final class SpellOptions {
             }
 
             if (e instanceof Projectile) {
-               projectiles.add(new SpellOptions.Option(OptionKind.PROJECTILE, id, 0, type.m_20676_(), icon(projectileIcon(id)), -1));
+               projectiles.add(new SpellOptions.Option(OptionKind.PROJECTILE, id, 0, type.getDescription(), icon(projectileIcon(id)), -1));
                if ("minecraft:wither_skull".equals(id)) {
                   projectiles.add(
                      new SpellOptions.Option(OptionKind.PROJECTILE, id, 1, Mc.tr("custom.glyphmagic.blue_wither_skull"), icon(projectileIcon(id)), -1)
@@ -296,7 +296,7 @@ public final class SpellOptions {
                      OptionKind.MOB,
                      id,
                      0,
-                     type.m_20676_(),
+                     type.getDescription(),
                      icon(item(id + "_spawn_egg")),
                      -1,
                      canBeAlly(id, (Mob)e) ? null : Mc.tr("custom.glyphmagic.cant_tame")
@@ -327,7 +327,7 @@ public final class SpellOptions {
 
       if (mob instanceof Enemy && !(mob instanceof PathfinderMob) && !FOLLOWS_TARGET.contains(id)) {
          try {
-            return mob.m_6274_().m_21876_(MemoryModuleType.f_26372_, MemoryStatus.REGISTERED);
+            return mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED);
          } catch (RuntimeException e) {
             return false;
          }
@@ -369,11 +369,11 @@ public final class SpellOptions {
 
    private static ItemStack item(String id) {
       Item i = SpellRegistry.item(id);
-      return i != null && i != Items.f_41852_ ? new ItemStack(i) : null;
+      return i != null && i != Items.AIR ? new ItemStack(i) : null;
    }
 
    private static ItemStack icon(ItemStack s) {
-      return s != null && !s.m_41619_() ? s : null;
+      return s != null && !s.isEmpty() ? s : null;
    }
 
    private static String pretty(String id) {

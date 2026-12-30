@@ -22,13 +22,13 @@ public class LightOrbRenderer extends EntityRenderer<LightOrb> {
    }
 
    public void render(LightOrb orb, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-      float t = (orb.f_19797_ + partialTick) * 0.15F;
+      float t = (orb.tickCount + partialTick) * 0.15F;
       float pulse = 0.9F + 0.1F * (float)Math.sin(t);
-      pose.m_85836_();
-      pose.m_85837_(0.0, 0.2, 0.0);
-      pose.m_252781_(this.f_114476_.m_253208_());
-      pose.m_252781_(Axis.f_252436_.m_252977_(180.0F));
-      VertexConsumer vc = buffers.m_6299_(RenderType.m_110488_(TEXTURE));
+      pose.pushPose();
+      pose.translate(0.0, 0.2, 0.0);
+      pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
+      pose.mulPose(Axis.YP.rotationDegrees(180.0F));
+      VertexConsumer vc = buffers.getBuffer(RenderType.eyes(TEXTURE));
       int rgb = Spell.LIGHT.color();
       float r = GlowRender.red(rgb);
       float g = GlowRender.green(rgb);
@@ -36,12 +36,12 @@ public class LightOrbRenderer extends EntityRenderer<LightOrb> {
       quad(vc, pose, 0.75F * pulse, r * 0.8F, g * 0.7F, b * 0.4F);
       quad(vc, pose, 0.32F * pulse, r, g, b);
       quad(vc, pose, 0.14F, 1.0F, 1.0F, 1.0F);
-      pose.m_85849_();
-      super.m_7392_(orb, yaw, partialTick, pose, buffers, light);
+      pose.popPose();
+      super.render(orb, yaw, partialTick, pose, buffers, light);
    }
 
    private static void quad(VertexConsumer vc, PoseStack pose, float s, float r, float g, float b) {
-      Pose p = pose.m_85850_();
+      Pose p = pose.last();
       v(vc, p, -s, -s, 0.0F, 1.0F, r, g, b);
       v(vc, p, s, -s, 1.0F, 1.0F, r, g, b);
       v(vc, p, s, s, 1.0F, 0.0F, r, g, b);
@@ -53,12 +53,12 @@ public class LightOrbRenderer extends EntityRenderer<LightOrb> {
    }
 
    private static void v(VertexConsumer vc, Pose p, float x, float y, float u, float v, float r, float g, float b) {
-      vc.m_252986_(p.m_252922_(), x, y, 0.0F)
-         .m_85950_(r, g, b, 1.0F)
-         .m_7421_(u, v)
-         .m_86008_(OverlayTexture.f_118083_)
-         .m_85969_(15728880)
-         .m_252939_(p.m_252943_(), 0.0F, 1.0F, 0.0F)
-         .m_5752_();
+      vc.vertex(p.pose(), x, y, 0.0F)
+         .color(r, g, b, 1.0F)
+         .uv(u, v)
+         .overlayCoords(OverlayTexture.NO_OVERLAY)
+         .uv2(15728880)
+         .normal(p.normal(), 0.0F, 1.0F, 0.0F)
+         .endVertex();
    }
 }

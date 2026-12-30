@@ -15,44 +15,44 @@ public final class McServer {
    }
 
    public static McServer.Destination respawnDestination(ServerPlayer player) {
-      BlockPos bed = player.m_8961_();
+      BlockPos bed = player.getRespawnPosition();
       if (bed == null) {
          return null;
       }
 
-      ServerLevel bedLevel = Mc.server(player).m_129880_(player.m_8963_());
+      ServerLevel bedLevel = Mc.server(player).getLevel(player.getRespawnDimension());
       if (bedLevel == null) {
          return null;
       }
 
-      Optional<Vec3> spot = Player.m_36130_(bedLevel, bed, player.m_8962_(), player.m_8964_(), true);
+      Optional<Vec3> spot = Player.findRespawnPositionAndUseSpawnBlock(bedLevel, bed, player.getRespawnAngle(), player.isRespawnForced(), true);
       return spot.isPresent() ? new McServer.Destination(bedLevel, (Vec3)spot.get()) : null;
    }
 
    public static McServer.Destination worldSpawn(ServerPlayer player) {
-      ServerLevel level = Mc.server(player).m_129783_();
-      BlockPos spawn = level.m_220360_();
-      int y = level.m_6924_(Types.MOTION_BLOCKING_NO_LEAVES, spawn.m_123341_(), spawn.m_123343_());
-      return new McServer.Destination(level, new Vec3(spawn.m_123341_() + 0.5, Math.max(y, spawn.m_123342_()), spawn.m_123343_() + 0.5));
+      ServerLevel level = Mc.server(player).overworld();
+      BlockPos spawn = level.getSharedSpawnPos();
+      int y = level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ());
+      return new McServer.Destination(level, new Vec3(spawn.getX() + 0.5, Math.max(y, spawn.getY()), spawn.getZ() + 0.5));
    }
 
    public static void teleport(ServerPlayer player, ServerLevel level, double x, double y, double z, float yRot, float xRot) {
-      player.m_8999_(level, x, y, z, yRot, xRot);
+      player.teleportTo(level, x, y, z, yRot, xRot);
    }
 
    public static boolean isOpOrHost(ServerPlayer player) {
       MinecraftServer server = Mc.server(player);
-      return server.m_7779_(player.m_36316_()) ? true : player.m_20310_(2);
+      return server.isSingleplayerOwner(player.getGameProfile()) ? true : player.hasPermissions(2);
    }
 
    public static void runServerCommand(ServerPlayer player, String command) {
       MinecraftServer server = Mc.server(player);
-      CommandSourceStack source = server.m_129893_().m_81324_();
-      server.m_129892_().m_230957_(source, command);
+      CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput();
+      server.getCommands().performPrefixedCommand(source, command);
    }
 
    public static void teleport(ServerPlayer player, double x, double y, double z) {
-      player.m_6021_(x, y, z);
+      player.teleportTo(x, y, z);
    }
 
    public static final class Destination {

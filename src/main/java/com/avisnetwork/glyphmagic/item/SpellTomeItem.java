@@ -15,16 +15,16 @@ public class SpellTomeItem extends Item {
       super(props);
    }
 
-   public InteractionResultHolder<ItemStack> m_7203_(Level level, Player player, InteractionHand hand) {
-      ItemStack stack = player.m_21120_(hand);
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack stack = player.getItemInHand(hand);
       if (Mc.isClientSide(level)) {
          ClientBridge.openTome.run();
       }
 
-      return InteractionResultHolder.m_19092_(stack, Mc.isClientSide(level));
+      return InteractionResultHolder.sidedSuccess(stack, Mc.isClientSide(level));
    }
 
-   public boolean m_5812_(ItemStack stack) {
+   public boolean isFoil(ItemStack stack) {
       return true;
    }
 }

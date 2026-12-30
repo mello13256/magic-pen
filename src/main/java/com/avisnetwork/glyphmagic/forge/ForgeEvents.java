@@ -30,8 +30,8 @@ public final class ForgeEvents {
    }
 
    static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
-      if (event.getTabKey() == CreativeModeTabs.f_256869_) {
-         event.m_246326_((ItemLike)ModContent.SPELL_TOME.get());
+      if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+         event.accept((ItemLike)ModContent.SPELL_TOME.get());
       }
    }
 

@@ -33,12 +33,12 @@ public final class ShieldBubbleRenderer {
    }
 
    public static void onSync(int entityId, int ticks) {
-      ClientLevel level = Minecraft.m_91087_().f_91073_;
+      ClientLevel level = Minecraft.getInstance().level;
       if (level != null) {
          if (ticks <= 0) {
             BUBBLES.remove(entityId);
          } else {
-            long now = level.m_46467_();
+            long now = level.getGameTime();
             ShieldBubbleRenderer.Bubble old = (ShieldBubbleRenderer.Bubble)BUBBLES.get(entityId);
             BUBBLES.put(entityId, new ShieldBubbleRenderer.Bubble(old != null ? old.startTick : now, now + ticks));
          }
@@ -59,10 +59,10 @@ public final class ShieldBubbleRenderer {
 
    public static void render(PoseStack pose, Vec3 cam, float pt, Object collector) {
       if (!BUBBLES.isEmpty()) {
-         Minecraft mc = Minecraft.m_91087_();
-         ClientLevel level = mc.f_91073_;
+         Minecraft mc = Minecraft.getInstance();
+         ClientLevel level = mc.level;
          if (level != null) {
-            double now = (float)level.m_46467_() + pt;
+            double now = (float)level.getGameTime() + pt;
             List<ShieldBubbleRenderer.Draw> draws = new ArrayList();
             Iterator<Entry<Integer, ShieldBubbleRenderer.Bubble>> it = BUBBLES.entrySet().iterator();
 
@@ -72,7 +72,7 @@ public final class ShieldBubbleRenderer {
                if (now > bubble.endTick + 1L) {
                   it.remove();
                } else {
-                  Entity entity = level.m_6815_((Integer)e.getKey());
+                  Entity entity = level.getEntity((Integer)e.getKey());
                   if (entity != null) {
                      double age = now - bubble.startTick;
                      double left = bubble.endTick - now;
@@ -84,7 +84,7 @@ public final class ShieldBubbleRenderer {
                         intensity *= 0.75F + 0.25F * (float)Math.sin(now * 1.2);
                      }
 
-                     draws.add(new ShieldBubbleRenderer.Draw(entity.m_20318_(pt).m_82520_(0.0, entity.m_20206_() / 2.0F, 0.0), radius, intensity));
+                     draws.add(new ShieldBubbleRenderer.Draw(entity.getPosition(pt).add(0.0, entity.getBbHeight() / 2.0F, 0.0), radius, intensity));
                   }
                }
             }
@@ -95,29 +95,29 @@ public final class ShieldBubbleRenderer {
                RenderSystem.depthMask(false);
                RenderSystem.disableCull();
                RenderSystem.enableDepthTest();
-               RenderSystem.setShader(GameRenderer::m_172811_);
-               BufferBuilder b = Tesselator.m_85913_().m_85915_();
-               b.m_166779_(Mode.QUADS, DefaultVertexFormat.f_85815_);
+               RenderSystem.setShader(GameRenderer::getPositionColorShader);
+               BufferBuilder b = Tesselator.getInstance().getBuilder();
+               b.begin(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
                for (ShieldBubbleRenderer.Draw d : draws) {
                   Vec3 pos = d.pos;
-                  pose.m_85836_();
-                  pose.m_85837_(pos.f_82479_ - cam.f_82479_, pos.f_82480_ - cam.f_82480_, pos.f_82481_ - cam.f_82481_);
+                  pose.pushPose();
+                  pose.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
                   sphere(
                      b,
-                     pose.m_85850_().m_252922_(),
+                     pose.last().pose(),
                      d.radius,
                      (float)now,
                      d.intensity,
-                     (float)(cam.f_82479_ - pos.f_82479_),
-                     (float)(cam.f_82480_ - pos.f_82480_),
-                     (float)(cam.f_82481_ - pos.f_82481_),
+                     (float)(cam.x - pos.x),
+                     (float)(cam.y - pos.y),
+                     (float)(cam.z - pos.z),
                      false
                   );
-                  pose.m_85849_();
+                  pose.popPose();
                }
 
-               BufferUploader.m_231202_(b.m_231175_());
+               BufferUploader.drawWithShader(b.end());
                RenderSystem.enableCull();
                RenderSystem.depthMask(true);
                RenderSystem.defaultBlendFunc();
@@ -180,7 +180,7 @@ public final class ShieldBubbleRenderer {
    }
 
    private static void v(VertexConsumer b, Matrix4f m, float x, float y, float z, float r, float g, float bl, float a) {
-      b.m_252986_(m, x, y, z).m_85950_(r, g, bl, Math.min(1.0F, a)).m_5752_();
+      b.vertex(m, x, y, z).color(r, g, bl, Math.min(1.0F, a)).endVertex();
    }
 
    private static float easeOut(float t) {
