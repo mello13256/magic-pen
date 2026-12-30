@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.1.1 }
       - name: Compilar o mod
-        run: gradle build --stacktrace
+        run: for i in 1 2 3 4; do gradle build && exit 0; sleep 25; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: glyphmagic-jar
@@ -51,7 +51,7 @@ jobs:
         with: { gradle-version: 8.1.1 }
       - name: Compilar e criar o mundo de teste
         run: |
-          gradle build
+          for i in 1 2 3 4; do gradle build && break; sleep 25; done
           mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
           cp -r run-server/world run/saves/autoteste

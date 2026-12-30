@@ -1,36 +1,43 @@
-# Glyph Magic
+# Glyph Magic 4.0
 
-Mod de Minecraft **Forge 1.20.1**: sua mão se solta, você desenha um glifo no ar e a magia acontece.
-São **14 magias** que se combinam em até três por feitiço, num total de **1.288 feitiços**.
+Mod de magia para Minecraft 1.20.1 (Forge 47.2+). Você risca o ar com a mira e a magia sai.
 
-Baseado no Drawn Magic (Glyphcast), de ZombieFighter, continuado com permissão do autor.
+Continuação, com permissão, do Drawn Magic (Glyphcast) do ZombieFighter.
 
-## Como jogar
+## Como joga
 
 | Tecla | O que faz |
 |---|---|
-| V | solta a mão / cancela |
-| Botão esquerdo | desenha |
-| R | sela o glifo e começa o próximo (combinar) |
-| Botão direito | conjura |
-| K | abre o Tomo de Magias |
+| **R** (segurar) | Modo de desenho. Segure o botão esquerdo e mexa a mira para riscar. Solte R para conjurar |
+| **Botão direito** (segurando R) | Guarda a magia numa esfera no inventário |
+| **V** | Apaga os riscos |
+| **G** | Desfaz a magia que você está olhando. Segurar: desfaz todas |
+| **K** | Abre o tomo |
 
-O primeiro glifo é a **base**. Os outros são **infusões**: mudam como a base age.
+Oito runas simples, um risco cada: Fogo (triângulo), Gelo (ponta), Raio (zigue-zague), Vento (risco reto), Terra (quadrado), Luz (círculo), Sombra (caracol) e Arcano (oito deitado).
 
-## Onde fica cada coisa
+- Repetir a mesma runa **evolui** a magia: Bola de Fogo, Dragão de Fogo, Sol.
+- Runas diferentes **se fundem**: Sombra + Arcano = Buraco Negro.
+- Até três por magia, em qualquer ordem: **164 magias**.
+- No laço telecinético: roda do mouse puxa e afasta, botão esquerdo arremessa, R solta.
 
-- `spell/Spell.java`: a lista das 14 magias (glifo, cor e recarga)
-- `magic/Cores.java`: o que cada magia faz como base
-- `magic/Infusions.java`: o que cada magia faz dentro de outra
-- `magic/Formula.java`: base + infusões, nome, cor e recarga da combinação
-- `magic/MagicEngine.java`: recebe os pedidos, cobra a recarga e toca os feitiços ativos
-- `client/FxRenderer.java`: efeitos visuais grandes
-- `client/TomeScreen.java`: o livro
-- `assets/glyphmagic/lang/`: os textos (os três arquivos estão em português; o inglês original do criador está em `ferramentas/textos_em_ingles.json`)
+## O que mais tem
 
-## Testes
+- **Tomo 3D** com guia, runas, mesa de mistura, lista das 164 e história. Dá para trocar o desenho de qualquer runa e dar um desenho próprio a qualquer magia.
+- **Oficina**: crie magias encaixando blocos. A força só diminui ou volta ao normal; o resto é livre.
+- **Portal** de qualquer distância e dimensão, com vista do outro lado. Fica aberto até você fechar.
+- **Modo História** (opcional): oito santuários, oito guardiões, Nulo e um livro que fala.
+- **Estruturas** no mundo: santuários, torres e a cidadela.
+- Mana, reações entre elementos e medidor de estilo que devolve mana.
 
-- `gradle runServer -Pautoteste=servidor`: confere cada magia contra mobs e conjura as 1.288 combinações
-- `gradle runClient -Pautoteste=cliente`: joga sozinho e tira fotos (precisa do mundo criado pelo passo anterior em `run/saves/autoteste`)
+Ajustes (dano, mana, quebrar blocos, PvP) em `config/glyphmagic.toml`.
 
-O GitHub Actions roda os dois a cada envio.
+## Para mexer no código
+
+- `magic/Basics.java` e `magic/Fusions.java`: o que cada magia faz
+- `resources/glyphmagic/magias.txt`: nomes, textos e receitas das 164
+- `client/Fxs.java` e `shaders/core/magia.fsh`: a aparência
+- `ferramentas/estruturas.py`: desenha as estruturas e gera os arquivos
+- `dev/`: testes automáticos que rodam no GitHub (não vão para o .jar)
+
+Licença MIT.
