@@ -117,7 +117,7 @@ public final class AutoTest {
 
    private static Cast cast(String id) {
       Cast c = new Cast(caster, Formula.of(id), LOOK, 1.0);
-      c.strokes = List.of(new Vec3[]{new Vec3(-0.3, 0.2, 1), new Vec3(0.3, -0.2, 1)});
+      c.strokes = List.<Vec3[]>of(new Vec3[]{new Vec3(-0.3, 0.2, 1), new Vec3(0.3, -0.2, 1)});
       Magic.cast(c);
       return c;
    }
