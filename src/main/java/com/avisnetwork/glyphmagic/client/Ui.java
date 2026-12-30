@@ -55,23 +55,18 @@ public final class Ui {
 
       on(g);
       Shade.begin(Shade.BOLT, 0, 0, 1, alpha, c1, c2);
-      double px = 0, py = 0;
-      boolean first = true;
-      for (int i = 0; i < pts.size(); i++) {
-         double[] a = pts.get(Math.max(0, i - 1)), b = pts.get(Math.min(pts.size() - 1, i + 1)), p = pts.get(i);
-         double dx = b[0] - a[0], dy = b[1] - a[1], n = Math.max(1.0E-6, Math.hypot(dx, dy));
-         double sx = -dy / n * w, sy = dx / n * w;
-         if (!first) {
-            double[] q = pts.get(i - 1);
-            Shade.raw(q[0] - px, q[1] - py, 0, 0, -1);
-            Shade.raw(q[0] + px, q[1] + py, 0, 0, 1);
-            Shade.raw(p[0] + sx, p[1] + sy, 0, 1, 1);
-            Shade.raw(p[0] - sx, p[1] - sy, 0, 1, -1);
+      for (int i = 1; i < pts.size(); i++) { // um quadrado por segmento, com pontas esticadas para fechar as quinas
+         double[] a = pts.get(i - 1), b = pts.get(i);
+         double dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy);
+         if (n < 1.0E-4) {
+            continue;
          }
 
-         px = sx;
-         py = sy;
-         first = false;
+         double ex = dx / n * w * 0.08, ey = dy / n * w * 0.08, sx = -dy / n * w, sy = dx / n * w;
+         Shade.raw(a[0] - ex - sx, a[1] - ey - sy, 0, 0, -1);
+         Shade.raw(a[0] - ex + sx, a[1] - ey + sy, 0, 0, 1);
+         Shade.raw(b[0] + ex + sx, b[1] + ey + sy, 0, 1, 1);
+         Shade.raw(b[0] + ex - sx, b[1] + ey - sy, 0, 1, -1);
       }
 
       Shade.end();
@@ -101,7 +96,7 @@ public final class Ui {
          r.add(new double[]{x + p[0] * size, y + p[1] * size});
       }
 
-      path(g, r, Math.max(1.6, size * 0.10), c1, c2, alpha);
+      path(g, r, Math.max(2.2, size * 0.13), c1, c2, alpha);
    }
 
    public static void rune(GuiGraphics g, Rune r, double x, double y, double size) {

@@ -61,7 +61,7 @@ public final class Lasso {
    }
 
    static void clear() {
-      ON.clear();
+      new ArrayList<>(ON.values()).forEach(h -> release(h.player));
       THROWN.clear();
    }
 

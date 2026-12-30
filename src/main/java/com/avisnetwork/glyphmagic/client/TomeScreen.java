@@ -96,11 +96,11 @@ public final class TomeScreen extends Screen {
          this.flip = Math.min(1, this.flip + dt / 9);
       }
 
+      Book.screen(g, cx, cy, this.pw, this.ph, open, this.flip, this.flip < 1 ? this.dir : 0, this.tx, this.ty);
       if (open >= 1) {
          this.tabs();
       }
 
-      Book.screen(g, cx, cy, this.pw, this.ph, open, this.flip, this.flip < 1 ? this.dir : 0, this.tx, this.ty);
       if (open >= 1 && this.flip > 0.55) {
          this.fade = Math.min(1, this.fade + dt / 5);
          g.pose().pushPose();
@@ -134,7 +134,7 @@ public final class TomeScreen extends Screen {
          double x0 = this.width / 2.0 - total / 2.0 + x, y0 = this.ly - (on ? 15 : 11);
          boolean over = this.mx >= x0 && this.mx < x0 + w && this.my >= y0 && this.my < this.ly;
          int c = TAB_COLORS[i];
-         this.g.fillGradient((int)x0, (int)y0, (int)x0 + w, (int)this.ly + 8, 0xFF000000 | Dust.mix(c, 0x120824, on ? 0.35 : over ? 0.55 : 0.72), 0xFF000000 | Dust.mix(c, 0x120824, 0.8));
+         this.g.fillGradient((int)x0, (int)y0, (int)x0 + w, (int)this.ly - 2, 0xFF000000 | Dust.mix(c, 0x120824, on ? 0.35 : over ? 0.55 : 0.72), 0xFF000000 | Dust.mix(c, 0x120824, 0.8));
          this.g.fill((int)x0, (int)y0, (int)x0 + w, (int)y0 + 1, 0xFF000000 | c);
          this.g.drawCenteredString(this.font, TABS[i], (int)x0 + w / 2, (int)y0 + 3, on ? 0xFFFFFFFF : 0xFFC8BCE0);
          int t = i;

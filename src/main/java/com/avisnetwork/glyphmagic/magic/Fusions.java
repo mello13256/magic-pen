@@ -452,6 +452,7 @@ final class Fusions {
          held.forEach(TimeStop::release);
          for (Entity e : held) {
             if (e instanceof LivingEntity v && v.isAlive()) {
+               c.hit(v, 7.0);
                c.impact(Cast.center(e));
             }
          }

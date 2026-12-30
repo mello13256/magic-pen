@@ -187,8 +187,15 @@ public final class ClientSide {
       @SubscribeEvent
       public static void world(RenderLevelStageEvent e) {
          if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+            // Nesta hora o jogo ja girou a camera na matriz dele; a nossa vem completa na pilha.
+            com.mojang.blaze3d.vertex.PoseStack mv = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+            mv.pushPose();
+            mv.setIdentity();
+            com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
             Fxs.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
             Draw.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
+            mv.popPose();
+            com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
          }
       }
 

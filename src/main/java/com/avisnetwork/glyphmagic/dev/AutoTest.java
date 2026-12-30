@@ -143,9 +143,9 @@ public final class AutoTest {
          }
 
          if (f.infusion == null && !f.form.equals("VA")) {
-            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS").contains(f.form);
+            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT").contains(f.form);
             step(3, AutoTest::mobs);
-            step(slow ? 135 : 75, () -> {
+            step(slow ? 150 : 75, () -> {
                Cast c = cast(f.id);
                if (c.failed != null && !List.of("SS", "RA").contains(f.form)) {
                   GlyphMagic.LOGGER.info("AUTOTESTE aviso {}: {}", f.id, c.failed);

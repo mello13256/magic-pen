@@ -3,8 +3,8 @@ package com.avisnetwork.glyphmagic.client;
 import com.avisnetwork.glyphmagic.GlyphMagic;
 import com.avisnetwork.glyphmagic.core.Formula;
 import com.avisnetwork.glyphmagic.core.Rune;
-import com.avisnetwork.glyphmagic.recognizer.GlyphTemplates;
 import com.avisnetwork.glyphmagic.recognizer.PointCloudRecognizer;
+import com.avisnetwork.glyphmagic.recognizer.RuneShapes;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,13 +49,7 @@ public final class Mine {
 
       loaded = true;
       for (Rune r : Rune.ALL) {
-         double[] s = GlyphTemplates.GLYPHS.get(r.glyph).get(0)[0];
-         List<double[]> l = new ArrayList<>();
-         for (int i = 0; i + 1 < s.length; i += 2) {
-            l.add(new double[]{s[i], s[i + 1]});
-         }
-
-         DEFAULTS.put(r, r == Rune.VENTO ? List.of(new double[]{0.05, 0.85}, new double[]{0.95, 0.15}) : l);
+         DEFAULTS.put(r, shape(r));
       }
 
       try {
@@ -71,6 +65,33 @@ public final class Mine {
       } catch (Exception e) {
          GlyphMagic.LOGGER.warn("Nao deu para ler o grimorio", e);
       }
+   }
+
+   /** O desenho limpo de fabrica, na ordem em que a mao faz. */
+   private static List<double[]> shape(Rune r) {
+      List<double[]> l = new ArrayList<>();
+      double[] p = switch (r) {
+         case FOGO -> new double[]{0.5, 0.07, 1, 0.93, 0, 0.93, 0.5, 0.07};
+         case GELO -> new double[]{0.05, 0.85, 0.5, 0.1, 0.95, 0.85};
+         case RAIO -> new double[]{0.68, 0, 0.2, 0.55, 0.8, 0.45, 0.32, 1};
+         case VENTO -> new double[]{0.05, 0.85, 0.95, 0.15};
+         case TERRA -> new double[]{0.08, 0.08, 0.92, 0.08, 0.92, 0.92, 0.08, 0.92, 0.08, 0.08};
+         default -> new double[0];
+      };
+      for (int i = 0; i + 1 < p.length; i += 2) {
+         l.add(new double[]{p[i], p[i + 1]});
+      }
+
+      for (int i = 0; l.size() < 41 && p.length == 0; i++) {
+         double q = i / 40.0, a = q * Math.PI * 2;
+         l.add(switch (r) {
+            case LUZ -> new double[]{0.5 + 0.48 * Math.sin(a), 0.5 - 0.48 * Math.cos(a)};
+            case SOMBRA -> new double[]{0.5 + (0.03 + 0.46 * q) * Math.cos(a * 2.3), 0.5 + (0.03 + 0.46 * q) * Math.sin(a * 2.3)};
+            default -> new double[]{0.5 + 0.5 * Math.sin(a), 0.5 + 0.27 * Math.sin(a * 2)};
+         });
+      }
+
+      return l;
    }
 
    public static void save() {
@@ -150,117 +171,14 @@ public final class Mine {
       return r;
    }
 
-   private static double[] flat(List<double[]> l, int how) {
-      double[] f = new double[l.size() * 2];
-      for (int i = 0; i < l.size(); i++) {
-         double x = l.get(i)[0], y = l.get(i)[1];
-         f[i * 2] = how == 1 ? 1 - x : how == 2 ? y : x;
-         f[i * 2 + 1] = how == 2 ? x : how == 3 ? 1 - y : y;
-      }
-
-      return f;
-   }
-
-   private static void template(PointCloudRecognizer r, String key, String glyph, int... ways) {
-      for (double[][] v : GlyphTemplates.GLYPHS.get(glyph)) {
-         if (v.length == 1) {
-            List<double[]> l = new ArrayList<>();
-            for (int i = 0; i + 1 < v[0].length; i += 2) {
-               l.add(new double[]{v[0][i], v[0][i + 1]});
-            }
-
-            for (int w : ways) {
-               r.addTemplate(key, flat(l, w));
-            }
-         }
-      }
-   }
-
-   private static PointCloudRecognizer recognizer() {
-      if (rec == null) {
-         load();
-         PointCloudRecognizer r = new PointCloudRecognizer();
-         for (Rune u : Rune.ALL) {
-            String k = String.valueOf(u.letter);
-            if (DRAWINGS.containsKey(k)) {
-               r.addTemplate(k, flat(DRAWINGS.get(k), 0));
-               continue;
-            }
-
-            switch (u) {
-               case FOGO -> template(r, k, "triangle", 0, 1);
-               case GELO -> template(r, k, "caret", 0, 3);
-               case RAIO -> {
-                  template(r, k, "zigzag", 0, 1);
-                  template(r, k, "w", 0, 3);
-                  template(r, k, "wave", 0);
-                  template(r, k, "s", 0, 1);
-                  r.addTemplate(k, new double[]{0, 0, 1, 0, 0, 1, 1, 1});
-                  r.addTemplate(k, new double[]{0, 1, 0, 0, 1, 1, 1, 0});
-               }
-               case VENTO -> {
-                  for (int i = 0; i < 12; i++) {
-                     double a = Math.PI * i / 12;
-                     r.addTemplate(k, new double[]{0.5 - Math.cos(a) / 2, 0.5 - Math.sin(a) / 2, 0.5 + Math.cos(a) / 2, 0.5 + Math.sin(a) / 2});
-                  }
-               }
-               case TERRA -> {
-                  template(r, k, "square", 0, 1);
-                  template(r, k, "diamond", 0);
-               }
-               case LUZ -> template(r, k, "circle", 0);
-               case SOMBRA -> {
-                  template(r, k, "spiral", 0, 1);
-                  for (int s = -1; s <= 1; s += 2) { // caracois de uma volta e meia a tres
-                     for (double turns = 1.6; turns < 3.3; turns += 0.5) {
-                        for (int start = 0; start < 4; start++) {
-                           double[] f = new double[96];
-                           for (int i = 0; i < 48; i++) {
-                              double q = i / 47.0, a = start * Math.PI / 2 + s * q * turns * Math.PI * 2, d = 0.05 + 0.45 * q;
-                              f[i * 2] = 0.5 + Math.cos(a) * d;
-                              f[i * 2 + 1] = 0.5 + Math.sin(a) * d;
-                           }
-
-                           r.addTemplate(k, f);
-                        }
-                     }
-                  }
-               }
-               case ARCANO -> template(r, k, "infinity", 0, 2);
-            }
-         }
-
-         DRAWINGS.forEach((k, v) -> {
-            if (k.length() > 1) {
-               r.addTemplate(k, flat(v, 0));
-            }
-         });
-         rec = r;
-      }
-
-      return rec;
-   }
-
    /** O que este risco quer dizer? Devolve a chave do desenho ou null. */
    public static String recognize(List<double[]> pts) {
-      if (pts.size() < 2) {
-         return null;
+      load();
+      if (rec == null) {
+         rec = RuneShapes.build(DRAWINGS);
       }
 
-      double len = 0;
-      for (int i = 1; i < pts.size(); i++) {
-         len += Math.hypot(pts.get(i)[0] - pts.get(i - 1)[0], pts.get(i)[1] - pts.get(i - 1)[1]);
-      }
-
-      double[] a = pts.get(0), b = pts.get(pts.size() - 1);
-      if (!changed("V") && Math.hypot(a[0] - b[0], a[1] - b[1]) > len * 0.93) {
-         return "V";
-      }
-
-      List<PointCloudRecognizer.Point> l = new ArrayList<>();
-      pts.forEach(p -> l.add(new PointCloudRecognizer.Point(p[0], p[1], 0)));
-      PointCloudRecognizer.Result r = recognizer().recognize(l);
-      return r.score() > 0.52 ? r.name() : null;
+      return RuneShapes.recognize(rec, pts, !changed("V"));
    }
 
    /** Parecido demais com outro desenho? Devolve o nome do outro. */

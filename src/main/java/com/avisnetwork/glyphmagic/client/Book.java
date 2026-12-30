@@ -67,7 +67,7 @@ final class Book {
       RenderSystem.disableCull();
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      double a = Math.PI * (1 - open); // angulo da capa esquerda: fechada cobre a direita
+      double a = Math.PI * open; // angulo da capa da frente: fechada cobre a direita, aberta deita na esquerda
       double h = ph / 2, e = pw * 0.045;
       double thick = pw * 0.07;
       // capa de tras (direita) e da frente (esquerda, girando)
@@ -99,7 +99,7 @@ final class Book {
       end();
       begin(PAGE);
       sheet(0, pw, h, 1, 0);
-      if (open > 0.02) {
+      if (open > 0.05) {
          sheet(a, pw, h, 1, 0);
       }
 
@@ -107,7 +107,7 @@ final class Book {
          double q = flip * flip * (3 - 2 * flip);
          double f = dir > 0 ? Math.PI * q : Math.PI * (1 - q);
          for (int k = 0; k < 3; k++) {
-            double d = Math.max(0, Math.min(Math.PI, f - k * 0.13 * dir * Math.sin(q * Math.PI)));
+            double d = Math.max(0.02, Math.min(Math.PI - 0.02, f - k * 0.13 * dir * Math.sin(q * Math.PI)));
             sheet(d, pw, h, 0.94 - 0.06 * k, Math.sin(d) * 0.5 * -dir);
          }
       }

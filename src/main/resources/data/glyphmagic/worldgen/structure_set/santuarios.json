@@ -1,0 +1,42 @@
+{
+ "structures": [
+  {
+   "structure": "glyphmagic:fogo",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:gelo",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:raio",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:vento",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:terra",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:luz",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:sombra",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:arcano",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 26,
+  "separation": 12,
+  "salt": 71423381
+ }
+}

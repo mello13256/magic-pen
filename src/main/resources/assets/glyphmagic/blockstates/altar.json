@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "runa=0": {
+   "model": "glyphmagic:block/altar_fogo"
+  },
+  "runa=1": {
+   "model": "glyphmagic:block/altar_gelo"
+  },
+  "runa=2": {
+   "model": "glyphmagic:block/altar_raio"
+  },
+  "runa=3": {
+   "model": "glyphmagic:block/altar_vento"
+  },
+  "runa=4": {
+   "model": "glyphmagic:block/altar_terra"
+  },
+  "runa=5": {
+   "model": "glyphmagic:block/altar_luz"
+  },
+  "runa=6": {
+   "model": "glyphmagic:block/altar_sombra"
+  },
+  "runa=7": {
+   "model": "glyphmagic:block/altar_arcano"
+  },
+  "runa=8": {
+   "model": "glyphmagic:block/altar_nulo"
+  }
+ }
+}
