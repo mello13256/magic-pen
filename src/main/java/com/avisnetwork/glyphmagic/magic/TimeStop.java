@@ -1,8 +1,5 @@
 package com.avisnetwork.glyphmagic.magic;
 
-import com.avisnetwork.glyphmagic.compat.Mc;
-import com.avisnetwork.glyphmagic.spell.Spell;
-import com.avisnetwork.glyphmagic.spell.SpellCaster;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Congela de verdade: o mob nem recebe tick. O dano que ele levar fica guardado e cai todo de uma vez no fim. */
+/** Congela criaturas e projeteis. No tempo parado, o dano fica guardado e cai todo de uma vez. */
 public final class TimeStop {
    private static final Map<Entity, Frozen> FROZEN = new HashMap<>();
    private static boolean releasing;
@@ -25,7 +22,20 @@ public final class TimeStop {
    private TimeStop() {
    }
 
-   static void freeze(Entity e, int ticks) {
+   private static final class Frozen {
+      Vec3 velocity;
+      boolean noGravity;
+      long until;
+      boolean store;
+      float stored;
+      DamageSource source;
+   }
+
+   static boolean frozen(Entity e) {
+      return FROZEN.containsKey(e);
+   }
+
+   static void freeze(Entity e, int ticks, boolean store) {
       if (!e.isAlive()) {
          return;
       }
@@ -34,41 +44,41 @@ public final class TimeStop {
       Frozen f = FROZEN.get(e);
       if (f != null) {
          f.until = Math.max(f.until, until);
+         f.store |= store;
          return;
       }
 
-      f = new Frozen(e.position(), e.getDeltaMovement(), e.isNoGravity(), until);
+      f = new Frozen();
+      f.velocity = e.getDeltaMovement();
+      f.noGravity = e.isNoGravity();
+      f.until = until;
+      f.store = store;
       FROZEN.put(e, f);
       if (e instanceof Player p) {
-         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, false));
+         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 6, false, false));
       } else if (!(e instanceof LivingEntity)) {
          e.setNoGravity(true);
       }
 
       e.setDeltaMovement(Vec3.ZERO);
       e.hurtMarked = true;
-      if (e instanceof LivingEntity) {
-         Fx.sphere((ServerLevel)e.level(), Aim.center(e), Math.max(0.8, e.getBbHeight() * 0.6), Spell.TEMPO.color(), ticks);
-      }
    }
 
-   /** Mobs congelados pulam o proprio tick. */
    public static boolean skipsTick(LivingEntity e) {
       return !(e instanceof Player) && FROZEN.containsKey(e);
    }
 
-   /** Verdadeiro quando o golpe foi guardado para depois. */
-   static boolean onAttacked(LivingEntity e, DamageSource source, float amount) {
+   /** Verdadeiro quando o golpe ficou guardado para depois. */
+   public static boolean stores(LivingEntity e, DamageSource source, float amount) {
       Frozen f = releasing ? null : FROZEN.get(e);
-      if (f == null || e instanceof Player) {
+      if (f == null || !f.store || e instanceof Player) {
          return false;
       }
 
       f.stored += amount;
       f.source = source;
-      Vec3 p = Aim.center(e);
-      ((ServerLevel)e.level()).sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 8, 0.3, 0.4, 0.3, 0.05);
-      SpellCaster.sound((ServerLevel)e.level(), p, SoundEvents.NOTE_BLOCK_CHIME, 0.8F, Math.min(2.0F, 0.6F + f.stored * 0.04F));
+      Fx.particles((ServerLevel)e.level(), ParticleTypes.CRIT, Cast.center(e), 8, 0.35, 0.05);
+      Fx.sound((ServerLevel)e.level(), e.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), 0.8, Math.min(2.0F, 0.6F + f.stored * 0.03F));
       return true;
    }
 
@@ -79,11 +89,10 @@ public final class TimeStop {
             FROZEN.remove(e);
          } else if (e.level().getGameTime() >= f.until) {
             release(e);
-         } else {
+         } else if (!(e instanceof Player)) {
             e.setDeltaMovement(Vec3.ZERO);
-            if (!(e instanceof Player) && e.position().distanceToSqr(f.pos) > 0.01) {
-               // Algo empurrou ou teleportou: vale o lugar novo.
-               f.pos = e.position();
+            if (e instanceof LivingEntity l && l.deathTime == 0 && l.isDeadOrDying()) {
+               FROZEN.remove(e);
             }
          }
       }
@@ -95,17 +104,13 @@ public final class TimeStop {
          return;
       }
 
-      if (!(e instanceof LivingEntity)) {
+      if (!(e instanceof LivingEntity l)) {
          e.setNoGravity(f.noGravity);
          e.setDeltaMovement(f.velocity);
          e.hurtMarked = true;
       } else if (f.stored > 0.0F) {
-         LivingEntity l = (LivingEntity)e;
-         ServerLevel level = (ServerLevel)e.level();
-         Vec3 p = Aim.center(e);
-         level.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 2, 0.2, 0.2, 0.2, 0.0);
-         SpellCaster.sound(level, p, SoundEvents.GLASS_BREAK, 1.2F, 0.7F);
-         Mc.resetFallDistance(l);
+         Fx.particles((ServerLevel)e.level(), ParticleTypes.EXPLOSION, Cast.center(e), 2, 0.2, 0.0);
+         Fx.sound((ServerLevel)e.level(), e.position(), SoundEvents.GLASS_BREAK, 1.2, 0.7);
          releasing = true;
          try {
             l.invulnerableTime = 0;
@@ -118,25 +123,5 @@ public final class TimeStop {
 
    static void releaseAll() {
       new ArrayList<>(FROZEN.keySet()).forEach(TimeStop::release);
-   }
-
-   static void clear() {
-      FROZEN.clear();
-   }
-
-   private static final class Frozen {
-      Vec3 pos;
-      final Vec3 velocity;
-      final boolean noGravity;
-      long until;
-      float stored;
-      DamageSource source;
-
-      Frozen(Vec3 pos, Vec3 velocity, boolean noGravity, long until) {
-         this.pos = pos;
-         this.velocity = velocity;
-         this.noGravity = noGravity;
-         this.until = until;
-      }
    }
 }

@@ -1,14 +1,10 @@
 package com.avisnetwork.glyphmagic.magic;
 
-import com.avisnetwork.glyphmagic.compat.Mc;
-import com.avisnetwork.glyphmagic.compat.McServer;
-import com.avisnetwork.glyphmagic.spell.Spell;
-import com.avisnetwork.glyphmagic.spell.SpellCaster;
+import com.avisnetwork.glyphmagic.net.FxMsg;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,12 +47,15 @@ public final class Possession {
    private Possession() {
    }
 
-   static boolean enter(MagicCast c, LivingEntity target) {
+   static boolean enter(Cast c, LivingEntity target, int duration) {
       if (!(target instanceof Mob mob) || mob instanceof EnderDragon || mob instanceof WitherBoss || mob instanceof Warden || mob.isVehicle()) {
          return false;
       }
 
-      ServerPlayer p = c.caster;
+      if (!(c.caster instanceof ServerPlayer p)) {
+         return false;
+      }
+
       leave(p);
       ArmorStand body = EntityType.ARMOR_STAND.create(c.level);
       if (body == null) {
@@ -71,7 +70,7 @@ public final class Possession {
       body.setItemSlot(EquipmentSlot.LEGS, p.getItemBySlot(EquipmentSlot.LEGS).copy());
       body.setItemSlot(EquipmentSlot.FEET, p.getItemBySlot(EquipmentSlot.FEET).copy());
       body.setCustomName(p.getName());
-      body.addTag(Debris.TAG);
+      body.addTag("glyphmagic_fx");
       c.level.addFreshEntity(body);
 
       Host h = new Host(c, p, mob, body);
@@ -85,16 +84,17 @@ public final class Possession {
       }
 
       HOSTS.put(p.getUUID(), h);
-      p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, c.duration, 0, false, false));
-      Fx.sphere(c.level, Aim.center(mob), 1.6, c.color(), 20);
-      Fx.runeOn(body, 1.1, c.color(), c.duration);
-      Fx.link(body, mob, c.color(), 30);
-      SpellCaster.sound(c.level, mob.position(), SoundEvents.SOUL_ESCAPE, 3.0F, 0.6F);
-      SpellCaster.sound(c.level, mob.position(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 0.6F, 1.4F);
-      // O jogo mostra a mensagem dele ao montar; a nossa vem logo depois.
-      MagicEngine.later(4, () -> {
+      p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, duration, 0, false, false));
+      c.burst(Cast.center(mob), 1.8);
+      c.fx(FxMsg.AURA, mob).p(3).size(0.8).life(duration).send(c.level);
+      c.fx(FxMsg.CIRCLE, body.position().add(0.0, 0.06, 0.0)).size(1.3).p(5).life(duration).send(c.level);
+      c.fx(FxMsg.THREAD, body).to(mob).size(0.1).life(30).send(c.level);
+      Fx.sound(c.level, mob.position(), SoundEvents.SOUL_ESCAPE, 3.0F, 0.6F);
+      Fx.sound(c.level, mob.position(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 0.6F, 1.4F);
+      h.left = duration;
+      c.later(4, () -> {
          if (HOSTS.get(p.getUUID()) == h) {
-            Mc.actionBar(p, Mc.tr("message.glyphmagic.possessing", mob.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Você está em " + mob.getDisplayName().getString() + ". Agache para sair."), true);
          }
       });
       return true;
@@ -122,7 +122,7 @@ public final class Possession {
 
    static void tick() {
       for (Host h : new ArrayList<>(HOSTS.values())) {
-         if (!h.mob.isAlive() || h.player.getVehicle() != h.mob || !h.player.isAlive() || h.player.level() != h.body.level()) {
+         if (--h.left <= 0 || !h.mob.isAlive() || h.player.getVehicle() != h.mob || !h.player.isAlive() || h.player.level() != h.body.level()) {
             leave(h.player);
             continue;
          }
@@ -184,7 +184,7 @@ public final class Possession {
          mob.setDeltaMovement(fx * speed, up, fz * speed);
       }
 
-      Mc.resetFallDistance(p);
+      p.resetFallDistance();
    }
 
    private static boolean jumping(ServerPlayer p) {
@@ -200,6 +200,7 @@ public final class Possession {
          return;
       }
 
+      h.cast.follow();
       ServerPlayer p = h.player;
       Mob mob = h.mob;
       ServerLevel level = p.serverLevel();
@@ -223,7 +224,7 @@ public final class Possession {
          f.setPos(from);
          level.addFreshEntity(f);
          h.wait = 25;
-         SpellCaster.sound(level, from, SoundEvents.GHAST_SHOOT, 1.5F, 1.0F);
+         Fx.sound(level, from, SoundEvents.GHAST_SHOOT, 1.5F, 1.0F);
          return;
       }
 
@@ -232,16 +233,16 @@ public final class Possession {
          f.setPos(from);
          level.addFreshEntity(f);
          h.wait = 7;
-         SpellCaster.sound(level, from, SoundEvents.BLAZE_SHOOT, 1.0F, 1.0F);
+         Fx.sound(level, from, SoundEvents.BLAZE_SHOOT, 1.0F, 1.0F);
          return;
       }
 
       LivingEntity near = mark(h, 4.0 + mob.getBbWidth());
       if (near == null && mob instanceof EnderMan) {
-         Vec3 to = Aim.point(p, level, look, 24.0);
+         Vec3 to = h.cast.wall(24.0);
          mob.teleportTo(to.x, to.y, to.z);
          mob.hurtMarked = true;
-         SpellCaster.sound(level, to, SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
+         Fx.sound(level, to, SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
          h.wait = 20;
          return;
       }
@@ -255,7 +256,7 @@ public final class Possession {
             a.setPos(from);
             a.shoot(look.x, look.y, look.z, 2.2F, 2.0F);
             level.addFreshEntity(a);
-            SpellCaster.sound(level, from, SoundEvents.ARROW_SHOOT, 1.0F, 1.0F);
+            Fx.sound(level, from, SoundEvents.ARROW_SHOOT, 1.0F, 1.0F);
          }
 
          h.wait = 18;
@@ -265,11 +266,11 @@ public final class Possession {
       if (near != null) {
          float damage = mob.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 3.0F : (float)mob.getAttributeValue(Attributes.ATTACK_DAMAGE);
          strike(h, near, Math.max(3.0F, damage * 1.5F));
-         Mc.knockback(near, 0.6, mob.getX() - near.getX(), mob.getZ() - near.getZ());
+         near.knockback(0.6, mob.getX() - near.getX(), mob.getZ() - near.getZ());
          near.hurtMarked = true;
-         Vec3 at = Aim.center(near);
+         Vec3 at = Cast.center(near);
          level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-         SpellCaster.sound(level, at, SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 0.8F);
+         Fx.sound(level, at, SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 0.8F);
       }
    }
 
@@ -280,7 +281,7 @@ public final class Possession {
       LivingEntity best = null;
       double score = 0.86;
       for (LivingEntity e : h.cast.living(eye.add(look.scale(range / 2.0)), range / 2.0 + 1.5)) {
-         Vec3 to = Aim.center(e).subtract(eye);
+         Vec3 to = Cast.center(e).subtract(eye);
          double dot = to.normalize().dot(look);
          if (to.length() <= range && dot > score) {
             score = dot;
@@ -292,8 +293,8 @@ public final class Possession {
    }
 
    private static void strike(Host h, LivingEntity e, float damage) {
-      h.cast.touched.remove(e);
       h.cast.hit(e, damage);
+      h.cast.impact(Cast.center(e));
    }
 
    /** Mobs hostis percebem o corpo parado e vao atras dele. */
@@ -306,9 +307,9 @@ public final class Possession {
       for (Mob m : level.getEntitiesOfClass(Mob.class, h.body.getBoundingBox().inflate(12.0), m -> m instanceof Enemy && m != h.mob && m.getTarget() == null)) {
          if (m.distanceToSqr(h.body) < 4.0) {
             m.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-            SpellCaster.sound(level, h.body.position(), SoundEvents.PLAYER_HURT, 1.0F, 1.0F);
+            Fx.sound(level, h.body.position(), SoundEvents.PLAYER_HURT, 1.0F, 1.0F);
             float left = h.player.getHealth() - 3.0F;
-            Mc.actionBar(h.player, Mc.tr("message.glyphmagic.body_hurt").withStyle(ChatFormatting.RED));
+            h.player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cSeu corpo está apanhando!"), true);
             if (left <= 2.0F) {
                leave(h.player);
             } else {
@@ -323,7 +324,7 @@ public final class Possession {
    }
 
    /** Quem apanha e o mob, nao o jogador la dentro. */
-   static boolean onAttacked(LivingEntity target, DamageSource source, float amount) {
+   public static boolean onAttacked(LivingEntity target, DamageSource source, float amount) {
       if (target instanceof ServerPlayer p) {
          Host h = HOSTS.get(p.getUUID());
          if (h != null && h.mob.isAlive()) {
@@ -344,7 +345,6 @@ public final class Possession {
          return;
       }
 
-      h.cast.done = true;
       Vec3 back = h.body.position();
       float yaw = h.body.getYRot();
       p.stopRiding();
@@ -354,12 +354,12 @@ public final class Possession {
       }
 
       if (p.level() == h.body.level()) {
-         McServer.teleport(p, p.serverLevel(), back.x, back.y, back.z, yaw, 0.0F);
+         p.teleportTo(p.serverLevel(), back.x, back.y, back.z, yaw, 0.0F);
       }
 
-      Mc.resetFallDistance(p);
-      Fx.sphere((ServerLevel)h.body.level(), back.add(0.0, 1.0, 0.0), 1.5, Spell.POSSESSAO.color(), 16);
-      SpellCaster.sound((ServerLevel)h.body.level(), back, SoundEvents.SOUL_ESCAPE, 3.0F, 1.2F);
+      p.resetFallDistance();
+      h.cast.burst(back.add(0.0, 1.0, 0.0), 1.5);
+      Fx.sound((ServerLevel)h.body.level(), back, SoundEvents.SOUL_ESCAPE, 3.0F, 1.2F);
       h.body.discard();
    }
 
@@ -370,15 +370,16 @@ public final class Possession {
    }
 
    private static final class Host {
-      final MagicCast cast;
+      final Cast cast;
       final ServerPlayer player;
       final Mob mob;
       final ArmorStand body;
       boolean swung;
       int wait;
       int age;
+      int left;
 
-      Host(MagicCast cast, ServerPlayer player, Mob mob, ArmorStand body) {
+      Host(Cast cast, ServerPlayer player, Mob mob, ArmorStand body) {
          this.cast = cast;
          this.player = player;
          this.mob = mob;

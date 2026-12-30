@@ -1,65 +1,48 @@
 package com.avisnetwork.glyphmagic.magic;
 
-import com.avisnetwork.glyphmagic.spell.SpellCaster;
+import com.avisnetwork.glyphmagic.net.FxMsg;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
-/** Devolve o dano a quem atacou. Como base, o Espelho tambem impede o golpe. */
-final class Mirrors {
-   private static final Map<UUID, Mirror> ACTIVE = new HashMap<>();
-   private static boolean reflecting;
+/** Quem esta dentro do espelho devolve o golpe. */
+public final class Mirrors {
+   static final Map<UUID, Cast> ON = new HashMap<>();
+   private static boolean busy;
 
    private Mirrors() {
    }
 
-   static void give(MagicCast c, int ticks, float share, boolean blocks) {
-      Mirror old = ACTIVE.get(c.caster.getUUID());
-      if (old == null || blocks || !old.blocks || old.until < now(c.caster)) {
-         ACTIVE.put(c.caster.getUUID(), new Mirror(c, now(c.caster) + ticks, share, blocks));
-      }
-   }
-
-   private static long now(ServerPlayer p) {
-      return p.serverLevel().getServer().getTickCount();
-   }
-
-   /** Verdadeiro quando o golpe deve ser anulado. */
-   static boolean onAttacked(LivingEntity target, DamageSource source, float amount) {
-      if (reflecting || !(target instanceof ServerPlayer p)) {
-         return false;
-      }
-
-      Mirror m = ACTIVE.get(p.getUUID());
-      if (m == null || m.until < now(p) || !(source.getEntity() instanceof LivingEntity attacker) || attacker == p) {
-         return false;
-      }
-
-      reflecting = true;
-      try {
-         m.cast.touched.remove(attacker);
-         m.cast.hit(attacker, Math.max(1.0F, amount * m.share));
-         Fx.link(p, attacker, m.cast.color(), 10);
-         SpellCaster.sound(p.serverLevel(), p.position(), SoundEvents.SHIELD_BLOCK, 1.0F, 1.6F);
-      } finally {
-         reflecting = false;
-      }
-
-      return m.blocks;
-   }
-
-   static void forget(UUID id) {
-      ACTIVE.remove(id);
-   }
-
    static void clear() {
-      ACTIVE.clear();
+      ON.clear();
    }
 
-   private record Mirror(MagicCast cast, long until, float share, boolean blocks) {
+   public static boolean attacked(LivingEntity e, DamageSource source, float amount) {
+      Cast c = ON.get(e.getUUID());
+      if (c == null || busy || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.GENERIC_KILL)) {
+         return false;
+      }
+
+      Vec3 at = Cast.center(e);
+      if (source.getEntity() instanceof LivingEntity foe && foe != e) {
+         busy = true;
+         try {
+            c.hit(foe, Math.min(30.0, amount * 1.5));
+            Vec3 d = foe.position().subtract(e.position()).multiply(1.0, 0.0, 1.0).normalize();
+            c.push(foe, d.scale(0.9).add(0.0, 0.35, 0.0));
+            c.fx(FxMsg.BEAM, at).to(Cast.center(foe)).size(0.18).life(8).send(c.level);
+            c.impact(Cast.center(foe));
+         } finally {
+            busy = false;
+         }
+      }
+
+      c.sound(at, SoundEvents.AMETHYST_BLOCK_HIT, 1.6, 1.4);
+      return true;
    }
 }

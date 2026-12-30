@@ -1,19 +1,17 @@
 package com.avisnetwork.glyphmagic.dev;
 
 import com.avisnetwork.glyphmagic.GlyphMagic;
-import com.avisnetwork.glyphmagic.client.ClientSetup;
-import com.avisnetwork.glyphmagic.client.DrawingController;
-import com.avisnetwork.glyphmagic.client.GlyphKeys;
-import com.avisnetwork.glyphmagic.client.TomeScreen;
-import com.avisnetwork.glyphmagic.magic.MagicEngine;
-import com.avisnetwork.glyphmagic.network.CastSpellMessage;
-import com.avisnetwork.glyphmagic.platform.Platform;
-import com.avisnetwork.glyphmagic.recognizer.GlyphTemplates;
-import com.avisnetwork.glyphmagic.spell.Spell;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
+import com.avisnetwork.glyphmagic.client.Fxs;
+import com.avisnetwork.glyphmagic.client.Probe;
+import com.avisnetwork.glyphmagic.core.Formula;
+import com.avisnetwork.glyphmagic.magic.Cast;
+import com.avisnetwork.glyphmagic.magic.Magic;
+import com.avisnetwork.glyphmagic.world.OrbItem;
+import com.avisnetwork.glyphmagic.world.PortalEntity;
+import com.avisnetwork.glyphmagic.world.Things;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -26,8 +24,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -40,9 +40,12 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientAutoTest {
    private static final boolean ON = "cliente".equals(System.getProperty("glyphmagic.autoteste"));
    private static final List<Step> STEPS = new ArrayList<>();
-   private static int wait = 60;
-   private static int menu;
+   private static int wait = 60, menu;
    private static boolean planned;
+   private static double floor;
+
+   private record Step(int after, Runnable run) {
+   }
 
    private ClientAutoTest() {
    }
@@ -60,193 +63,140 @@ public final class ClientAutoTest {
    }
 
    private static void shot(String name) {
-      Minecraft mc = Minecraft.getInstance();
-      Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> {});
-      GlyphMagic.LOGGER.info("FOTO {}", name);
+      step(1, () -> {
+         Minecraft mc = Minecraft.getInstance();
+         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> {
+         });
+         GlyphMagic.LOGGER.info("FOTO {} fps={} efeitos={}", name, mc.getFps(), Fxs.count());
+      });
    }
 
-   private static void arena(EntityType<? extends Mob> type, int n) {
-      com.avisnetwork.glyphmagic.client.FxRenderer.clear();
+   private static void arena(EntityType<? extends Mob> type, int n, float pitch) {
+      Fxs.clear();
       server(() -> {
          ServerPlayer p = me();
          ServerLevel level = p.serverLevel();
+         Magic.clear();
          List<Entity> old = new ArrayList<>();
          level.getAllEntities().forEach(old::add);
          old.stream().filter(e -> !(e instanceof Player)).forEach(Entity::discard);
-         MagicEngine.clear();
          p.removeAllEffects();
-         p.connection.teleport(0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0), 0.5, 0.0F, 8.0F);
+         p.connection.teleport(0.5, floor, 0.5, 0.0F, pitch);
          for (int i = 0; i < n; i++) {
             Mob m = type.create(level);
-            double x = 0.5 + (i - (n - 1) / 2.0) * 2.2;
-            m.moveTo(x, p.getY(), 9.5 + (i % 2) * 1.5, 180.0F, 0.0F);
+            m.moveTo(0.5 + (i - (n - 1) / 2.0) * 2.2, floor, 9.5 + (i % 2) * 1.5, 180.0F, 0.0F);
             m.setPersistenceRequired();
+            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+            m.setHealth(200.0F);
+            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.02);
             level.addFreshEntity(m);
          }
       });
    }
 
-   private static void cast(Spell... s) {
-      Vec3 look = Vec3.directionFromRotation(8.0F, 0.0F);
-      Platform.get().sendToServer(new CastSpellMessage(s[0].ordinal(), s.length > 1 ? s[1].ordinal() : -1, s.length > 2 ? s[2].ordinal() : -1, 0.95F, look, Vec3.ZERO));
-   }
-
-   private static void scene(String name, int before, Spell... s) {
-      step(25, () -> arena(EntityType.HUSK, 4));
-      step(before, () -> cast(s));
-      step(2, () -> shot(name));
-   }
-
-   @SuppressWarnings("unchecked")
-   private static void draw(Spell s, double cx) {
-      try {
-         Field f = DrawingController.class.getDeclaredField("strokes");
-         f.setAccessible(true);
-         List<List<double[]>> strokes = (List<List<double[]>>)f.get(null);
-         strokes.clear();
-         for (double[] stroke : GlyphTemplates.GLYPHS.get(s.glyph()).get(0)) {
-            List<double[]> l = new ArrayList<>();
-            for (int i = 0; i + 1 < stroke.length; i += 2) {
-               l.add(new double[]{cx + stroke[i] * 0.35, 0.3 + stroke[i + 1] * 0.35});
-            }
-
-            strokes.add(l);
-         }
-      } catch (ReflectiveOperationException e) {
-         throw new IllegalStateException(e);
-      }
-   }
-
-   private static void call(String method) {
-      try {
-         Method m = DrawingController.class.getDeclaredMethod(method);
-         m.setAccessible(true);
-         m.invoke(null);
-      } catch (ReflectiveOperationException e) {
-         throw new IllegalStateException(e);
-      }
-   }
-
-   private static void page(int spread, String name) {
-      step(6, () -> {
-         try {
-            Field f = TomeScreen.class.getDeclaredField("lastSpread");
-            f.setAccessible(true);
-            f.setInt(null, spread);
-         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-         }
-
-         ClientSetup.openTome();
+   private static void cast(String id) {
+      server(() -> {
+         ServerPlayer p = me();
+         Cast c = new Cast(p, Formula.of(id), p.getLookAngle(), 1.0);
+         c.strokes = List.of(new Vec3[]{new Vec3(-0.3, 0.25, 1), new Vec3(0.3, -0.2, 1)}, new Vec3[]{new Vec3(0.3, 0.25, 1), new Vec3(-0.3, -0.2, 1)}, new Vec3[]{new Vec3(0, 0.3, 1), new Vec3(0, -0.3, 1)});
+         Magic.cast(c);
       });
-      step(1, () -> shot(name));
    }
 
-   private static void click(double u, double v) {
-      Minecraft mc = Minecraft.getInstance();
-      mc.screen.mouseClicked(mc.screen.width * u, mc.screen.height * v, 0);
-      mc.screen.mouseReleased(mc.screen.width * u, mc.screen.height * v, 0);
+   /** Prepara, conjura e fotografa nos instantes pedidos. */
+   private static void scene(String id, int... at) {
+      Formula f = Formula.of(id);
+      boolean high = List.of("FFF", "RRR", "LLL", "AAA", "FA", "LA", "RR").contains(f.form);
+      step(8, () -> arena(EntityType.HUSK, 4, high ? -12.0F : 6.0F));
+      int last = 0;
+      for (int i = 0; i < at.length; i++) {
+         int gap = at[i] - last;
+         boolean first = i == 0;
+         step(Math.max(1, gap), () -> {
+            if (first) {
+               cast(id);
+            }
+         });
+         shot("m_" + String.format("%03d", Formula.all().indexOf(f)) + "_" + id + (at.length > 1 ? "_" + (i + 1) : ""));
+         last = at[i] + 1;
+      }
    }
 
-   @SuppressWarnings("unchecked")
    private static void plan() {
-      step(80, () -> server(() -> {
+      step(60, () -> server(() -> {
          MinecraftServer s = Minecraft.getInstance().getSingleplayerServer();
          s.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, s);
          s.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, s);
+         s.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, s);
          me().setGameMode(GameType.CREATIVE);
          ServerLevel l = me().serverLevel();
-         l.setDayTime(12600L);
-         int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0) - 1;
-         for (int x = -9; x <= 9; x++) {
-            for (int z = 14; z <= 16; z++) {
-               for (int h = 1; h <= 3 + Math.abs(x) % 3; h++) {
-                  l.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y + h, z), (x + z + h) % 3 == 0 ? Blocks.STONE.defaultBlockState() : Blocks.DIRT.defaultBlockState());
+         l.setDayTime(12900L);
+         floor = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
+         int y = (int)floor - 1;
+         for (int x = -13; x <= 13; x++) {
+            for (int z = 20; z <= 23; z++) {
+               for (int h = 1; h <= 3 + Math.abs(x) % 4; h++) {
+                  l.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y + h, z), (x * 7 + z * 3 + h) % 3 == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
                }
             }
          }
       }));
-      scene("01_gravidade", 34, Spell.GRAVIDADE);
-      scene("02_singularidade", 40, Spell.SINGULARIDADE);
-      step(25, () -> arena(EntityType.HUSK, 3));
-      step(5, () -> cast(Spell.PORTAL));
-      step(12, () -> Platform.get().sendToServer(new CastSpellMessage(Spell.PORTAL.ordinal(), -1, -1, 0.95F, Vec3.directionFromRotation(18.0F, 38.0F), Vec3.ZERO)));
-      step(2, () -> shot("03_portal"));
-      scene("04_corte", 19, Spell.CORTE);
-      scene("04b_corte", 22, Spell.CORTE);
-      scene("05_tempo", 25, Spell.TEMPO);
-      scene("06_punho", 11, Spell.PUNHO);
-      scene("07_fio", 12, Spell.FIO);
-      scene("08_espelho", 12, Spell.ESPELHO);
-      scene("09_dominio", 25, Spell.DOMINIO);
-      step(25, () -> arena(EntityType.HUSK, 0));
-      step(5, () -> cast(Spell.ARMADILHA));
-      step(12, () -> cast(Spell.PUNHO, Spell.TEMPO));
-      step(2, () -> shot("10_armadilha"));
-      step(25, () -> arena(EntityType.CREEPER, 3));
-      step(30, () -> cast(Spell.POSSESSAO));
-      step(2, () -> shot("11_possessao"));
-      step(2, () -> {
-         Player p = Minecraft.getInstance().player;
-         GlyphMagic.LOGGER.info("AUTOTESTE {} possessao no jogo real: montado em {}", p.getVehicle() != null ? "ok" : "FALHOU", p.getVehicle());
-      });
-      step(5, () -> arena(EntityType.HUSK, 0));
-      scene("12_combo_singularidade_tempo_punho", 30, Spell.SINGULARIDADE, Spell.TEMPO, Spell.PUNHO);
-      scene("13_combo_punho_portal_corte", 26, Spell.PUNHO, Spell.PORTAL, Spell.CORTE);
-      scene("14_combo_corte_gravidade_fio", 34, Spell.CORTE, Spell.GRAVIDADE, Spell.FIO);
-
-      // O fluxo de desenhar e selar, com o reconhecedor de verdade.
-      step(25, () -> arena(EntityType.HUSK, 4));
-      step(12, () -> call("enter"));
-      step(3, () -> draw(Spell.SINGULARIDADE, 0.75));
-      step(2, () -> shot("20_desenho"));
-      step(30, () -> call("seal"));
-      step(2, () -> draw(Spell.CORTE, 0.75));
-      step(12, () -> call("seal"));
-      step(2, () -> draw(Spell.TEMPO, 0.75));
-      step(2, () -> shot("21_selado"));
-      step(14, () -> call("cast"));
-      step(20, () -> shot("22_conjurado"));
-      step(1, () -> {
-         int n = 0;
-         for (Spell s : Spell.values()) {
-            try {
-               call("enter");
-               draw(s, 0.75);
-               call("seal");
-               Field f = DrawingController.class.getDeclaredField("sealed");
-               f.setAccessible(true);
-               List<Spell> l = (List<Spell>)f.get(null);
-               if (l.size() == 1 && l.get(0) == s) {
-                  n++;
-               }
-
-               call("reset");
-            } catch (ReflectiveOperationException e) {
-               throw new IllegalStateException(e);
-            }
-         }
-
-         GlyphMagic.LOGGER.info("AUTOTESTE {} simbolos reconhecidos: {}/14, tecla de selar = {}", n == 14 ? "ok" : "FALHOU", n, GlyphKeys.SEAL.getTranslatedKeyMessage().getString());
-      });
-      page(0, "30_livro_inicio");
-      page(1, "31_livro_indice");
-      for (int i = 0; i < 7; i++) {
-         page(2 + i, "32_livro_magias_" + (i + 1));
+      Shots.magic(ClientAutoTest::scene);
+      // laco
+      step(8, () -> arena(EntityType.PIG, 1, 4.0F));
+      step(14, () -> cast("A"));
+      step(10, () -> server(() -> me().connection.teleport(0.5, floor, 0.5, 25.0F, -18.0F)));
+      shot("n_laco");
+      // terceira pessoa: asas, espelho, tempestade
+      for (String id : List.of("VL", "GL", "RV", "VT")) {
+         step(8, () -> {
+            arena(EntityType.HUSK, 2, 12.0F);
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+         });
+         step(26, () -> cast(Formula.all().stream().filter(f -> f.form.equals(id) && f.infusion == null).findFirst().get().id));
+         shot("n_terceira_" + id);
       }
 
-      page(9, "33_livro_combinar_vazio");
-      step(4, () -> click(0.30, 0.47));
-      step(4, () -> click(0.30, 0.62));
-      step(4, () -> click(0.30, 0.72));
-      step(2, () -> shot("34_livro_combinar"));
-      page(10, "35_livro_treino");
-      page(11, "36_livro_suas");
-      page(12, "37_livro_criar");
-      page(13, "38_livro_ajustes");
-      step(20, () -> Minecraft.getInstance().setScreen(null));
+      step(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+      // portal para o nether e portal perto
+      step(8, () -> arena(EntityType.HUSK, 0, 4.0F));
+      step(70, () -> server(() -> PortalEntity.open(me(), PortalEntity.place("Nether", Level.NETHER, new Vec3(20.5, 70, 20.5), 0.0F))));
+      shot("p_portal_nether");
+      step(8, () -> arena(EntityType.HUSK, 0, 4.0F));
+      step(70, () -> server(() -> PortalEntity.open(me(), PortalEntity.place("Muro", Level.OVERWORLD, new Vec3(0.5, floor, 13.5), 0.0F))));
+      shot("p_portal_perto");
+      step(6, () -> server(() -> me().connection.teleport(-2.2, floor, 1.0, -38.0F, 4.0F)));
+      shot("p_portal_de_lado");
+      // desenho a mao livre com o reconhecedor de verdade
+      step(8, () -> arena(EntityType.HUSK, 3, 0.0F));
+      step(2, () -> Probe.draw("S"));
+      step(2, () -> Probe.draw("A"));
+      shot("d_desenho");
+      step(1, () -> GlyphMagic.LOGGER.info("AUTOTESTE {} desenho", Probe.accuracy()));
+      step(3, Probe::stop);
+      // itens
+      step(8, () -> {
+         arena(EntityType.HUSK, 0, 4.0F);
+         server(() -> {
+            ServerPlayer p = me();
+            String[] ids = {"F", "G", "R", "S", "SA", "FFF", "LA", "A"};
+            p.getInventory().setItem(0, new ItemStack(Things.TOME.get()));
+            for (int i = 0; i < 8; i++) {
+               ItemStack s = OrbItem.of(ids[i]);
+               p.getInventory().setItem(i + 1, s);
+            }
+
+            p.getInventory().selected = 0;
+         });
+      });
+      step(20, () -> Minecraft.getInstance().player.getInventory().selected = 0);
+      shot("i_tomo_na_mao");
+      step(12, () -> Minecraft.getInstance().player.getInventory().selected = 5);
+      shot("i_esfera_na_mao");
+      Shots.screens(ClientAutoTest::step, ClientAutoTest::shot);
+      step(5, () -> Minecraft.getInstance().setScreen(null));
       step(1, () -> {
-         GlyphMagic.LOGGER.info("AUTOTESTE cliente FIM erros={}", MagicEngine.errors());
+         GlyphMagic.LOGGER.info("AUTOTESTE cliente FIM erros={}", Magic.errors());
          Minecraft.getInstance().stop();
       });
    }
@@ -265,7 +215,6 @@ public final class ClientAutoTest {
             if (s != null && (s.getClass().getSimpleName().contains("Confirm") || s.getClass().getSimpleName().contains("Warning") || s.getClass().getSimpleName().contains("Accessibility"))) {
                for (GuiEventListener g : new ArrayList<>(s.children())) {
                   if (g instanceof AbstractButton b) {
-                     GlyphMagic.LOGGER.info("AUTOTESTE aperto {}", b.getMessage().getString());
                      b.onPress();
                      break;
                   }
@@ -290,12 +239,9 @@ public final class ClientAutoTest {
          wait = s.after;
          try {
             s.run.run();
-         } catch (Exception x) {
+         } catch (Throwable x) {
             GlyphMagic.LOGGER.error("AUTOTESTE FALHOU com excecao", x);
          }
       }
-   }
-
-   private record Step(int after, Runnable run) {
    }
 }

@@ -1,0 +1,217 @@
+package com.avisnetwork.glyphmagic.client;
+
+import com.avisnetwork.glyphmagic.GlyphMagic;
+import com.avisnetwork.glyphmagic.net.Net;
+import com.avisnetwork.glyphmagic.world.Things;
+import com.avisnetwork.glyphmagic.world.TomeItem;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import java.io.IOException;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import org.lwjgl.glfw.GLFW;
+
+public final class ClientSide {
+   private static final String CAT = "key.categories.glyphmagic";
+   public static final KeyMapping DRAW = new KeyMapping("key.glyphmagic.draw", GLFW.GLFW_KEY_R, CAT);
+   public static final KeyMapping TOME = new KeyMapping("key.glyphmagic.tome", GLFW.GLFW_KEY_K, CAT);
+   public static final KeyMapping UNDO = new KeyMapping("key.glyphmagic.undo", GLFW.GLFW_KEY_G, CAT);
+   public static final KeyMapping WIPE = new KeyMapping("key.glyphmagic.wipe", GLFW.GLFW_KEY_V, CAT);
+   private static int undo;
+   private static boolean undone;
+
+   private ClientSide() {
+   }
+
+   public static String name(KeyMapping k) {
+      return k.getTranslatedKeyMessage().getString().toUpperCase();
+   }
+
+   @Mod.EventBusSubscriber(modid = GlyphMagic.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+   public static final class Setup {
+      @SubscribeEvent
+      public static void client(FMLClientSetupEvent e) {
+         Net.onFx = Fxs::add;
+         Net.onMove = Fxs::move;
+         Net.onClient = ClientSide::message;
+         TomeItem.open = () -> Minecraft.getInstance().setScreen(new TomeScreen());
+      }
+
+      @SubscribeEvent
+      public static void keys(RegisterKeyMappingsEvent e) {
+         e.register(DRAW);
+         e.register(TOME);
+         e.register(UNDO);
+         e.register(WIPE);
+      }
+
+      @SubscribeEvent
+      public static void shaders(RegisterShadersEvent e) throws IOException {
+         e.registerShader(new ShaderInstance(e.getResourceProvider(), GlyphMagic.id("magia"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> Shade.shader = s);
+      }
+
+      @SubscribeEvent
+      public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+         e.registerEntityRenderer(Things.PORTAL.get(), PortalRenderer::new);
+      }
+
+      @SubscribeEvent
+      public static void overlays(RegisterGuiOverlaysEvent e) {
+         e.registerAboveAll("magia", (gui, g, pt, w, h) -> Hud.render(g, pt, w, h));
+      }
+   }
+
+   static void message(String type, CompoundTag t) {
+      switch (type) {
+         case "mago" -> Mine.server(t);
+         case "lasso" -> Mine.lasso = t.getBoolean("on");
+         case "destinos" -> Minecraft.getInstance().setScreen(new PortalScreen(t));
+         case "vista" -> PortalView.receive(t);
+         case "historia" -> StoryScreen.message(t);
+         default -> Hud.message(type, t);
+      }
+   }
+
+   private static void lasso(int a, double v) {
+      CompoundTag t = new CompoundTag();
+      t.putInt("a", a);
+      t.putDouble("v", v);
+      Net.toServer("laco", t);
+   }
+
+   @Mod.EventBusSubscriber(modid = GlyphMagic.MODID, value = Dist.CLIENT)
+   public static final class Game {
+      @SubscribeEvent
+      public static void tick(TickEvent.ClientTickEvent e) {
+         Minecraft mc = Minecraft.getInstance();
+         if (e.phase != TickEvent.Phase.END) {
+            return;
+         }
+
+         if (mc.level == null) {
+            Fxs.clear();
+            PortalView.clear();
+            Mine.lasso = false;
+            return;
+         }
+
+         if (mc.isPaused()) {
+            return;
+         }
+
+         Fxs.tick();
+         Draw.tick(DRAW.isDown());
+         while (WIPE.consumeClick()) {
+            Draw.wipe();
+         }
+
+         while (TOME.consumeClick()) {
+            mc.setScreen(new TomeScreen());
+         }
+
+         if (UNDO.isDown() && mc.screen == null) {
+            if (++undo == 12) {
+               dismiss(true);
+               undone = true;
+            }
+         } else {
+            if (undo > 0 && !undone) {
+               dismiss(false);
+            }
+
+            undo = 0;
+            undone = false;
+         }
+
+         while (UNDO.consumeClick()) {
+            if (undo == 0) {
+               dismiss(false);
+            }
+         }
+      }
+
+      private static void dismiss(boolean all) {
+         CompoundTag t = new CompoundTag();
+         t.putBoolean("todas", all);
+         Net.toServer("desfazer", t);
+      }
+
+      @SubscribeEvent(priority = EventPriority.HIGH)
+      public static void mouse(InputEvent.MouseButton.Pre e) {
+         if (Minecraft.getInstance().screen != null) {
+            return;
+         }
+
+         if (Draw.mouse(e.getButton(), e.getAction())) {
+            e.setCanceled(true);
+         } else if (Mine.lasso && e.getButton() == 0) {
+            if (e.getAction() == 1) {
+               lasso(1, 0);
+            }
+
+            e.setCanceled(true);
+         }
+      }
+
+      @SubscribeEvent
+      public static void scroll(InputEvent.MouseScrollingEvent e) {
+         if (Mine.lasso && Minecraft.getInstance().screen == null) {
+            lasso(0, e.getScrollDelta());
+            e.setCanceled(true);
+         }
+      }
+
+      @SubscribeEvent
+      public static void frame(TickEvent.RenderTickEvent e) {
+         if (e.phase == TickEvent.Phase.START && Minecraft.getInstance().player != null) {
+            Draw.sample(e.renderTickTime);
+         }
+      }
+
+      @SubscribeEvent
+      public static void world(RenderLevelStageEvent e) {
+         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+            Fxs.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
+            Draw.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
+         }
+      }
+
+      @SubscribeEvent
+      public static void shake(ViewportEvent.ComputeCameraAngles e) {
+         double k = Fxs.shake;
+         if (k > 0.01) {
+            double t = Fxs.time((float)e.getPartialTick()) * 31;
+            e.setPitch(e.getPitch() + (float)(Math.sin(t * 1.3) * k * 1.7));
+            e.setYaw(e.getYaw() + (float)(Math.sin(t * 1.7 + 2) * k * 1.4));
+            e.setRoll(e.getRoll() + (float)(Math.sin(t * 1.1 + 4) * k * 1.6));
+         }
+      }
+
+      @SubscribeEvent
+      public static void leave(ClientPlayerNetworkEvent.LoggingOut e) {
+         Fxs.clear();
+         PortalView.clear();
+         Mine.lasso = false;
+      }
+   }
+
+   static InputConstants.Key key(KeyMapping k) {
+      return k.getKey();
+   }
+}

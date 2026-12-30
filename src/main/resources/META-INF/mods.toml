@@ -4,12 +4,12 @@ license="MIT"
 
 [[mods]]
 modId="glyphmagic"
-version="3.0.0"
+version="4.0.0"
 displayName="Glyph Magic"
 authors="Meln"
 credits="Based on Drawn Magic (Glyphcast) by ZombieFighter, continued with permission."
 logoFile="logo.png"
-description='''Solte a mão, trace um glifo no ar e conjure uma magia. Aperte K para abrir o Tomo de Magias.'''
+description='''Segure R, risque o ar e solte: a magia sai. Oito runas simples, 164 magias. Aperte K para abrir o Tomo.'''
 
 [[dependencies.glyphmagic]]
 modId="forge"

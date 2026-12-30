@@ -1,0 +1,165 @@
+# id|forma|carga|nome|descricao
+F|F||Bola de Fogo|Lança uma bola de fogo que explode e deixa tudo queimando.
+G|G||Lanças de Gelo|Dispara cinco lanças de gelo em leque. Acertar várias congela o alvo.
+R|R||Relâmpago|Um raio instantâneo no alvo, que ainda pula para mais dois inimigos.
+V|V||Lâmina de Vento|Um corte que voa exatamente no ângulo do risco que você desenhou e atravessa todo mundo.
+T|T||Pedregulho|Arranca um pedaço do chão e arremessa.
+L|L||Cura|Cura você (ou o aliado na mira) e queima mortos-vivos por perto.
+S|S||Dreno Sombrio|Prende o alvo num fio de sombra e passa a vida dele para você.
+A|A||Laço Telecinético|Enlaça uma criatura e deixa você balançar ela no ar como se não pesasse nada. Roda do mouse: puxar ou afastar. Botão esquerdo: arremessar. Tecla de desenhar: soltar. Bater com ela na parede ou nos outros machuca.
+FF|FF||Dragão de Fogo|Um dragão de chamas serpenteia até o inimigo mais próximo da mira, atravessa quem estiver no caminho e explode.
+FG|FG||Choque Térmico|Fogo e gelo giram juntos e explodem em vapor escaldante, que cega quem sobra.
+FR|FR||Plasma|Um jato contínuo que segue a sua mira por três segundos.
+FV|FV||Tornado de Fogo|Um tornado em chamas anda para a frente puxando e queimando tudo.
+FT|FT||Erupção|Gêiseres de lava estouram embaixo dos inimigos na mira, um atrás do outro.
+FL|FL||Raio Solar|Um segundo carregando, e um feixe enorme atravessa tudo na sua frente.
+FS|FS||Fogo-Fátuo|Seis chamas fantasmas rodam em volta de você e caçam quem chegar perto. Cada acerto cura um pouco.
+FA|FA||Meteoros|Portais se abrem no céu e despejam meteoros na mira.
+GG|GG||Lança Glacial|Uma lança gigante de gelo que atravessa todo mundo, congela e faz brotar cristais onde cai.
+GR|GR||Cristal de Tesla|Planta um cristal que dá choque sozinho em todo inimigo perto dele.
+GV|GV||Nevasca|Uma tempestade de neve que congela aos poucos quem fica dentro.
+GT|GT||Presas Glaciais|Uma fileira de presas de gelo rasga o chão à sua frente.
+GL|GL||Espelho|Uma redoma que devolve flechas, magias e golpes para quem atacou.
+GS|GS||Tempo Parado|O tempo para numa redoma. O dano que os inimigos levarem lá dentro cai todo de uma vez no final.
+GA|GA||Arsenal de Gelo|Oito espadas de gelo aparecem atrás de você e disparam, uma por uma, para onde você olhar.
+RR|RR||Trovão|Um raio enorme desce do céu na mira, seguido de cinco menores nos inimigos em volta.
+RV|RV||Olho da Tempestade|Uma tempestade gira em volta de você: empurra os inimigos e solta raios em quem insiste.
+RT|RT||Canhão Magnético|Um bloco do chão vira bala e atravessa tudo numa linha.
+RL|RL||Passo Relâmpago|Você vira raio, atravessa os inimigos e aparece onde estava mirando.
+RS|RS||Fio da Alma|Liga até seis inimigos: o dano que um leva, todos levam.
+RA|RA||Retrocesso|Volta cinco segundos no tempo: lugar, vida e o que estava em volta.
+VV|VV||Corte Cruzado|Dois cortes gigantes, um em cada ângulo que você riscou, voando juntos.
+VT|VT||Cinturão de Rochas|Pedras rodam em volta de você, protegem e depois voam para a mira.
+VL|VL||Asas de Luz|Asas de verdade: você voa por trinta segundos.
+VS|VS||Eco|Deixa uma sombra sua no lugar. Ela repete tudo o que você conjurar por vinte e cinco segundos.
+VA|VA||Portal|Abre uma passagem para onde você escolher: qualquer distância, qualquer dimensão. Dá para ver o outro lado antes de entrar.
+TT|TT||Punho Titânico|Um punho de pedra do tamanho de uma casa sobe embaixo do alvo e manda ele para o céu.
+TL|TL||Guardião de Luz|Um golem de luz luta ao seu lado por quarenta segundos.
+TS|TS||Mãos do Abismo|Mãos de sombra saem do chão, agarram os inimigos e puxam eles para baixo.
+TA|TA||Domínio|Dentro da sua redoma, magia não gasta mana, os inimigos ficam lentos e a própria redoma ataca eles.
+LL|LL||Coluna Sagrada|Uma coluna de luz desce na mira: fere os inimigos e cura os aliados dentro dela.
+LS|LS||Troca de Destino|Você e o alvo trocam de lugar e de vida.
+LA|LA||Chuva de Estrelas|Vinte e quatro estrelas caem do céu, cada uma atrás de um inimigo.
+SS|SS||Possessão|Você entra na criatura da mira e passa a controlar ela. Anda, pula e ataca com o que ela tiver. Agache para sair. Seu corpo fica para trás, desprotegido.
+SA|SA||Buraco Negro|Engole tudo em volta, dobra a luz e termina num colapso.
+AA|AA||Gravidade Zero|Tudo em volta da mira flutua por alguns segundos e depois é esmagado contra o chão.
+FFF|FFF||Sol|Você cria um sol em miniatura no céu. Ele cresce, queima tudo embaixo e cai numa supernova.
+FFG|FF|G|Dragão de Duas Chamas|
+FFR|FF|R|Dragão do Trovão|
+FFV|FF|V|Dragão do Vendaval|
+FFT|FF|T|Dragão de Magma|
+FFL|FF|L|Fênix|
+FFS|FF|S|Dragão do Inferno|
+FFA|FF|A|Dragão Cósmico|
+FGG|GG|F|Lança do Degelo|
+FGR|GR|F|Cristal Vulcânico|
+FGV|GV|F|Nevasca de Cinzas|
+FGT|GT|F|Presas de Obsidiana|
+FGL|FL|G|Raio Prismático|
+FGS|FS|G|Fogo-Fátuo Gelado|
+FGA|GA|F|Arsenal de Gelo e Fogo|
+FRR|RR|F|Trovão em Chamas|
+FRV|FV|R|Tornado de Plasma|
+FRT|RT|F|Canhão de Magma|
+FRL|FR|L|Plasma Estelar|
+FRS|FS|R|Almas Elétricas|
+FRA|FA|R|Meteoros Elétricos|
+FVV|VV|F|Cruz Flamejante|
+FVT|FT|V|Erupção Ciclônica|
+FVL|FV|L|Tornado Solar|
+FVS|FV|S|Tornado Infernal|
+FVA|FA|V|Cometa|
+FTT|TT|F|Punho Vulcânico|
+FTL|FL|T|Raio do Titã|
+FTS|FT|S|Boca do Inferno|
+FTA|FA|T|Extinção|
+FLL|LL|F|Coluna Solar|
+FLS|FL|S|Eclipse Solar|
+FLA|LA|F|Estrelas Cadentes|
+FSS|SS|F|Possessão Infernal|
+FSA|SA|F|Quasar|
+FAA|AA|F|Órbita de Fogo|
+GGG|GGG||Zero Absoluto|Uma onda de frio sai de você e congela tudo em volta. No fim, todo o gelo se estilhaça de uma vez.
+GGR|GG|R|Lança Eletrizada|
+GGV|GG|V|Lança do Norte|
+GGT|GG|T|Presa do Mamute|
+GGL|GG|L|Lança da Aurora|
+GGS|GG|S|Lança da Noite Polar|
+GGA|GG|A|Lança Estelar|
+GRR|RR|G|Trovão Congelante|
+GRV|RV|G|Tempestade de Granizo|
+GRT|GT|R|Presas Elétricas|
+GRL|GR|L|Cristal de Luz|
+GRS|RS|G|Fio do Inverno|
+GRA|GA|R|Arsenal do Trovão|
+GVV|VV|G|Cruz Gélida|
+GVT|GV|T|Avalanche|
+GVL|GV|L|Aurora Boreal|
+GVS|GV|S|Inverno Eterno|
+GVA|GA|V|Arsenal do Norte|
+GTT|TT|G|Punho do Iceberg|
+GTL|GT|L|Jardim de Cristal|
+GTS|TS|G|Mãos Congeladas|
+GTA|TA|G|Domínio Glacial|
+GLL|LL|G|Coluna de Cristal|
+GLS|GS|L|Instante Eterno|
+GLA|LA|G|Chuva de Cristais|
+GSS|SS|G|Possessão Gélida|
+GSA|SA|G|Vazio Absoluto|
+GAA|AA|G|Órbita Congelada|
+RRR|RRR||Ira dos Céus|O céu escurece na mira e dezenas de raios caçam os inimigos por oito segundos.
+RRV|RR|V|Trovão do Furacão|
+RRT|RR|T|Martelo do Trovão|
+RRL|RR|L|Trovão Divino|
+RRS|RR|S|Trovão Negro|
+RRA|RR|A|Trovão Dimensional|
+RVV|VV|R|Cruz Elétrica|
+RVT|VT|R|Cinturão Magnético|
+RVL|RV|L|Tempestade Sagrada|
+RVS|RV|S|Tempestade Negra|
+RVA|RV|A|Tempestade Dimensional|
+RTT|TT|R|Punho Trovejante|
+RTL|RT|L|Canhão da Aurora|
+RTS|RS|T|Correntes da Terra|
+RTA|RT|A|Canhão Gravitacional|
+RLL|LL|R|Coluna da Tempestade|
+RLS|RS|L|Fio do Destino|
+RLA|LA|R|Constelação Elétrica|
+RSS|SS|R|Possessão Elétrica|
+RSA|SA|R|Pulsar|
+RAA|AA|R|Órbita Elétrica|
+VVV|VVV||Mil Cortes|Os seus três riscos se repetem dezenas de vezes em volta da mira, fatiando tudo.
+VVT|VV|T|Cruz Sísmica|
+VVL|VV|L|Cruz Sagrada|
+VVS|VV|S|Cruz Sombria|
+VVA|VV|A|Cruz do Vazio|
+VTT|TT|V|Punho do Ciclone|
+VTL|VT|L|Cinturão Solar|
+VTS|TS|V|Mãos do Vendaval|
+VTA|TA|V|Domínio dos Ventos|
+VLL|LL|V|Coluna Ascendente|
+VLS|VS|L|Eco Angelical|
+VLA|LA|V|Tempestade Estelar|
+VSS|SS|V|Possessão do Vento|
+VSA|SA|V|Olho do Vazio|
+VAA|AA|V|Órbita do Furacão|
+TTT|TTT||Terremoto|O chão se parte em ondas a partir de você e joga todo mundo para cima.
+TTL|TT|L|Punho do Colosso|
+TTS|TT|S|Garra do Abismo|
+TTA|TT|A|Punho Gravitacional|
+TLL|LL|T|Pilar do Mundo|
+TLS|TL|S|Guardião Caído|
+TLA|TA|L|Domínio Sagrado|
+TSS|SS|T|Possessão do Golem|
+TSA|SA|T|Devorador de Mundos|
+TAA|AA|T|Órbita de Pedra|
+LLL|LLL||Julgamento Divino|Uma espada de luz colossal cai do céu na mira.
+LLS|LL|S|Coluna do Eclipse|
+LLA|LL|A|Coluna Celestial|
+LSS|SS|L|Possessão Angelical|
+LSA|SA|L|Colapso Estelar|
+LAA|AA|L|Órbita Lunar|
+SSS|SSS||Exército de Sombras|As criaturas em volta ganham cópias de sombra que lutam por você durante quarenta segundos.
+SSA|SS|A|Possessão Astral|
+SAA|AA|S|Órbita Sombria|
+AAA|AAA||Lua Caída|Arranca o chão, junta tudo e todos numa lua no céu e derruba ela.

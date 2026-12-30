@@ -1,0 +1,170 @@
+package com.avisnetwork.glyphmagic.client;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
+
+/** Pincel do mod: liga o shader das magias, junta quadrados e desenha. */
+public final class Shade {
+   public static final int FIRE = 0, ICE = 1, BOLT_ORB = 2, SHADOW = 3, ARCANE = 4, LIGHT = 5, SUN = 6, HOLE = 7, CIRCLE = 8, SHOCK = 9, DOME = 10, BEAM = 11, BOLT = 12, SLASH = 13,
+      ROPE = 14, SMOKE = 15, WHIRL = 16, PILLAR = 17, PORTAL = 18, DOT = 19, FLAKE = 20, CRYSTAL = 21, TENDRIL = 22, GHOST = 23;
+   static ShaderInstance shader;
+   private static BufferBuilder buf;
+   private static Matrix4f mat = new Matrix4f();
+   static float r = 1, g = 1, b = 1, a = 1;
+   private static RenderTarget copy;
+   /** Onde esta a camera e para onde aponta, para virar os quadrados de frente. */
+   static Vec3 cam = Vec3.ZERO, right = new Vec3(1, 0, 0), up = new Vec3(0, 1, 0);
+
+   private Shade() {
+   }
+
+   static boolean ready() {
+      return shader != null;
+   }
+
+   static void on() {
+      RenderSystem.enableBlend();
+      RenderSystem.disableCull();
+      RenderSystem.setShader(() -> shader);
+      RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+   }
+
+   static void off() {
+      RenderSystem.enableCull();
+      RenderSystem.defaultBlendFunc();
+      RenderSystem.disableBlend();
+      RenderSystem.setShaderColor(1, 1, 1, 1);
+   }
+
+   static void matrix(Matrix4f m) {
+      mat = m;
+   }
+
+   private static void f(String n, float v) {
+      shader.safeGetUniform(n).set(v);
+   }
+
+   static void begin(int mode, double time, double seed, double age, double fade, int c1, int c2, double p0, double p1, double p2, double p3) {
+      f("FxMode", mode);
+      f("FxTime", (float)time);
+      f("FxSeed", (float)seed);
+      f("FxAge", (float)Math.max(0, Math.min(1, age)));
+      f("FxFade", (float)Math.max(0, Math.min(1, fade)));
+      shader.safeGetUniform("FxC1").set((c1 >> 16 & 255) / 255F, (c1 >> 8 & 255) / 255F, (c1 & 255) / 255F);
+      shader.safeGetUniform("FxC2").set((c2 >> 16 & 255) / 255F, (c2 >> 8 & 255) / 255F, (c2 & 255) / 255F);
+      shader.safeGetUniform("FxP").set((float)p0, (float)p1, (float)p2, (float)p3);
+      RenderTarget t = Minecraft.getInstance().getMainRenderTarget();
+      shader.safeGetUniform("FxScreen").set((float)t.width, (float)t.height);
+      buf = Tesselator.getInstance().getBuilder();
+      buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+      tint(1, 1, 1, 1);
+   }
+
+   static void begin(int mode, double time, double seed, double age, double fade, int c1, int c2) {
+      begin(mode, time, seed, age, fade, c1, c2, 0, 0, 0, 0);
+   }
+
+   static void end() {
+      RenderSystem.setShader(() -> shader);
+      BufferUploader.drawWithShader(buf.end());
+   }
+
+   static void tint(double x, double y, double z, double w) {
+      r = (float)x;
+      g = (float)y;
+      b = (float)z;
+      a = (float)w;
+   }
+
+   static void tint(int c, double w) {
+      tint((c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0, w);
+   }
+
+   /** Ponto no mundo. */
+   static void v(Vec3 p, double u, double w) {
+      buf.vertex(mat, (float)(p.x - cam.x), (float)(p.y - cam.y), (float)(p.z - cam.z)).uv((float)u, (float)w).color(r, g, b, a).endVertex();
+   }
+
+   /** Ponto direto na tela ou no item, sem descontar a camera. */
+   static void raw(double x, double y, double z, double u, double w) {
+      buf.vertex(mat, (float)x, (float)y, (float)z).uv((float)u, (float)w).color(r, g, b, a).endVertex();
+   }
+
+   static void quad(Vec3 at, Vec3 x, Vec3 y, double u0, double w0, double u1, double w1) {
+      v(at.subtract(x).subtract(y), u0, w0);
+      v(at.add(x).subtract(y), u1, w0);
+      v(at.add(x).add(y), u1, w1);
+      v(at.subtract(x).add(y), u0, w1);
+   }
+
+   static void board(Vec3 at, double half) {
+      quad(at, right.scale(half), up.scale(half), -1, -1, 1, 1);
+   }
+
+   /** Quadrado com a frente virada para n. */
+   static void plane(Vec3 at, Vec3 n, double half) {
+      Vec3 x = side(n), y = x.cross(n).normalize();
+      quad(at, x.scale(half), y.scale(half), -1, -1, 1, 1);
+   }
+
+   static Vec3 side(Vec3 n) {
+      Vec3 x = n.cross(new Vec3(0, 1, 0));
+      return x.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : x.normalize();
+   }
+
+   /** Fita que acompanha os pontos e fica sempre de frente para a camera. */
+   static void ribbon(List<Vec3> pts, double w0, double w1, double u0, double perBlock) {
+      double u = u0;
+      Vec3 lastA = null, lastB = null;
+      double lu = u;
+      for (int i = 0; i < pts.size(); i++) {
+         Vec3 p = pts.get(i);
+         Vec3 d = pts.get(Math.min(pts.size() - 1, i + 1)).subtract(pts.get(Math.max(0, i - 1)));
+         Vec3 s = d.cross(cam.subtract(p));
+         s = s.lengthSqr() < 1.0E-8 ? up : s.normalize();
+         double w = w0 + (w1 - w0) * i / Math.max(1, pts.size() - 1);
+         Vec3 A = p.subtract(s.scale(w)), B = p.add(s.scale(w));
+         if (lastA != null) {
+            u += pts.get(i - 1).distanceTo(p) * perBlock;
+            v(lastA, lu, -1);
+            v(lastB, lu, 1);
+            v(B, u, 1);
+            v(A, u, -1);
+         }
+
+         lastA = A;
+         lastB = B;
+         lu = u;
+      }
+   }
+
+   /** Guarda uma copia da tela para o buraco negro e as ondas dobrarem. */
+   static void copyScreen() {
+      RenderTarget m = Minecraft.getInstance().getMainRenderTarget();
+      if (copy == null) {
+         copy = new TextureTarget(m.width, m.height, false, Minecraft.ON_OSX);
+      } else if (copy.width != m.width || copy.height != m.height) {
+         copy.resize(m.width, m.height, Minecraft.ON_OSX);
+      }
+
+      GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, m.frameBufferId);
+      GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
+      GlStateManager._glBlitFrameBuffer(0, 0, m.width, m.height, 0, 0, copy.width, copy.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+      m.bindWrite(false);
+      RenderSystem.setShaderTexture(0, copy.getColorTextureId());
+   }
+}
