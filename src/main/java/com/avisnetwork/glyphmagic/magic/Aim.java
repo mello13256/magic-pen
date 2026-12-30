@@ -43,6 +43,10 @@ final class Aim {
 
    /** O alvo na mira ou, se nao houver, o mais perto do ponto mirado. */
    static LivingEntity target(MagicCast c, double slack) {
+      if (c.target != null && c.canAffect(c.target)) {
+         return c.target;
+      }
+
       HitResult hit = SpellCaster.raycast(c.caster, c.level, c.look, 40.0);
       if (hit instanceof EntityHitResult e && e.getEntity() instanceof LivingEntity l && c.canAffect(l)) {
          return l;

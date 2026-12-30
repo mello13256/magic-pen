@@ -113,6 +113,7 @@ final class Cores {
          }
          case FIO -> {
             LivingEntity first = Aim.target(c, 6.0);
+            c.target = first;
             if (first == null) {
                miss(c);
             } else {

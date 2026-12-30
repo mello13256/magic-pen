@@ -17,6 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** Recebe os pedidos, cobra a espera e toca os feiticos ativos a cada tick. */
@@ -78,23 +79,29 @@ public final class MagicEngine {
       }
 
       if (!Traps.absorb(player, formula, power)) {
-         launch(player, level, formula, look, power);
-         Echoes.onCast(player, level, formula, look, power);
+         Vec3 at = formula.core().onCaster() ? player.position() : Aim.point(player, level, look, 40.0);
+         MagicCast c = launchAt(player, level, formula, at, look, power, null);
+         Echoes.onCast(player, level, formula, at, look, power, c == null ? null : c.target);
       }
-   }
-
-   static void launch(ServerPlayer caster, ServerLevel level, Formula formula, Vec3 look, float power) {
-      Vec3 at = formula.core().onCaster() ? caster.position() : Aim.point(caster, level, look, 40.0);
-      launchAt(caster, level, formula, at, look, power);
    }
 
    static void launchAt(ServerPlayer caster, ServerLevel level, Formula formula, Vec3 at, Vec3 look, float power) {
+      launchAt(caster, level, formula, at, look, power, null);
+   }
+
+   /** Com um alvo indicado (nas repeticoes), o feitico persegue esse alvo em vez de mirar de novo. */
+   static MagicCast launchAt(ServerPlayer caster, ServerLevel level, Formula formula, Vec3 at, Vec3 look, float power, LivingEntity prey) {
       if (formula.has(Spell.ARMADILHA)) {
          Traps.place(caster, level, at, formula.without(Spell.ARMADILHA), power);
-         return;
+         return null;
       }
 
       MagicCast c = new MagicCast(caster, level, formula, at, look, power);
+      if (prey != null && prey.level() == level && c.canAffect(prey)) {
+         c.target = prey;
+         c.pos = prey.position();
+      }
+
       guard(c, () -> {
          Cores.prepare(c);
          Infusions.start(c);
@@ -104,6 +111,7 @@ public final class MagicEngine {
             ACTIVE.add(c);
          }
       });
+      return c;
    }
 
    /** Roda algo por alguns ticks, fora do ciclo de um feitico. */

@@ -175,7 +175,7 @@ final class Infusions {
             if (!c.caster.hasDisconnected() && c.caster.level() == c.level) {
                Vec3 at = c.core().onCaster() ? c.caster.position() : c.core() == Spell.SINGULARIDADE ? c.pos.add(0.0, -2.2, 0.0) : c.pos;
                Fx.sphere(c.level, at.add(0.0, 1.0, 0.0), 1.5, Spell.ECO.color(), 16);
-               MagicEngine.launchAt(c.caster, c.level, c.formula.without(Spell.ECO), at, c.look, c.power * 0.6F);
+               MagicEngine.launchAt(c.caster, c.level, c.formula.without(Spell.ECO), at, c.look, c.power * 0.6F, c.target);
             }
          });
       }

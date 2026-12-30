@@ -183,19 +183,8 @@ public final class AutoTest {
             v[0] = m[0].position();
             cast(Spell.PUNHO);
          });
-         for (int t = 0; t < 40; t++) {
-            int tt = t;
-            step(1, () -> {
-               if (tt == 14) {
-                  f[0] = m[0].getHealth();
-               }
-
-               if (tt % 3 == 0) {
-                  GlyphMagic.LOGGER.info("AUTOTESTE eco t={} vida={} pos={} saiu de {} fx={}", tt, m[0].getHealth(), m[0].position(), v[0], all().stream().filter(e -> e.getType() == EntityType.BLOCK_DISPLAY).findFirst().map(Entity::position).orElse(null));
-               }
-            });
-         }
-
+         step(14, () -> {});
+         step(26, () -> f[0] = m[0].getHealth());
          check("Eco repete", () -> f[0] < 70.0F && m[0].getHealth() < f[0] - 3.0F);
       }
 
