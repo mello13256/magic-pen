@@ -89,6 +89,21 @@ final class Script {
       release(e, 1.7);
       e.cam = move(e, 7, -1.9, 1.5, -2.9, 0.4, 2.1, 8, -3.4, 1.6, -5.2, 0, 3.0, 14, 66, 72);
 
+      Clip b = field(l, "a3b_dragao", 5, 12950);
+      mage(b, 0, -16, t -> aimAt(b, 0, 1.0, 40));
+      foes(b, 9, 21, 25, 5);
+      b.cue(0.3, () -> cast(b, Director.me(), "FF", 0, 1, 24));
+      b.cam = (t, s) -> {
+         double z = -12 + Math.max(0, t - 0.45) * 21;
+         set(b, s, -8.5, 1.6, 0 + t * 3, 0, 3.0, Math.min(22, z), 74);
+      };
+
+      Clip r = field(l, "b_FR", 5, 13200);
+      mage(r, 0, 0, t -> new double[]{-24 + 48 * ease((t - 0.7) / 2.4), 3});
+      foes(r, 11, 11, 14, 6, false);
+      r.cue(0.3, () -> cast(r, Director.me(), "FR", -5, 1, 12));
+      r.cam = move(r, 5, 2.6, 2.4, -3.4, -0.5, 1.6, 8, 2.0, 2.3, -3.0, 0.5, 1.6, 8, 68, 68);
+
       Clip f = field(l, "a4_sol", 9, 13050);
       mage(f, 0, 0, t -> aimAt(f, 0, 1.0, 24));
       foes(f, 14, 18, 30, 8);
@@ -144,7 +159,7 @@ final class Script {
       Runnable old = c.setup;
       c.setup = () -> {
          old.run();
-         Mob cow = EntityType.COW.create(Director.me().serverLevel());
+         Mob cow = EntityType.PIG.create(Director.me().serverLevel());
          put(c, cow, 0, 7);
          calm(cow, 400);
       };
@@ -425,6 +440,17 @@ final class Script {
       p.xRotO = pitch;
       p.yHeadRot = p.yHeadRotO = yaw;
       p.yBodyRot = p.yBodyRotO = yaw;
+      Vec3 at = p.position();
+      boolean fly = p.getAbilities().flying;
+      Director.server(() -> { // com a camera solta o cliente nao avisa o servidor para onde o mago olha
+         ServerPlayer s = Director.me();
+         s.setYRot(yaw);
+         s.setXRot(pitch);
+         s.setYHeadRot(yaw);
+         if (fly) {
+            s.setPos(at.x, at.y, at.z);
+         }
+      });
    }
 
    private static void mage(Clip c, double x, double z, Path look) {
