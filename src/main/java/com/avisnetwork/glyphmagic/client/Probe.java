@@ -28,6 +28,39 @@ public final class Probe {
       Draw.read(m);
    }
 
+   private static double sofar;
+
+   /** Risca ate a fracao q do i-esimo desenho, saindo do olho dado. */
+   public static void stroke(int i, String key, double q, Vec3 eye, float yaw, float pitch, double size) {
+      Draw.hold = true;
+      Draw.active = true;
+      if (Draw.MARKS.size() <= i) {
+         Draw.MARKS.add(new Draw.Mark());
+         sofar = 0;
+      }
+
+      Draw.Mark m = Draw.MARKS.get(i);
+      if (m.done) {
+         return;
+      }
+
+      for (double k = sofar; k <= q + 1.0E-9; k += 0.01) {
+         double[] p = point(key, k);
+         Draw.add(m, yaw + (float)(p[0] * size), pitch + (float)(p[1] * size), eye);
+         sofar = k + 0.01;
+      }
+
+      if (q >= 1) {
+         m.done = true;
+         Draw.read(m);
+      }
+   }
+
+   /** Solta a tecla: conjura de verdade, com os riscos feitos. */
+   public static void cast() {
+      Draw.hold = false;
+   }
+
    // ---- para filmar: a mao do jogador, quadro a quadro ----
 
    public static void key(boolean down) {

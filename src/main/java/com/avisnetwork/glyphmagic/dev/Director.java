@@ -77,6 +77,9 @@ public final class Director {
       final TreeMap<Integer, Runnable> cues = new TreeMap<>();
       Runnable each = () -> {
       };
+      /** Mexe no terreno antes de a cena carregar (uma vez por lugar). */
+      Runnable land = () -> {
+      };
       Cam cam;
 
       /** Coordenadas da cena (direita, cima, frente) para o mundo. */
@@ -121,6 +124,11 @@ public final class Director {
 
    static void server(Runnable r) {
       Minecraft.getInstance().getSingleplayerServer().execute(r);
+   }
+
+   /** Segundos desde o primeiro quadro da cena. */
+   static double sec() {
+      return state == 6 ? frame / FPS : 0;
    }
 
    static ServerPlayer me() {
@@ -170,6 +178,20 @@ public final class Director {
 
          PLACES.put("inicio", l.getSharedSpawnPos());
          Script.write(CLIPS, MODE);
+         int parts = Integer.parseInt(System.getenv().getOrDefault("TRAILER_N", "1")), part = Integer.parseInt(System.getenv().getOrDefault("TRAILER_I", "0"));
+         double all = 0, sum = 0;
+         for (Clip c : CLIPS) {
+            all += c.frames + 90;
+         }
+
+         for (Clip c : new ArrayList<>(CLIPS)) {
+            if ((int)(sum / all * parts) != part) {
+               CLIPS.remove(c);
+            }
+
+            sum += c.frames + 90;
+         }
+
          log("cenas " + CLIPS.size());
          state = 1;
       });
@@ -295,6 +317,12 @@ public final class Director {
                Clip c = clip;
                server(() -> {
                   ground(c);
+                  try {
+                     c.land.run();
+                  } catch (RuntimeException x) {
+                     GlyphMagic.LOGGER.error("TRAILER erro no terreno", x);
+                  }
+
                   state = 21;
                });
                log(clip.name + " mundo carregado em " + (int)took + "s");
