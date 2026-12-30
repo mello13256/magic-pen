@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -20,15 +20,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.1.1
-      - name: Traduzir nomes internos do Forge
-        run: |
-          python3 ferramentas/nomes.py
-          if ! git diff --quiet; then
-            git config user.name github-actions
-            git config user.email github-actions@users.noreply.github.com
-            git commit -aqm "chore: nomes oficiais do Minecraft no codigo recuperado"
-            git push
-          fi
       - name: Compilar o mod
         run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4

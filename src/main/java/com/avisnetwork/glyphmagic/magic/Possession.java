@@ -183,7 +183,7 @@ public final class Possession {
    }
 
    private static boolean jumping(ServerPlayer p) {
-      return net.minecraftforge.fml.util.ObfuscationReflectionHelper.<Boolean, LivingEntity>getPrivateValue(LivingEntity.class, p, "jumping") == Boolean.TRUE;
+      return net.minecraftforge.fml.util.ObfuscationReflectionHelper.<Boolean, LivingEntity>getPrivateValue(LivingEntity.class, p, "f_20899_") == Boolean.TRUE;
    }
 
    private static boolean flies(Mob m) {
