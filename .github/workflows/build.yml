@@ -63,10 +63,13 @@ jobs:
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
           cp -r run-server/world run/saves/autoteste
       - name: Tirar fotos das magias no jogo
+        env:
+          MSG: ${{ github.event.head_commit.message }}
         timeout-minutes: 28
         run: |
           sudo apt-get update -qq && sudo apt-get install -yqq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
-          printf 'version:3465\nlang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:3\nrenderDistance:5\nsimulationDistance:5\nmaxFps:30\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\n' > run/options.txt
+          printf 'version:3465\nkey_key.glyphmagic.draw:key.mouse.left\nkey_key.glyphmagic.wipe:key.keyboard.v\nlang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:3\nrenderDistance:5\nsimulationDistance:5\nmaxFps:30\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\n' > run/options.txt
+          case "$MSG" in *'[rapido]'*) export RAPIDO=1;; esac
           timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste=cliente 2>&1 | tee cliente.log | grep -E 'AUTOTESTE|FOTO|Exception|at com.avisnetwork|Crash' || true
           grep -q 'AUTOTESTE cliente FIM' cliente.log
       - name: Resultado

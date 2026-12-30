@@ -91,7 +91,7 @@ final class Shots {
    }
 
    static void screens(BiConsumer<Integer, Runnable> step, Consumer<String> shot) {
-      int[][] p = {{0, 0}, {0, 2}, {1, 0}, {2, 0}, {3, 0}, {5, 0}};
+      int[][] p = {{0, 0}, {0, 2}, {1, 0}, {2, 0}, {3, 0}, {5, 0}, {6, 0}};
       TomeScreen.mixSample();
       for (int[] a : p) {
          step.accept(26, () -> {

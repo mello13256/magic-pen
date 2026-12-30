@@ -31,6 +31,8 @@ public final class Mine {
    public static boolean free = true, story, lasso;
    public static int runes = 0xFF, chapter;
    public static CompoundTag goal;
+   /** Textos de ajuda: ao desenhar, e ao usar magias como o laco. */
+   public static boolean tipsDraw = true, tipsSpell = true;
    public static final TreeSet<String> found = new TreeSet<>();
    public static final List<CompoundTag> places = new ArrayList<>();
 
@@ -56,6 +58,8 @@ public final class Mine {
       try {
          if (file().exists()) {
             CompoundTag t = NbtIo.readCompressed(file());
+            tipsDraw = !t.contains("dicasDesenho") || t.getBoolean("dicasDesenho");
+            tipsSpell = !t.contains("dicasMagia") || t.getBoolean("dicasMagia");
             CompoundTag d = t.getCompound("desenhos");
             for (String k : d.getAllKeys()) {
                DRAWINGS.put(k, points(d.getList(k, Tag.TAG_DOUBLE)));
@@ -107,6 +111,8 @@ public final class Mine {
          d.put(k, l);
       });
       t.put("desenhos", d);
+      t.putBoolean("dicasDesenho", tipsDraw);
+      t.putBoolean("dicasMagia", tipsSpell);
       ListTag l = new ListTag();
       l.addAll(PROGRAMS);
       t.put("criadas", l);

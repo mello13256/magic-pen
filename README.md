@@ -8,9 +8,9 @@ Continuação, com permissão, do Drawn Magic (Glyphcast) do ZombieFighter.
 
 | Tecla | O que faz |
 |---|---|
-| **R** (segurar) | Modo de desenho. Segure o botão esquerdo e mexa a mira para riscar. Solte R para conjurar |
-| **Botão direito** (segurando R) | Guarda a magia numa esfera no inventário |
-| **V** | Apaga os riscos |
+| **V** | Desenhar. Segure, risque com o botão esquerdo mexendo a mira e solte para conjurar. Ou toque para começar e toque de novo para conjurar |
+| **Botão direito** (desenhando) | Guarda a magia numa esfera no inventário |
+| **Z** | Apaga os riscos |
 | **G** | Desfaz a magia que você está olhando. Segurar: desfaz todas |
 | **K** | Abre o tomo |
 
@@ -19,7 +19,7 @@ Oito runas simples, um risco cada: Fogo (triângulo), Gelo (ponta), Raio (zigue-
 - Repetir a mesma runa **evolui** a magia: Bola de Fogo, Dragão de Fogo, Sol.
 - Runas diferentes **se fundem**: Sombra + Arcano = Buraco Negro.
 - Até três por magia, em qualquer ordem: **164 magias**.
-- No laço telecinético: roda do mouse puxa e afasta, botão esquerdo arremessa, R solta.
+- No laço telecinético: roda do mouse puxa e afasta, botão esquerdo arremessa, V solta.
 
 ## O que mais tem
 

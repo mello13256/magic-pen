@@ -94,7 +94,9 @@ public final class Possession {
       h.left = duration;
       c.later(4, () -> {
          if (HOSTS.get(p.getUUID()) == h) {
-            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Você está em " + mob.getDisplayName().getString() + ". Agache para sair."), true);
+            net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+            t.putString("t", "Você está em " + mob.getDisplayName().getString() + ". Agache para sair.");
+            com.avisnetwork.glyphmagic.net.Net.toPlayer(p, "dica", t);
          }
       });
       return true;

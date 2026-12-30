@@ -16,8 +16,8 @@ import net.minecraft.util.FormattedCharSequence;
 /** O tomo aberto. Seis marcadores de pagina e pronto. */
 public final class TomeScreen extends Screen {
    static final int INK = 0xFFE9E2FF, SOFT = 0xFFA89CCB, GOLD = 0xFFE8C27A;
-   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Todas", "Criar", "História"};
-   private static final int[] TAB_COLORS = {0xFFCB4F, 0xFF6A14, 0xE43FCB, 0x4FC3FF, 0x5FE0B4, 0x9A5CFF};
+   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Todas", "Criar", "História", "Config"};
+   private static final int[] TAB_COLORS = {0xFFCB4F, 0xFF6A14, 0xE43FCB, 0x4FC3FF, 0x5FE0B4, 0x9A5CFF, 0xB8C0D8};
    private static int tab, step, page;
    private static Rune rune = Rune.FOGO;
    private static final List<Rune> MIX = new ArrayList<>();
@@ -117,7 +117,8 @@ public final class TomeScreen extends Screen {
             case 1 -> this.runes();
             case 2 -> this.mix();
             case 3 -> this.all();
-            default -> StoryPages.render(this);
+            case 5 -> StoryPages.render(this);
+            default -> this.config();
          }
 
          g.pose().popPose();
@@ -239,7 +240,7 @@ public final class TomeScreen extends Screen {
 
    private void begin() {
       String[][] s = {
-         {"Desenhe no ar", "Segure " + ClientSide.name(ClientSide.DRAW) + ".\n\nAgora segure o botão esquerdo do mouse e mexa a mira: o risco fica brilhando no ar.\n\nSolte " + ClientSide.name(ClientSide.DRAW) + " e a magia sai para onde você estiver olhando."},
+         {"Desenhe no ar", "Segure " + ClientSide.name(ClientSide.DRAW) + ".\n\nAgora segure o botão esquerdo do mouse e mexa a mira: o risco fica brilhando no ar.\n\nSolte " + ClientSide.name(ClientSide.DRAW) + " e a magia sai para onde você estiver olhando.\n\nPrefere não segurar? Toque " + ClientSide.name(ClientSide.DRAW) + " para começar e toque de novo para conjurar."},
          {"Um risco, uma runa", "São só oito desenhos, e cada um é um elemento.\n\nTriângulo é fogo. Risco reto é vento. Círculo é luz.\n\nNão precisa caprichar nem fazer em ordem: chegou perto, valeu."},
          {"Repita para evoluir", "Um triângulo: Bola de Fogo.\nDois triângulos: Dragão de Fogo.\nTrês triângulos: um Sol caindo do céu.\n\nVale para as oito runas."},
          {"Misture para criar", "Sombra com Arcano dá Buraco Negro. Fogo com Vento dá um tornado em chamas.\n\nAté três runas por magia, em qualquer ordem. São 164 magias."},
@@ -487,6 +488,48 @@ public final class TomeScreen extends Screen {
       if (f != null) {
          this.detail(f, this.right());
       }
+   }
+
+   private double toggle(double x, double y, String title, String text, boolean on, Runnable flip) {
+      double w = this.inner();
+      boolean over = this.spot(x, y, w, 40, () -> {
+         flip.run();
+         Mine.save();
+         Draw.sound(SoundEvents.UI_BUTTON_CLICK.value(), 1.2F, 0.4F);
+      });
+      this.g.fill((int)x, (int)y, (int)(x + w), (int)y + 40, this.al(over ? 0x70503080 : 0x40100420));
+      int bx = (int)(x + w) - 30, by = (int)y + 6;
+      this.g.fill(bx, by, bx + 24, by + 11, this.al(on ? 0xFF3E8F72 : 0xFF3A2E54));
+      this.g.fill(on ? bx + 13 : bx + 1, by + 1, on ? bx + 23 : bx + 11, by + 10, this.al(on ? 0xFFDFFFF2 : 0xFF9A8CB8));
+      this.g.drawString(this.font, title, (int)x + 6, (int)y + 7, this.al(INK));
+      this.text(x + 6, y + 20, w - 12, text, SOFT, 0.75F);
+      return y + 45;
+   }
+
+   private void config() {
+      double x = this.left(), y = this.top(), w = this.inner(), r = this.right();
+      this.title(x, y + 2, "Config", GOLD);
+      double yy = this.toggle(x, y + 24, "Ajuda ao desenhar", "Os textos que dizem qual botão risca, conjura e guarda.", Mine.tipsDraw, () -> Mine.tipsDraw = !Mine.tipsDraw);
+      yy = this.toggle(x, yy, "Ajuda das magias", "Os textos que ensinam a usar o laço, a possessão e afins.", Mine.tipsSpell, () -> Mine.tipsSpell = !Mine.tipsSpell);
+      this.text(x, yy + 3, w, "Os quadradinhos com as runas aparecem sempre.", SOFT, 0.8F);
+      this.title(r, y + 2, "Teclas", GOLD);
+      net.minecraft.client.KeyMapping[] keys = {ClientSide.DRAW, ClientSide.WIPE, ClientSide.UNDO, ClientSide.TOME};
+      String[] what = {"Desenhar e conjurar", "Apagar os riscos", "Desfazer magia", "Abrir o tomo"};
+      for (int i = 0; i < keys.length; i++) {
+         double ky = y + 24 + i * 15;
+         String n = ClientSide.name(keys[i]);
+         this.g.drawString(this.font, what[i], (int)r, (int)ky, this.al(INK));
+         this.g.drawString(this.font, n, (int)(r + w) - this.font.width(n), (int)ky, this.al(GOLD));
+      }
+
+      this.button(r, y + 88, w, "Trocar teclas", 0x8A7AB8, () -> {
+         Minecraft mc = Minecraft.getInstance();
+         mc.setScreen(new net.minecraft.client.gui.screens.controls.KeyBindsScreen(this, mc.options));
+      });
+      double cy = this.bottom() - 40;
+      this.g.fill((int)r, (int)cy - 6, (int)(r + w), (int)cy - 5, this.al(0x80E8C27A));
+      Ui.center(this.g, "Glyph Magic, criado por Meln", r + w / 2, cy + 2, this.al(INK), (float)Math.min(1, w / this.font.width("Glyph Magic, criado por Meln")));
+      this.text(r, cy + 17, w, "A partir do Drawn Magic, de ZombieFighter, com permissão.", SOFT, 0.75F);
    }
 
    // ---- cliques ----

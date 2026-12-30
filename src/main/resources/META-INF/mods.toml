@@ -4,12 +4,12 @@ license="MIT"
 
 [[mods]]
 modId="glyphmagic"
-version="4.0.0"
+version="4.0.1"
 displayName="Glyph Magic"
 authors="Meln"
 credits="Based on Drawn Magic (Glyphcast) by ZombieFighter, continued with permission."
 logoFile="logo.png"
-description='''Segure R, risque o ar e solte: a magia sai. Oito runas simples, 164 magias. Aperte K para abrir o Tomo.'''
+description='''Segure V, risque o ar e solte: a magia sai. Oito runas simples, 164 magias. Aperte K para abrir o Tomo.'''
 
 [[dependencies.glyphmagic]]
 modId="forge"

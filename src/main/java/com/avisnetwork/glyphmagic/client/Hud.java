@@ -63,6 +63,12 @@ public final class Hud {
             announce("Runa de " + r.title, "Desenhe " + r.how, r.c1);
             Draw.sound(net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
          }
+         case "dica" -> {
+            Mine.load();
+            if (Mine.tipsSpell) {
+               Draw.say(t.getString("t"));
+            }
+         }
          case "falhou" -> Draw.say(t.getString("t"));
          case "nova" -> {
             Formula f = Formula.of(t.getString("id"));
@@ -86,6 +92,7 @@ public final class Hud {
          return;
       }
 
+      Mine.load();
       Font font = mc.font;
       double step = mc.getDeltaFrameTime();
       mana += (Mine.mana - mana) * Math.min(1, step * 0.3);
@@ -99,7 +106,7 @@ public final class Hud {
       style(g, font, w, h, step);
       if (Draw.active) {
          drawing(g, font, w, h, pt);
-      } else if (Mine.lasso) {
+      } else if (Mine.lasso && Mine.tipsSpell) {
          hint(g, font, w / 2, h / 2 + 34, "Roda: puxar e afastar   Botão esquerdo: arremessar   " + ClientSide.name(ClientSide.DRAW) + ": soltar");
       }
 
@@ -232,7 +239,10 @@ public final class Hud {
       List<Rune> l = Draw.runes();
       int y = h / 2 + 34;
       if (l.isEmpty() && Draw.program() == null) {
-         hint(g, font, w / 2, h - 74, "Segure o botão esquerdo e risque o ar com a mira");
+         if (Mine.tipsDraw) {
+            hint(g, font, w / 2, h - 74, "Segure o botão esquerdo e risque o ar com a mira");
+         }
+
          // Cola das runas, para quem ainda nao decorou.
          int n = Rune.ALL.length, x0 = w / 2 - n * 34 / 2;
          for (int i = 0; i < n; i++) {
@@ -262,6 +272,10 @@ public final class Hud {
       boolean ok = Mine.free || Mine.mana >= Draw.cost();
       Ui.center(g, name, w / 2.0, y + 26, 0xFF000000 | c, 1.25F);
       String cost = Mine.free ? "" : ok ? "   " + (int)Draw.cost() + " de mana" : "   falta mana";
-      hint(g, font, w / 2, y + 42, "Solte " + ClientSide.name(ClientSide.DRAW) + ": conjurar   Botão direito: guardar numa esfera" + cost);
+      if (Mine.tipsDraw) {
+         hint(g, font, w / 2, y + 42, (Draw.tapping() ? "Aperte " : "Solte ") + ClientSide.name(ClientSide.DRAW) + ": conjurar   Botão direito: guardar numa esfera" + cost);
+      } else if (!ok) {
+         hint(g, font, w / 2, y + 42, "Falta mana");
+      }
    }
 }

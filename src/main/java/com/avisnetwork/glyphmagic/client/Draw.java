@@ -56,12 +56,28 @@ public final class Draw {
       noteAge = 0;
    }
 
-   /** Chamado a cada tick com o estado da tecla. */
+   /** Quantos ticks a tecla esta apertada; toque curto deixa o modo ligado ate o proximo toque. */
+   private static int held;
+   private static boolean sticky;
+   /** Ja usou este aperto: espera soltar a tecla. */
+   private static boolean spent;
+   private static final int TAP = 6;
+
+   /** Chamado a cada tick com o estado da tecla. Funciona dos dois jeitos: segurar e soltar, ou tocar e tocar de novo. */
    static void tick(boolean down) {
       down |= hold;
       Minecraft mc = Minecraft.getInstance();
       boolean can = mc.player != null && mc.screen == null && !mc.player.isSpectator();
-      if (down && can && !active) {
+      if (!down) {
+         spent = false;
+      }
+
+      if (!active) {
+         if (!down || !can || spent) {
+            return;
+         }
+
+         spent = true;
          if (Mine.lasso) {
             CompoundTag t = new CompoundTag();
             t.putInt("a", 2);
@@ -70,19 +86,49 @@ public final class Draw {
          }
 
          active = true;
+         sticky = false;
+         held = 0;
          MARKS.clear();
          now = null;
          lmb = false;
          sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6F, 0.5F);
-      } else if (active && (!down || !can)) {
-         finish();
-         active = false;
-         if (can && (!runes().isEmpty() || program() != null)) {
-            send(false);
-         } else {
-            fade();
-         }
       }
+
+      // Desenhando, o clique nao bate nem usa nada, mesmo que ja viesse apertado de antes.
+      mc.options.keyAttack.setDown(false);
+      mc.options.keyUse.setDown(false);
+      if (!can) {
+         finish();
+         close(false);
+      } else if (sticky) {
+         if (down && !spent) {
+            spent = true;
+            finish();
+            close(true);
+         }
+      } else if (down) {
+         held++;
+      } else if (held <= TAP && MARKS.isEmpty() && now == null) {
+         sticky = true;
+      } else {
+         finish();
+         close(true);
+      }
+   }
+
+   private static void close(boolean cast) {
+      active = false;
+      sticky = false;
+      if (cast && (!runes().isEmpty() || program() != null)) {
+         send(false);
+      } else {
+         fade();
+      }
+   }
+
+   /** Verdadeiro quando um toque ligou o desenho e o proximo toque conjura. */
+   static boolean tapping() {
+      return sticky;
    }
 
    static boolean mouse(int button, int action) {
@@ -107,6 +153,10 @@ public final class Draw {
             if (!runes().isEmpty() || program() != null) {
                send(true);
                MARKS.clear();
+               if (sticky) {
+                  active = false;
+                  sticky = false;
+               }
             } else {
                say("Desenhe primeiro, depois guarde");
             }

@@ -29,10 +29,12 @@ import org.lwjgl.glfw.GLFW;
 
 public final class ClientSide {
    private static final String CAT = "key.categories.glyphmagic";
-   public static final KeyMapping DRAW = new KeyMapping("key.glyphmagic.draw", GLFW.GLFW_KEY_R, CAT);
-   public static final KeyMapping TOME = new KeyMapping("key.glyphmagic.tome", GLFW.GLFW_KEY_K, CAT);
-   public static final KeyMapping UNDO = new KeyMapping("key.glyphmagic.undo", GLFW.GLFW_KEY_G, CAT);
-   public static final KeyMapping WIPE = new KeyMapping("key.glyphmagic.wipe", GLFW.GLFW_KEY_V, CAT);
+   // Nomes novos de proposito: "key.glyphmagic.draw" era o botao esquerdo ate a 3.0, e o jogo guarda a tecla
+   // escolhida pelo nome. Reaproveitar o nome colocava desenhar e conjurar no mesmo botao.
+   public static final KeyMapping DRAW = new KeyMapping("key.glyphmagic.desenhar", GLFW.GLFW_KEY_V, CAT);
+   public static final KeyMapping TOME = new KeyMapping("key.glyphmagic.tomo", GLFW.GLFW_KEY_K, CAT);
+   public static final KeyMapping UNDO = new KeyMapping("key.glyphmagic.desfazer", GLFW.GLFW_KEY_G, CAT);
+   public static final KeyMapping WIPE = new KeyMapping("key.glyphmagic.limpar", GLFW.GLFW_KEY_Z, CAT);
    private static int undo;
    private static boolean undone;
 
@@ -117,6 +119,12 @@ public final class ClientSide {
          }
 
          Fxs.tick();
+         if (DRAW.getKey().getType() == InputConstants.Type.MOUSE && DRAW.getKey().getValue() < 2) { // o esquerdo risca e o direito guarda: nao podem ser a tecla de desenhar
+            mc.options.setKey(DRAW, DRAW.getDefaultKey());
+            KeyMapping.resetMapping();
+            Draw.say("Os botões do mouse já são usados no desenho. Voltei para " + name(DRAW));
+         }
+
          Draw.tick(DRAW.isDown());
          while (WIPE.consumeClick()) {
             Draw.wipe();
@@ -159,13 +167,12 @@ public final class ClientSide {
             return;
          }
 
+         // So o aperto e nosso. O soltar sempre segue para o jogo: sem ele, o ataque ficava preso ligado.
+         boolean press = e.getAction() == 1;
          if (Draw.mouse(e.getButton(), e.getAction())) {
-            e.setCanceled(true);
-         } else if (Mine.lasso && e.getButton() == 0) {
-            if (e.getAction() == 1) {
-               lasso(1, 0);
-            }
-
+            e.setCanceled(press);
+         } else if (Mine.lasso && e.getButton() == 0 && press) {
+            lasso(1, 0);
             e.setCanceled(true);
          }
       }

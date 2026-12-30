@@ -125,34 +125,7 @@ public final class ClientAutoTest {
       }
    }
 
-   /** Olha para o guardiao. */
-   private static void face() {
-      ServerPlayer p = me();
-      p.serverLevel().getEntities(Things.GUARDIAN.get(), e -> true).stream().findFirst().ifPresent(g -> {
-         Vec3 d = g.position().add(0, 1.6, 0).subtract(p.getEyePosition());
-         p.connection.teleport(p.getX(), p.getY(), p.getZ(), (float)Math.toDegrees(Math.atan2(-d.x, d.z)), (float)-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
-      });
-   }
-
-   private static void plan() {
-      step(60, () -> server(() -> {
-         MinecraftServer s = Minecraft.getInstance().getSingleplayerServer();
-         s.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, s);
-         s.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, s);
-         s.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, s);
-         me().setGameMode(GameType.CREATIVE);
-         ServerLevel l = me().serverLevel();
-         l.setDayTime(12900L);
-         floor = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
-         int y = (int)floor - 1;
-         for (int x = -13; x <= 13; x++) {
-            for (int z = 20; z <= 23; z++) {
-               for (int h = 1; h <= 3 + Math.abs(x) % 4; h++) {
-                  l.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y + h, z), (x * 7 + z * 3 + h) % 3 == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
-               }
-            }
-         }
-      }));
+   private static void long_() {
       Shots.magic(ClientAutoTest::scene);
       // dragao de longe, arsenal por tras
       step(8, () -> arena(EntityType.HUSK, 4, 6.0F));
@@ -284,6 +257,156 @@ public final class ClientAutoTest {
          arena(EntityType.HUSK, 0, 4.0F);
       }));
       step(20, () -> server(() -> me().connection.teleport(0.5, floor, 0.5, 0.0F, 4.0F)));
+   }
+
+   /** Olha para o guardiao. */
+   private static void face() {
+      ServerPlayer p = me();
+      p.serverLevel().getEntities(Things.GUARDIAN.get(), e -> true).stream().findFirst().ifPresent(g -> {
+         Vec3 d = g.position().add(0, 1.6, 0).subtract(p.getEyePosition());
+         p.connection.teleport(p.getX(), p.getY(), p.getZ(), (float)Math.toDegrees(Math.atan2(-d.x, d.z)), (float)-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+      });
+   }
+
+   private static void key(int code, int action) {
+      Minecraft mc = Minecraft.getInstance();
+      mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), code, 0, action, 0);
+   }
+
+   private static void click(int button, int action) {
+      try {
+         Minecraft mc = Minecraft.getInstance();
+         java.lang.reflect.Method m = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
+         m.setAccessible(true);
+         m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, action, 0);
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+
+   /** Risca uma linha: aperta o esquerdo, vira a cabeca aos poucos, solta. */
+   private static void stroke() {
+      step(2, () -> click(0, 1));
+      for (int i = 0; i < 9; i++) {
+         step(1, () -> {
+            var p = Minecraft.getInstance().player;
+            p.setYRot(p.getYRot() + 2.2F);
+            p.setXRot(p.getXRot() - 0.8F);
+            key(org.lwjgl.glfw.GLFW.GLFW_KEY_V, 2); // repeticao do teclado, como numa tecla segurada
+         });
+      }
+
+      step(2, () -> click(0, 0));
+   }
+
+   private static void expect(String what, java.util.function.BooleanSupplier ok) {
+      step(1, () -> GlyphMagic.LOGGER.info("AUTOTESTE {} teclas: {}", ok.getAsBoolean() ? "ok    " : "FALHOU", what));
+   }
+
+   private static boolean ground() {
+      int y = (int)floor - 1;
+      for (int x = -4; x <= 4; x++) {
+         for (int z = -4; z <= 4; z++) {
+            if (Minecraft.getInstance().level.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) {
+               return false;
+            }
+         }
+      }
+
+      return true;
+   }
+
+   private static boolean cast() {
+      boolean r = com.avisnetwork.glyphmagic.magic.Mage.of(me()).found.contains("V");
+      com.avisnetwork.glyphmagic.magic.Mage.of(me()).found.clear();
+      return r;
+   }
+
+   private static void controls() {
+      int V = org.lwjgl.glfw.GLFW.GLFW_KEY_V;
+      java.util.function.BooleanSupplier free = () -> !Minecraft.getInstance().options.keyAttack.isDown() && !Minecraft.getInstance().options.keyUse.isDown();
+      step(12, () -> arena(EntityType.HUSK, 0, 62.0F));
+      expect("tecla salva da versao antiga nao vale mais", () -> com.avisnetwork.glyphmagic.client.ClientSide.DRAW.getKey().getValue() == V);
+      step(1, ClientAutoTest::cast);
+      // segurar, riscar, soltar
+      step(10, () -> key(V, 1));
+      stroke();
+      step(12, () -> key(V, 0));
+      expect("segurar, riscar e soltar conjura", ClientAutoTest::cast);
+      expect("ataque solto depois de conjurar", free);
+      // tocar, riscar, tocar
+      step(2, () -> key(V, 1));
+      step(5, () -> key(V, 0));
+      step(2, () -> click(0, 1));
+      for (int i = 0; i < 9; i++) {
+         step(1, () -> Minecraft.getInstance().player.setYRot(Minecraft.getInstance().player.getYRot() - 2.4F));
+      }
+
+      step(3, () -> click(0, 0));
+      expect("nao conjura antes do segundo toque", () -> !cast());
+      step(2, () -> key(V, 1));
+      step(12, () -> key(V, 0));
+      expect("tocar, riscar e tocar conjura", ClientAutoTest::cast);
+      // esquerdo ja apertado quando comeca a desenhar, solto no meio
+      step(1, () -> Minecraft.getInstance().player.setXRot(-80.0F));
+      step(3, () -> click(0, 1));
+      step(4, () -> key(V, 1));
+      step(4, () -> click(0, 0));
+      step(8, () -> key(V, 0));
+      step(4, () -> Minecraft.getInstance().player.setXRot(62.0F));
+      expect("ataque nao fica preso", free);
+      step(20, () -> {
+      });
+      expect("nenhum bloco quebrou sozinho", ClientAutoTest::ground);
+      // quebrar bloco de proposito ainda funciona
+      step(4, () -> click(0, 1));
+      step(4, () -> click(0, 0));
+      expect("quebrar de proposito ainda funciona", () -> !ground());
+      // guardar na esfera
+      step(10, () -> key(V, 1));
+      stroke();
+      step(3, () -> click(1, 1));
+      step(3, () -> click(1, 0));
+      step(12, () -> key(V, 0));
+      expect("botao direito guarda a esfera", () -> me().getInventory().hasAnyMatching(i -> i.is(Things.ORB.get())));
+      // ajuda ligada e desligada
+      for (int k = 0; k < 2; k++) {
+         int q = k;
+         step(1, () -> com.avisnetwork.glyphmagic.client.Mine.tipsDraw = q == 0);
+         step(10, () -> key(V, 1));
+         shot("c_vazio_ajuda_" + (k == 0 ? "sim" : "nao"));
+         stroke();
+         shot("c_riscado_ajuda_" + (k == 0 ? "sim" : "nao"));
+         step(12, () -> key(V, 0));
+      }
+
+      step(1, () -> com.avisnetwork.glyphmagic.client.Mine.tipsDraw = true);
+   }
+
+   private static void plan() {
+      step(60, () -> server(() -> {
+         MinecraftServer s = Minecraft.getInstance().getSingleplayerServer();
+         s.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, s);
+         s.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, s);
+         s.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, s);
+         me().setGameMode(GameType.CREATIVE);
+         ServerLevel l = me().serverLevel();
+         l.setDayTime(12900L);
+         floor = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
+         int y = (int)floor - 1;
+         for (int x = -13; x <= 13; x++) {
+            for (int z = 20; z <= 23; z++) {
+               for (int h = 1; h <= 3 + Math.abs(x) % 4; h++) {
+                  l.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y + h, z), (x * 7 + z * 3 + h) % 3 == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
+               }
+            }
+         }
+      }));
+      controls();
+      if (System.getenv("RAPIDO") == null) {
+         long_();
+      }
+
       step(20, () -> Probe.screen(0));
       shot("t_lousa");
       step(20, () -> Probe.screen(1));
