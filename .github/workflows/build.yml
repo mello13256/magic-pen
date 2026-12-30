@@ -20,6 +20,7 @@ env:
 
 jobs:
   build:
+    if: "!contains(github.event.head_commit.message, '[trailer')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +48,7 @@ jobs:
           grep -q 'AUTOTESTE GERACAO FIM falhas=0' geracao.log
 
   fotos:
-    if: github.ref != 'refs/heads/main'
+    if: "github.ref != 'refs/heads/main' && !contains(github.event.head_commit.message, '[trailer')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,3 +72,47 @@ jobs:
       - name: Resultado
         if: always()
         run: pip install -q pillow && python3 ferramentas/mostrar.py
+
+  # Filma o trailer. So roda quando a mensagem do commit traz [trailer: modo largura altura partes]
+  trailer:
+    if: "contains(github.event.head_commit.message, '[trailer')"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ler o pedido
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          read -r M W H N <<< "$(grep -oE '\[trailer:[^]]*' <<< "$MSG" | head -1 | cut -d: -f2)"
+          { echo "TRAILER=$M"; echo "TRAILER_W=$W"; echo "TRAILER_H=$H"; echo "TRAILER_N=$N"; echo "TRAILER_I=${{ matrix.parte }}"; } >> "$GITHUB_ENV"
+          [ "${{ matrix.parte }}" -lt "$N" ] && echo "VAI=1" >> "$GITHUB_ENV" || true
+      - uses: actions/setup-java@v4
+        if: env.VAI
+        with: { java-version: '17', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+        if: env.VAI
+        with: { gradle-version: 8.1.1 }
+      - name: Compilar e criar o mundo
+        if: env.VAI
+        run: |
+          for i in 1 2 3 4; do gradle build && break; sleep 25; done
+          mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt
+          echo "$PROPS" | sed 's/level-type=.*/level-type=minecraft\\:normal/; $ a level-seed=20261230' > run-server/server.properties
+          gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
+          cp -r run-server/world run/saves/autoteste
+      - name: Filmar
+        if: env.VAI
+        timeout-minutes: 90
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg > /dev/null
+          printf 'version:3465\nlang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:0\nrenderDistance:10\nsimulationDistance:5\nmaxFps:260\nenableVsync:false\nao:true\ngraphicsMode:1\nbobView:false\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\nautosaveIndicator:false\n' > run/options.txt
+          xvfb-run -a -s "-screen 0 ${TRAILER_W}x${TRAILER_H}x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste=cliente 2>&1 | tee cliente.log | grep -E 'TRAILER|Exception|at com.avisnetwork|Crash' || true
+          cat run/trailer/ffmpeg.log || true
+          grep -q 'TRAILER FIM' cliente.log
+      - name: Resultado
+        if: always() && env.VAI
+        run: python3 ferramentas/mostrar_trailer.py

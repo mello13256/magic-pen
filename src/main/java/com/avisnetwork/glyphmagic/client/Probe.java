@@ -28,6 +28,43 @@ public final class Probe {
       Draw.read(m);
    }
 
+   // ---- para filmar: a mao do jogador, quadro a quadro ----
+
+   public static void key(boolean down) {
+      Draw.hold = down;
+   }
+
+   public static void button(boolean down) {
+      Draw.mouse(0, down ? 1 : 0);
+   }
+
+   public static void sample() {
+      Draw.sample(1.0F);
+   }
+
+   /** Ponto do desenho da runa em q (0..1), por comprimento. */
+   public static double[] point(String key, double q) {
+      List<double[]> l = Mine.drawing(key);
+      double len = 0;
+      for (int i = 1; i < l.size(); i++) {
+         len += Math.hypot(l.get(i)[0] - l.get(i - 1)[0], l.get(i)[1] - l.get(i - 1)[1]);
+      }
+
+      double want = Math.max(0, Math.min(1, q)) * len;
+      for (int i = 1; i < l.size(); i++) {
+         double[] a = l.get(i - 1), b = l.get(i);
+         double d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+         if (want <= d || i == l.size() - 1) {
+            double k = d < 1.0E-6 ? 0 : Math.min(1, want / d);
+            return new double[]{a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k};
+         }
+
+         want -= d;
+      }
+
+      return l.get(0);
+   }
+
    public static void stop() {
       Draw.hold = false;
       Draw.MARKS.clear();

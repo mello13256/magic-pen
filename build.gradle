@@ -20,7 +20,7 @@ minecraft {
             workingDirectory project.file('run')
             if (project.hasProperty('autoteste')) {
                 property 'glyphmagic.autoteste', 'cliente'
-                args '--quickPlaySingleplayer', 'autoteste', '--width', '960', '--height', '540'
+                args '--quickPlaySingleplayer', 'autoteste', '--width', (System.getenv('TRAILER_W') ?: '960'), '--height', (System.getenv('TRAILER_H') ?: '540')
             }
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'

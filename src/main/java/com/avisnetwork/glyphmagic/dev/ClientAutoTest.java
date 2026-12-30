@@ -38,7 +38,7 @@ import net.minecraftforge.fml.common.Mod;
 /** Joga sozinho e tira fotos (gradle runClient -Pautoteste). Nao vai para o .jar. */
 @Mod.EventBusSubscriber(modid = "glyphmagic", value = Dist.CLIENT)
 public final class ClientAutoTest {
-   private static final boolean ON = "cliente".equals(System.getProperty("glyphmagic.autoteste"));
+   private static final boolean ON = "cliente".equals(System.getProperty("glyphmagic.autoteste")) && System.getenv("TRAILER") == null;
    private static final List<Step> STEPS = new ArrayList<>();
    private static int wait = 60, menu;
    private static boolean planned;
