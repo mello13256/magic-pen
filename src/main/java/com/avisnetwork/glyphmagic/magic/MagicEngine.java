@@ -202,6 +202,7 @@ public final class MagicEngine {
       SoulLinks.clear();
       Charm.clear();
       TimeStop.clear();
+      Seals.clear();
    }
 
    private static final class Run {

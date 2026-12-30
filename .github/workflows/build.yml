@@ -34,3 +34,19 @@ jobs:
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\nlevel-name=world\nspawn-monsters=false\ndifficulty=normal\nmax-tick-time=-1\nview-distance=6\n' > run-server/server.properties
           gradle runServer -Pautoteste 2>&1 | tee servidor.log | grep -E 'AUTOTESTE|ERROR|Exception|at com.avisnetwork' || true
           grep -q 'AUTOTESTE FIM falhas=0 erros=0' servidor.log
+      - name: Tirar fotos das magias no jogo
+        timeout-minutes: 20
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
+          mkdir -p run/saves
+          cp -r run-server/world run/saves/autoteste
+          printf 'version:3465\nlang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:3\nrenderDistance:5\nsimulationDistance:5\nmaxFps:30\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\nhideGui:false\n' > run/options.txt
+          timeout 1000 xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste 2>&1 | tee cliente.log | grep -E 'AUTOTESTE|FOTO|Exception|at com.avisnetwork|Crash' || true
+          grep -q 'AUTOTESTE cliente FIM' cliente.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos
+          path: |
+            run/screenshots/*.png
+            run/crash-reports/*

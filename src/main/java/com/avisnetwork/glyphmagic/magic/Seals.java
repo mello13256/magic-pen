@@ -23,7 +23,7 @@ final class Seals {
       }
 
       boolean dome = c.core() == Spell.DOMINIO;
-      Vec3 center = c.core().onCaster() ? c.pos : dome ? c.pos : c.pos;
+      Vec3 center = c.pos;
       double r = dome ? c.radius - 0.8 : Math.max(4.0, Math.min(12.0, c.radius));
       int ticks = Math.max(80, c.duration - c.age);
       if (!dome) {
@@ -52,5 +52,9 @@ final class Seals {
             c.level.sendParticles(Particles.SPARK, wall.x, wall.y, wall.z, 10, 0.3, 0.3, 0.3, 0.1);
          }
       }, () -> HELD.remove(key));
+   }
+
+   static void clear() {
+      HELD.clear();
    }
 }
