@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '1.0.0'
+version = '3.0.0'
 group = 'com.avisnetwork.glyphmagic'
 archivesBaseName = 'glyphmagic'
 
@@ -50,18 +50,6 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
 }
 
-// Expand mods.toml placeholders
-tasks.named('processResources', ProcessResources).configure {
-    var replaceProperties = [
-            minecraft_version: '1.20.1', minecraft_version_range: '[1.20.1,1.21)',
-            forge_version: '47.2.0', forge_version_range: '[47,)',
-            loader_version_range: '[47,)',
-            mod_id: 'glyphmagic', mod_name: 'Glyph Magic',
-            mod_license: 'MIT', mod_version: version,
-            mod_authors: 'Miguel', mod_description: 'Gesture-drawn magic glyphs.'
-    ]
-    inputs.properties replaceProperties
-    filesMatching(['META-INF/mods.toml']) {
-        expand replaceProperties + [project: project]
-    }
-}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
+
+jar { manifest { attributes(['Specification-Title': 'glyphmagic', 'Implementation-Title': 'Glyph Magic', 'Implementation-Version': version]) } }

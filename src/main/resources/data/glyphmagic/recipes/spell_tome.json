@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "minecraft:book" }, { "item": "minecraft:lapis_lazuli" }, { "item": "minecraft:glowstone_dust" } ],
+  "result": { "item": "glyphmagic:spell_tome", "count": 1 }
+}
