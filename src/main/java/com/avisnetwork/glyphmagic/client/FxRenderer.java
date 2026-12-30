@@ -289,6 +289,18 @@ public final class FxRenderer {
          }
       }
 
+      // Quem conjura ve o plano de quina: laminas de luz atravessadas e a rachadura no chao mostram o corte para ele.
+      if (f.m.radius > 8.0F) {
+         for (int i = 1; i <= 7; i++) {
+            float at = len * i / 7.0F;
+            blade(d.scale(at), side, h * (0.55F + 0.45F * (float)Math.sin(Math.PI * i / 8.0)), 0.16F + 0.5F * fade, fade);
+         }
+
+         for (float y : new float[]{-1.42F, h * 0.45F, h * 0.95F}) {
+            strip(d.scale(len), side, y, 0.12F + 0.4F * fade, fade);
+         }
+      }
+
       // Largura minima, para o corte tambem aparecer visto de cima ou de frente.
       float w = 0.10F + 0.35F * fade;
       Vec3 e = d.scale(len);
@@ -300,6 +312,28 @@ public final class FxRenderer {
       white(0.0F, 0.0F, 0.0F, fade);
       white((float)e.x, 0.0F, (float)e.z, fade);
       v((float)(e.x - side.x * w), 0.0F, (float)(e.z - side.z * w), 0.0F);
+   }
+
+   private static void blade(Vec3 at, Vec3 side, float h, float w, float a) {
+      for (int k = -1; k <= 1; k += 2) {
+         float sx = (float)(side.x * w * k);
+         float sz = (float)(side.z * w * k);
+         white((float)at.x, -1.4F, (float)at.z, a);
+         white((float)at.x, h, (float)at.z, a * 0.9F);
+         v((float)at.x + sx * 0.2F, h * 1.5F, (float)at.z + sz * 0.2F, 0.0F);
+         v((float)at.x + sx, -1.4F, (float)at.z + sz, 0.0F);
+      }
+   }
+
+   private static void strip(Vec3 end, Vec3 side, float y, float w, float a) {
+      for (int k = -1; k <= 1; k += 2) {
+         float sx = (float)(side.x * w * k);
+         float sz = (float)(side.z * w * k);
+         white(0.0F, y, 0.0F, a);
+         white((float)end.x, y, (float)end.z, a);
+         v((float)end.x + sx, y, (float)end.z + sz, 0.0F);
+         v(sx, y, sz, 0.0F);
+      }
    }
 
    private static void plane(Vec3 d, float x0, float h0, float x1, float h1, float a, boolean bright) {

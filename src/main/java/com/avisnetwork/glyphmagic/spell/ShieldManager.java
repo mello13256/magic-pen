@@ -39,7 +39,7 @@ public final class ShieldManager {
       SpellCaster.sound(level, c, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.5F);
       SpellCaster.sound(level, c, Sounds.RESONATE, 1.0F, 0.8F);
 
-      for (int i = 0; i < 80; i++) {
+      for (int i = 0; i < 24; i++) {
          Vec3 d = randomUnit(level);
          level.sendParticles(
             ParticleTypes.END_ROD, c.x + d.x * 1.7, c.y + d.y * 1.7, c.z + d.z * 1.7, 1, 0.0, 0.0, 0.0, 0.0
@@ -72,7 +72,7 @@ public final class ShieldManager {
             ServerLevel level = Mc.serverLevel(player);
             Vec3 c = center(player);
             if (player.tickCount % 3 == 0) {
-               for (int i = 0; i < 4; i++) {
+               for (int i = 0; i < 1; i++) {
                   Vec3 d = randomUnit(level);
                   level.sendParticles(
                      Mc.dust(Spell.ESPELHO.color(), 0.8F),

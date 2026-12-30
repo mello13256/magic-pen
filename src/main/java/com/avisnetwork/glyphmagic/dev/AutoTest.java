@@ -245,6 +245,24 @@ public final class AutoTest {
       step(60, () -> cast(Spell.CORTE, Spell.POSSESSAO));
       check("Corte+Possessao vira os mobs", () -> m[0].getTarget() != caster);
 
+      // Recarga, no modo sobrevivencia.
+      step(2, () -> {
+         clean();
+         caster.setGameMode(GameType.SURVIVAL);
+         cast(Spell.CORTE);
+         cast(Spell.CORTE);
+         cast(Spell.PUNHO, Spell.CORTE);
+      });
+      check("Recarga segura a repeticao", () -> MagicEngine.active() == 1);
+      step(2, () -> {
+         clean();
+         cast(Spell.DOMINIO);
+         cast(Spell.CORTE);
+         cast(Spell.CORTE);
+      });
+      check("Dominio dispensa a recarga", () -> MagicEngine.active() == 3);
+      step(2, () -> caster.setGameMode(GameType.CREATIVE));
+
       step(5, () -> {
          FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.buffer());
          new CastSpellMessage(3, 5, -1, 0.9F, LOOK, Vec3.ZERO).encode(b);

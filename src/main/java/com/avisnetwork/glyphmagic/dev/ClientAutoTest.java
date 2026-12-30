@@ -66,6 +66,7 @@ public final class ClientAutoTest {
    }
 
    private static void arena(EntityType<? extends Mob> type, int n) {
+      com.avisnetwork.glyphmagic.client.FxRenderer.clear();
       server(() -> {
          ServerPlayer p = me();
          ServerLevel level = p.serverLevel();
@@ -172,6 +173,7 @@ public final class ClientAutoTest {
       step(12, () -> Platform.get().sendToServer(new CastSpellMessage(Spell.PORTAL.ordinal(), -1, -1, 0.95F, Vec3.directionFromRotation(18.0F, 38.0F), Vec3.ZERO)));
       step(2, () -> shot("03_portal"));
       scene("04_corte", 19, Spell.CORTE);
+      scene("04b_corte", 22, Spell.CORTE);
       scene("05_tempo", 25, Spell.TEMPO);
       scene("06_punho", 11, Spell.PUNHO);
       scene("07_fio", 12, Spell.FIO);

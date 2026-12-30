@@ -482,7 +482,7 @@ public class TomeScreen extends Screen {
    private void comboPickPage(GuiCtx g, int[] r, int mouseX, int mouseY) {
       int y = r[1] + 4;
       y = this.title(g, Mc.tr("screen.glyphmagic.tome.combo_title"), r, y, 1.4F) + 4;
-      y = this.paragraph(g, Mc.tr("screen.glyphmagic.tome.combo_help", GlyphKeys.SEAL.getTranslatedKeyMessage()), r[0], y, r[2], 0.9F, INK) + 5;
+      y = this.paragraph(g, Mc.tr("screen.glyphmagic.tome.combo_help", GlyphKeys.SEAL.getTranslatedKeyMessage()), r[0], y, r[2], 0.8F, INK) + 5;
       Spell[] all = Spell.values();
       int line = Math.max(6, Math.min((int)(11.5F * this.textScale), (r[1] + r[3] - y) / all.length));
       float s = Math.min(this.textScale, line / 10.5F);

@@ -91,7 +91,12 @@ public final class Possession {
       Fx.link(body, mob, c.color(), 30);
       SpellCaster.sound(c.level, mob.position(), SoundEvents.SOUL_ESCAPE, 3.0F, 0.6F);
       SpellCaster.sound(c.level, mob.position(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 0.6F, 1.4F);
-      Mc.actionBar(p, Mc.tr("message.glyphmagic.possessing", mob.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+      // O jogo mostra a mensagem dele ao montar; a nossa vem logo depois.
+      MagicEngine.later(4, () -> {
+         if (HOSTS.get(p.getUUID()) == h) {
+            Mc.actionBar(p, Mc.tr("message.glyphmagic.possessing", mob.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+         }
+      });
       return true;
    }
 

@@ -70,7 +70,7 @@ public final class MagicEngine {
       // Desenho no limite do reconhecimento = 90% da forca; desenho perfeito = 120%.
       float precision = Float.isFinite(score) ? Math.max(0.0F, Math.min(1.0F, (score - 0.8F) / 0.17F)) : 0.0F;
       float power = 0.9F + 0.3F * precision + (Cores.insideOwnDomain(player) ? 0.25F : 0.0F);
-      SpellCaster.burst(level, origin, Mc.dust(formula.color(), 1.2F), 16, 0.15, 0.02);
+      SpellCaster.burst(level, origin.add(look.scale(1.6)), Mc.dust(formula.color(), 0.7F), 14, 0.22, 0.02);
       if (formula.infusions().isEmpty()) {
          SpellCaster.sound(level, origin, SoundEvents.ILLUSIONER_CAST_SPELL, 0.8F, 1.3F);
       } else {
