@@ -27,9 +27,15 @@ jobs:
       - uses: actions/setup-java@v4
         with: { java-version: '17', distribution: 'temurin' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.1.1 }
+        with: { gradle-version: 8.1.1, cache-disabled: true }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            build/fg_cache
+          key: forge-1.20.1-47.2.0-v1
       - name: Compilar o mod
-        run: for i in 1 2 3 4; do gradle build && exit 0; sleep 25; done; exit 1
+        run: for i in 1 2 3 4 5 6; do gradle build && exit 0; sleep 30; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: glyphmagic-jar
@@ -55,10 +61,16 @@ jobs:
       - uses: actions/setup-java@v4
         with: { java-version: '17', distribution: 'temurin' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.1.1 }
+        with: { gradle-version: 8.1.1, cache-disabled: true }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            build/fg_cache
+          key: forge-1.20.1-47.2.0-v1
       - name: Compilar e criar o mundo de teste
         run: |
-          for i in 1 2 3 4; do gradle build && break; sleep 25; done
+          for i in 1 2 3 4 5 6; do gradle build && break; sleep 30; done
           mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
           cp -r run-server/world run/saves/autoteste
@@ -98,11 +110,18 @@ jobs:
         with: { java-version: '17', distribution: 'temurin' }
       - uses: gradle/actions/setup-gradle@v4
         if: env.VAI
-        with: { gradle-version: 8.1.1 }
+        with: { gradle-version: 8.1.1, cache-disabled: true }
+      - uses: actions/cache@v4
+        if: env.VAI
+        with:
+          path: |
+            ~/.gradle/caches
+            build/fg_cache
+          key: forge-1.20.1-47.2.0-v1
       - name: Compilar e criar o mundo
         if: env.VAI
         run: |
-          for i in 1 2 3 4; do gradle build && break; sleep 25; done
+          for i in 1 2 3 4 5 6; do gradle build && break; sleep 30; done
           mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt
           echo "$PROPS" | sed 's/level-type=.*/level-type=minecraft\\:normal/; $ a level-seed=20261230' > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
