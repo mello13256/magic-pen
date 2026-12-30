@@ -231,6 +231,17 @@ public class PortalEntity extends Entity {
          p = p.above();
       }
 
+      if (l.dimensionType().hasCeiling()) { // no Nether o topo e teto: procura um vao com chao
+         for (int y = 110; y > 32; y--) {
+            BlockPos q = new BlockPos(p.getX(), y, p.getZ());
+            if (l.getBlockState(q).isAir() && l.getBlockState(q.above()).isAir() && l.getBlockState(q.above(2)).isAir() && l.getBlockState(q.below()).blocksMotion()) {
+               return new Vec3(at.x, y, at.z);
+            }
+         }
+
+         return at;
+      }
+
       return new Vec3(at.x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), at.z);
    }
 

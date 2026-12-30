@@ -726,7 +726,7 @@ final class Fusions {
       }
 
       c.sound(c.eye, SoundEvents.DEEPSLATE_BREAK, 1.6, 0.5);
-      new Fx(FxMsg.WHIRL, c.caster).size(1.8).p(2.4).color(c.c1, c.c2).life(110).send(c.level);
+      c.fx(FxMsg.CIRCLE, c.caster).size(2.6).p(4).life(110).send(c.level);
    }
 
    private static void wings(Cast c) {
@@ -785,7 +785,7 @@ final class Fusions {
    }
 
    private static void echo(Cast c) {
-      Vec3 at = c.caster.position();
+      Vec3 at = c.floor(c.caster.position().add(Basics.across(c.look.multiply(1.0, 0.0, 1.0).normalize(), 0.0).scale(1.8)).add(0.0, 1.0, 0.0));
       List<Live> mine = Echoes.ON.computeIfAbsent(c.caster.getUUID(), k -> new ArrayList<>());
       if (mine.size() >= 2) {
          mine.get(0).kill();
@@ -993,7 +993,7 @@ final class Fusions {
                   y.moveTo(y.pos.add(v[0]), v[0]);
                }
             });
-            s.show(c.fx(FxMsg.ORB, from).p(5).size(0.7).life(44));
+            s.show(c.fx(FxMsg.ORB, from).p(5).size(1.2).life(44));
          }
       });
       l.show(c.fx(FxMsg.CIRCLE, sky).size(9.0).p(5).life(80));
@@ -1034,7 +1034,7 @@ final class Fusions {
             c.sound(at, SoundEvents.PORTAL_AMBIENT, 1.4, 0.5);
          }
       });
-      l.show(c.fx(FxMsg.HOLE, at).size(1.5).to(new Vec3(c.rand(0.35), 1.0, c.rand(0.35))).life(124));
+      l.show(c.fx(FxMsg.HOLE, at).size(2.1).to(new Vec3(c.rand(0.35), 1.0, c.rand(0.35))).life(124));
       c.sound(at, SoundEvents.END_PORTAL_SPAWN, 0.6, 0.6);
       l.onEnd(() -> {
          c.shock(at, 15.0);

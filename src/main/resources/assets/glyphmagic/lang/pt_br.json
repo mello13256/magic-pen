@@ -6,5 +6,7 @@
  "key.glyphmagic.draw": "Desenhar magia (segurar)",
  "key.glyphmagic.tome": "Abrir o tomo",
  "key.glyphmagic.undo": "Desfazer magia (segurar: todas)",
- "key.glyphmagic.wipe": "Apagar os riscos"
+ "key.glyphmagic.wipe": "Apagar os riscos",
+ "block.glyphmagic.altar": "Altar Rúnico",
+ "entity.glyphmagic.guardian": "Guardião"
 }

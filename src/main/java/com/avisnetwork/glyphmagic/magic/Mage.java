@@ -27,6 +27,8 @@ public final class Mage {
    public int chapter;
    public final TreeSet<String> found = new TreeSet<>();
    public final List<CompoundTag> places = new ArrayList<>();
+   /** Para onde a historia manda ir agora, ou null. */
+   public CompoundTag goal;
    private double style;
    private double shown = -1.0;
    private int free;
@@ -64,6 +66,7 @@ public final class Mage {
          m.story = t.getBoolean("historia");
          m.runes = t.getInt("runas");
          m.chapter = t.getInt("capitulo");
+         m.goal = t.contains("alvo") ? t.getCompound("alvo") : null;
          t.getList("achadas", Tag.TAG_STRING).forEach(s -> m.found.add(s.getAsString()));
          t.getList("lugares", Tag.TAG_COMPOUND).forEach(s -> m.places.add((CompoundTag)s));
       }
@@ -77,6 +80,10 @@ public final class Mage {
       t.putBoolean("historia", this.story);
       t.putInt("runas", this.runes);
       t.putInt("capitulo", this.chapter);
+      if (this.goal != null) {
+         t.put("alvo", this.goal);
+      }
+
       ListTag l = new ListTag();
       this.found.forEach(s -> l.add(StringTag.valueOf(s)));
       t.put("achadas", l);
@@ -102,7 +109,7 @@ public final class Mage {
    }
 
    public int max() {
-      return this.story ? 60 + 10 * Integer.bitCount(this.runes & 0xFF) + (this.chapter >= 10 ? 40 : 0) : 120;
+      return this.story ? 60 + 10 * Integer.bitCount(this.runes & 0xFF) + (this.chapter >= 11 ? 40 : 0) : 120;
    }
 
    public void freeFor(int ticks) {

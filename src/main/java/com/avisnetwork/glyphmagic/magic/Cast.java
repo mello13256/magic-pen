@@ -148,6 +148,10 @@ public final class Cast {
          return true;
       }
 
+      if (Summons.ownerOf(e) == who) {
+         return true;
+      }
+
       if (who instanceof net.minecraft.world.entity.Mob && !Summons.isSummon(who)) {
          return !(e instanceof Player) && !Summons.isSummon(e); // chefes so machucam jogadores e invocados
       }

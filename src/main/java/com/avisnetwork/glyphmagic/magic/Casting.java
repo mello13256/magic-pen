@@ -127,6 +127,7 @@ public final class Casting {
          Net.toPlayer(p, "nova", t);
       }
 
+      com.avisnetwork.glyphmagic.story.Story.cast(p, f);
       if (store) {
          give(p, OrbItem.of(f.id), f.c1());
          return;

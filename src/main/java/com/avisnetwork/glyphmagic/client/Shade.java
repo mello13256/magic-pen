@@ -20,7 +20,7 @@ import org.lwjgl.opengl.GL30;
 /** Pincel do mod: liga o shader das magias, junta quadrados e desenha. */
 public final class Shade {
    public static final int FIRE = 0, ICE = 1, BOLT_ORB = 2, SHADOW = 3, ARCANE = 4, LIGHT = 5, SUN = 6, HOLE = 7, CIRCLE = 8, SHOCK = 9, DOME = 10, BEAM = 11, BOLT = 12, SLASH = 13,
-      ROPE = 14, SMOKE = 15, WHIRL = 16, PILLAR = 17, PORTAL = 18, DOT = 19, FLAKE = 20, CRYSTAL = 21, TENDRIL = 22, GHOST = 23;
+      ROPE = 14, SMOKE = 15, WHIRL = 16, PILLAR = 17, PORTAL = 18, DOT = 19, FLAKE = 20, CRYSTAL = 21, TENDRIL = 22, GHOST = 23, FEATHER = 24;
    static ShaderInstance shader;
    private static BufferBuilder buf;
    private static Matrix4f mat = new Matrix4f();

@@ -147,7 +147,7 @@ final class Dust {
       for (P p : ALL) {
          if (p.kind == 3) {
             double t = (p.age + pt) / p.life;
-            Shade.tint(p.c1, p.alpha * Math.min(1, t * 6) * (1 - t));
+            Shade.tint(p.c1, p.alpha * Math.min(1, t * 6) * (1 - t) * near(p, 0.7 + p.size * 0.5));
             double u = p.seed * 4, h = p.size;
             Shade.quad(at(p, pt), Shade.right.scale(h), Shade.up.scale(h), u - 1, -1, u + 1, 1);
          }
@@ -169,10 +169,10 @@ final class Dust {
       for (P p : ALL) {
          double t = (p.age + pt) / p.life;
          if (p.kind == 0) {
-            Shade.tint(mix(p.c1, p.c2, t), Math.min(1, (1 - t) * 2));
+            Shade.tint(mix(p.c1, p.c2, t), Math.min(1, (1 - t) * 2) * near(p, 0.5));
             Shade.board(at(p, pt), p.size * 1.7 * (1 - t * 0.5));
          } else if (p.kind == 1) {
-            Shade.tint(mix(p.c1, p.c2, t), Math.min(1, (1 - t) * 2));
+            Shade.tint(mix(p.c1, p.c2, t), Math.min(1, (1 - t) * 2) * near(p, 0.3));
             Vec3 at = at(p, pt), d = p.v.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : p.v.normalize();
             Vec3 s = d.cross(Shade.cam.subtract(at));
             if (s.lengthSqr() > 1.0E-6) {
@@ -186,6 +186,11 @@ final class Dust {
 
    private static Vec3 at(P p, float pt) {
       return p.old.lerp(p.pos, pt);
+   }
+
+   /** Perto demais do olho a particula some, senao vira um clarao na tela. */
+   private static double near(P p, double from) {
+      return Math.max(0, Math.min(1, (Math.sqrt(p.pos.distanceToSqr(Shade.cam)) - from) / 1.8));
    }
 
    static int mix(int a, int b, double t) {

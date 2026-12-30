@@ -566,11 +566,11 @@ final class Basics {
 
    private static void sun(Cast c) {
       Vec3 floor = c.ground(44.0);
-      Vec3 at = floor.add(0.0, 13.0, 0.0);
+      Vec3 at = floor.add(0.0, 16.0, 0.0);
       Live l = c.live(90, at, x -> {
          if (x.age >= 74) {
             double k = (x.age - 73) / 16.0;
-            x.moveTo(at.add(0.0, -12.0 * k * k, 0.0));
+            x.moveTo(at.add(0.0, -14.0 * k * k, 0.0));
          } else if (x.age % 10 == 0) {
             for (LivingEntity e : c.living(floor.add(0.0, 2.0, 0.0), 10.0)) {
                c.poke(e, 1.6);
@@ -581,7 +581,7 @@ final class Basics {
             c.sound(floor, SoundEvents.FIRE_AMBIENT, 2.0, 0.6);
          }
       });
-      l.show(c.fx(FxMsg.ORB, at).p(6).size(4.2).life(96).to(new Vec3(70.0, 0.0, 0.0)));
+      l.show(c.fx(FxMsg.ORB, at).p(6).size(9.0).life(96).to(new Vec3(70.0, 0.0, 0.0)));
       l.show(c.fx(FxMsg.CIRCLE, floor.add(0.0, 0.08, 0.0)).size(9.0).p(8).life(92));
       l.onEnd(() -> {
          Vec3 b = floor.add(0.0, 1.0, 0.0);
@@ -735,7 +735,7 @@ final class Basics {
 
    private static void judgement(Cast c) {
       Vec3 at = c.ground(48.0);
-      Vec3 sky = at.add(0.0, 24.0, 0.0);
+      Vec3 sky = at.add(0.0, 27.0, 0.0);
       Live l = c.live(38, sky, x -> {
          if (x.age >= 26) {
             double k = (x.age - 25) / 12.0;
@@ -744,11 +744,11 @@ final class Basics {
             c.sound(at, SoundEvents.BELL_RESONATE, 1.6, 0.8 + x.age * 0.02);
          }
       });
-      l.show(c.fx(FxMsg.SWORD, sky).to(new Vec3(0.0, -1.0, 0.0)).size(12.0).life(60));
+      l.show(c.fx(FxMsg.SWORD, sky).to(new Vec3(0.0, -1.0, 0.0)).size(19.0).life(60));
       l.show(c.fx(FxMsg.CIRCLE, sky.add(0.0, 3.0, 0.0)).size(9.0).p(8).life(70));
       l.show(c.fx(FxMsg.CIRCLE, at.add(0.0, 0.08, 0.0)).size(7.0).p(8).life(70));
       l.onEnd(() -> {
-         c.fx(FxMsg.SWORD, at.add(0.0, 3.0, 0.0)).to(new Vec3(0.0, -1.0, 0.0)).size(12.0).life(34).send(c.level);
+         c.fx(FxMsg.SWORD, at.add(0.0, 6.0, 0.0)).to(new Vec3(0.0, -1.0, 0.0)).size(19.0).life(34).send(c.level);
          c.fx(FxMsg.PILLAR, at).size(4.4).p(34).life(34).send(c.level);
          c.shock(at.add(0.0, 0.3, 0.0), 14.0);
          c.burst(at.add(0.0, 1.0, 0.0), 3.5);
@@ -830,8 +830,8 @@ final class Basics {
             x.moveTo(at.add(0.0, -11.0 * k * k, 0.0));
          }
       });
-      l.show(c.fx(FxMsg.MOON, at).size(3.6).block(s).life(104));
-      l.show(c.fx(FxMsg.ORB, at).p(4).size(1.4).life(104));
+      l.show(c.fx(FxMsg.MOON, at).size(5.0).block(s).life(104));
+      l.show(c.fx(FxMsg.ORB, at).p(4).size(3.0).life(104));
       l.show(c.fx(FxMsg.CIRCLE, floor.add(0.0, 0.08, 0.0)).size(9.0).p(7).life(100));
       c.sound(at, SoundEvents.BEACON_ACTIVATE, 3.0, 0.4);
       l.onEnd(() -> {

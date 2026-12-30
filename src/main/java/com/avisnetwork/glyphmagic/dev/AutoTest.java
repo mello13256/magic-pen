@@ -233,6 +233,31 @@ public final class AutoTest {
 
          return k == 0;
       });
+      step(3, AutoTest::clean);
+      step(5, () -> {
+         for (int i = 0; i < 9; i++) {
+            net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.build(level, new net.minecraft.core.BlockPos(i == 8 ? 0 : -40 + i % 4 * 28, 0, i == 8 ? 0 : 40 + i / 4 * 28), i, 0, 0);
+            if (at == null || !level.getBlockState(at).is(com.avisnetwork.glyphmagic.world.Things.ALTAR.get())) {
+               fails++;
+               GlyphMagic.LOGGER.info("AUTOTESTE FALHOU santuario {}", i);
+            }
+         }
+      });
+      step(40, () -> {
+         caster.setGameMode(GameType.SURVIVAL);
+         Mage m = Mage.of(caster);
+         net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+         t.putString("a", "comecar");
+         com.avisnetwork.glyphmagic.story.Story.message(caster, t);
+         com.avisnetwork.glyphmagic.story.Story.cast(caster, Formula.of("F"));
+         com.avisnetwork.glyphmagic.story.Story.cast(caster, Formula.of("FF"));
+         GlyphMagic.LOGGER.info("AUTOTESTE historia capitulo {} alvo {}", m.chapter, m.goal);
+      });
+      check("historia chega ao capitulo 3 com alvo e so com fogo", () -> Mage.of(caster).chapter == 3 && Mage.of(caster).goal != null && Mage.of(caster).knows(com.avisnetwork.glyphmagic.core.Rune.FOGO) && !Mage.of(caster).knows(com.avisnetwork.glyphmagic.core.Rune.VENTO));
+      step(2, () -> com.avisnetwork.glyphmagic.story.Story.altar(caster, new net.minecraft.core.BlockPos(0, (int)floor + 2, 6), 3));
+      check("guardiao acorda", () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).size() == 1);
+      step(20, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(e -> e.hurt(level.damageSources().genericKill(), 1.0E9F)));
+      step(5, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(e -> e.kill()));
       check("mana e memoria do jogador", () -> Mage.of(caster).write().getDouble("mana") > 0);
       step(0, () -> {
          GlyphMagic.LOGGER.info("AUTOTESTE FIM falhas={} erros={}", fails, Magic.errors());

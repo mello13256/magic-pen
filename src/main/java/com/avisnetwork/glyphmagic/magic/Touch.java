@@ -55,10 +55,16 @@ public final class Touch {
       }
 
       boolean was = e.isAlive();
-      e.invulnerableTime = 0;
+      if (!(e instanceof Player)) { // jogador mantem o folego normal entre um golpe e outro
+         e.invulnerableTime = 0;
+      }
+
       Vec3 v = e.getDeltaMovement();
       boolean ok = e.hurt(c.level.damageSources().indirectMagic(c.caster, c.caster), (float)k);
-      e.invulnerableTime = 0;
+      if (!(e instanceof Player)) {
+         e.invulnerableTime = 0;
+      }
+
       e.setDeltaMovement(v);
       if (ok && c.caster instanceof ServerPlayer p) {
          Mage.of(p).style(p, c.f, (float)Math.min(k, 24.0), reaction, was && !e.isAlive());

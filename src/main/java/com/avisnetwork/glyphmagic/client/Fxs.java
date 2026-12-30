@@ -134,6 +134,35 @@ public final class Fxs {
       }
    }
 
+   /** Brilho em volta de um altar. */
+   public static void altar(net.minecraft.core.BlockPos at, int rune) {
+      com.avisnetwork.glyphmagic.core.Rune r = rune == 8 ? null : com.avisnetwork.glyphmagic.core.Rune.ALL[rune];
+      int c1 = r == null ? 0xDADAF0 : r.c1, c2 = r == null ? 0x8A4CFF : r.c2;
+      Vec3 m = Vec3.atBottomCenterOf(at);
+      for (int i = 0; i < 3; i++) {
+         double a = Dust.RND.nextDouble() * 6.283;
+         Dust.puff(r == null ? 3 : r.style, m.add(Math.cos(a) * 1.1, Dust.RND.nextDouble() * 1.6, Math.sin(a) * 1.1), new Vec3(0, 0.04, 0), 1, c1, c2);
+      }
+
+      long now = System.currentTimeMillis();
+      if (now - ALTARS.getOrDefault(at, 0L) > 3600) {
+         ALTARS.put(at.immutable(), now);
+         FxMsg f = new FxMsg();
+         f.id = -1;
+         f.kind = FxMsg.CIRCLE;
+         f.a = m.add(0, 1.9, 0);
+         f.b = new Vec3(0, 1, 0);
+         f.size = 1.3F;
+         f.p = 5;
+         f.c1 = c1;
+         f.c2 = c2;
+         f.ticks = 84;
+         add(f);
+      }
+   }
+
+   private static final java.util.Map<net.minecraft.core.BlockPos, Long> ALTARS = new java.util.HashMap<>();
+
    // ---- relogio ----
 
    public static void tick() {
@@ -445,7 +474,7 @@ public final class Fxs {
          }
          case FxMsg.CIRCLE -> {
             Vec3 p = m.ea >= 0 ? at.add(0, 0.07, 0) : at;
-            Shade.begin(Shade.CIRCLE, t, v.seed, Math.min(1, age / 9 * 0.3 + 0.02) + (age > 9 ? 0.7 : 0), Math.min(1, left / 6), m.c1, m.c2, m.p >= 9 ? 12 : m.p, m.p >= 9 ? 1 : 0, 0, 0);
+            Shade.begin(Shade.CIRCLE, t, v.seed, Math.min(1, age / 9 * 0.3 + 0.02) + (age > 9 ? 0.7 : 0), Math.min(1, left / 6) * (m.b.y != 1 && m.ticks < 24 && m.size < 1.3 ? 0.55 : 1), m.c1, m.c2, m.p >= 9 ? 12 : m.p, m.p >= 9 ? 1 : 0, 0, 0);
             Shade.plane(p, v.b.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : v.b.normalize(), m.size * (0.75 + 0.25 * ease(age / 8)));
             Shade.end();
          }
@@ -453,11 +482,15 @@ public final class Fxs {
             Vec3 a = m.ea >= 0 ? grip(m.ea, at, level, pt) : v.old.lerp(v.pos, pt), b = m.ea >= 0 ? v.old.lerp(v.pos, pt) : v.b;
             double w = m.size * ease(age / 3) * (left < 8 ? Math.max(0, left / 8) : 1) * (1 + 0.08 * Math.sin(t * 40));
             Shade.begin(Shade.BEAM, t, v.seed, 1, 1, m.c1, m.c2);
-            Shade.ribbon(List.of(a, a.lerp(b, 0.5), b), w * 1.6, w * 1.6, 0, 0.5 / Math.max(0.3, m.size));
+            boolean mine = m.ea >= 0;
+            Shade.ribbon(List.of(a, a.lerp(b, 0.04), a.lerp(b, 0.2), a.lerp(b, 0.6), b), mine ? w * 0.35 : w * 1.6, w * 1.6, 0, 0.5 / Math.max(0.3, m.size));
             Shade.end();
             Shade.begin(Shade.LIGHT, t, v.seed, 1, 1, m.c1, m.c2);
             Shade.board(b, w * 3.2);
-            Shade.board(a, w * 1.8);
+            if (!mine) {
+               Shade.board(a, w * 1.8);
+            }
+
             Shade.end();
          }
          case FxMsg.BOLT -> {
@@ -495,7 +528,7 @@ public final class Fxs {
             double k = ease(age / 14);
             Shade.begin(Shade.WHIRL, t, v.seed, 1, 1, m.c1, m.c2, m.c1 == 0xFF6A14 ? 0.35 : 0.45, 0, 0, 0);
             for (int layer = 0; layer < 2; layer++) {
-               Shade.tint(1, 1, 1, out * (layer == 0 ? 1 : 0.7) * k);
+               windy = out * (layer == 0 ? 1 : 0.7) * k;
                int N = 20, H = 7;
                for (int j = 0; j < H; j++) {
                   for (int i = 0; i < N; i++) {
@@ -514,7 +547,7 @@ public final class Fxs {
             double half = k * 3.2, dist = Math.max(half * 0.5, Shade.cam.distanceTo(at));
             Vec3 n = v.b.normalize(), fwd = Shade.right.cross(Shade.up);
             Shade.begin(Shade.HOLE, t, v.seed, 1, 1, m.c1, m.c2, n.dot(Shade.right), n.dot(Shade.up), n.dot(fwd), Math.min(0.2, 0.13 * half / dist));
-            Shade.board(at, half);
+            Shade.board(at.add(Shade.cam.subtract(at).normalize().scale(Math.min(half * 0.32, dist * 0.6))), half);
             Shade.end();
          }
          case FxMsg.SHOCK -> {
@@ -547,7 +580,7 @@ public final class Fxs {
             }
 
             Shade.begin(Shade.ROPE, m.p == 1 ? -t : t, v.seed, 1, Math.min(1, Math.min(age / 4, left / 5)), m.c1, m.c2);
-            Shade.ribbon(l, m.size * 1.4, m.size * 1.4, 0, 1.1);
+            Shade.ribbon(l, m.size * (ea != null ? 0.45 : 1.4), m.size * 1.4, 0, 1.1);
             Shade.end();
          }
          case FxMsg.ROPE -> {
@@ -565,7 +598,7 @@ public final class Fxs {
 
                l = smooth(l);
                Shade.begin(Shade.ROPE, t, v.seed, 1, Math.min(1, left / 3), m.c1, m.c2);
-               Shade.ribbon(l, m.size * 1.2, m.size * 1.2, 0, 1.3);
+               Shade.ribbon(l, m.size * 0.4, m.size * 1.2, 0, 1.3);
                if (prey != null) { // as voltas apertando a criatura
                   Vec3 c = prey.getPosition(pt);
                   double r = prey.getBbWidth() * 0.62 + 0.12;
@@ -715,6 +748,13 @@ public final class Fxs {
       Shade.end();
    }
 
+   static void ward(Vec3 c, double r, int c1, int c2, double t, double fade) {
+      FxMsg m = new FxMsg();
+      m.c1 = c1;
+      m.c2 = c2;
+      dome(c, r, m, 4, t, fade, true);
+   }
+
    private static void dome(Vec3 c, double r, FxMsg m, double seed, double t, double fade, boolean small) {
       int N = 30, H = 14;
       double cells = small ? 0.75 : Math.max(1.2, r * 0.32);
@@ -740,11 +780,16 @@ public final class Fxs {
       Shade.v(p, i * Math.round(cells * 6) / (double)N * 2, h * cells * 2.2);
    }
 
+   private static double windy;
+
    private static void tornado(Vec3 at, FxMsg m, int layer, double k, double t, int i, int j, int N, int H) {
       double h = j / (double)H, a = i * Math.PI * 2 / N + layer;
       double r = m.size * k * (0.22 + 0.78 * Math.pow(h, 1.25)) * (layer == 0 ? 1 : 0.6);
       double sx = Math.sin(t * 2.3 + h * 4) * 0.25 * h * m.size * 0.5, sz = Math.cos(t * 1.9 + h * 3) * 0.25 * h * m.size * 0.5;
-      Shade.v(at.add(Math.cos(a) * r + sx, h * m.p * k, Math.sin(a) * r + sz), i * 2.0 / N - 1, h);
+      Vec3 p = at.add(Math.cos(a) * r + sx, h * m.p * k, Math.sin(a) * r + sz), see = Shade.cam.subtract(p).multiply(1, 0, 1);
+      double face = see.lengthSqr() < 0.01 ? 1 : Math.abs(new Vec3(Math.cos(a), 0, Math.sin(a)).dot(see.normalize()));
+      Shade.tint(1, 1, 1, windy * Math.min(1, face * 1.5));
+      Shade.v(p, i * 2.0 / N - 1, h);
    }
 
    private static void tendril(V v, ClientLevel level, Vec3 at, double t, float pt, double k) {
@@ -781,19 +826,19 @@ public final class Fxs {
       Vec3 f = Vec3.directionFromRotation(0, yaw), s = Shade.side(f);
       Vec3 root = e.getPosition(pt).add(0, e.getBbHeight() * 0.72, 0).subtract(f.scale(e.getBbWidth() * 0.35));
       double flap = e.onGround() ? Math.sin(t * 1.6) * 0.07 + 0.25 : Math.sin(t * 7) * 0.32;
-      Shade.begin(Shade.PILLAR, t * 0.35, v.seed, 1, 0.85, v.m.c1, v.m.c2);
+      Shade.begin(Shade.FEATHER, t, v.seed, 1, 0.95, v.m.c1, v.m.c2);
       for (int w = -1; w <= 1; w += 2) {
          for (int layer = 0; layer < 2; layer++) {
-            for (int i = 0; i < 8; i++) {
-               double q = i / 7.0, open = -0.75 + 1.75 * q + flap * (0.4 + q);
+            for (int i = 0; i < 10; i++) {
+               double q = i / 9.0, open = -0.75 + 1.75 * q + flap * (0.4 + q);
                double len = v.m.size * k * (layer == 0 ? 1 : 0.6) * (1.0 + 1.1 * Math.sin(q * 2.4));
                Vec3 d = s.scale(w * Math.cos(open)).add(0, Math.sin(open), 0).add(f.scale(-0.28 - 0.1 * layer)).normalize();
                Vec3 a = root.add(s.scale(w * (0.10 + 0.30 * q) * v.m.size)).add(0, 0.12 * q, 0), b = a.add(d.scale(len));
-               Vec3 x = d.cross(f).normalize().scale(0.17 * v.m.size);
+               Vec3 x = d.cross(f).normalize().scale((layer == 0 ? 0.27 : 0.22) * v.m.size);
                Shade.v(a.subtract(x), -1, 0);
                Shade.v(a.add(x), 1, 0);
-               Shade.v(b.add(x.scale(0.8)), 1, 1);
-               Shade.v(b.subtract(x.scale(0.8)), -1, 1);
+               Shade.v(b.add(x), 1, 1);
+               Shade.v(b.subtract(x), -1, 1);
             }
          }
       }
@@ -918,7 +963,7 @@ public final class Fxs {
    }
 
    /** Prisma pontudo: corpo ate `neck` da altura e depois a ponta. */
-   private static void gem(Vec3 base, Vec3 d, Vec3 x, Vec3 y, double h, double neck, int n) {
+   static void gem(Vec3 base, Vec3 d, Vec3 x, Vec3 y, double h, double neck, int n) {
       Vec3 up = d.scale(h), mid = d.scale(h * neck);
       for (int i = 0; i < n; i++) {
          double a = i * Math.PI * 2 / n, b = (i + 1) * Math.PI * 2 / n;

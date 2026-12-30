@@ -107,7 +107,7 @@ public final class ClientAutoTest {
    private static void scene(String id, int... at) {
       Formula f = Formula.of(id);
       boolean high = List.of("FFF", "RRR", "LLL", "AAA", "FA", "LA", "RR").contains(f.form);
-      step(8, () -> arena(EntityType.HUSK, 4, high ? -12.0F : 6.0F));
+      step(8, () -> arena(EntityType.HUSK, 4, 6.0F));
       int last = 0;
       for (int i = 0; i < at.length; i++) {
          int gap = at[i] - last;
@@ -115,6 +115,9 @@ public final class ClientAutoTest {
          step(Math.max(1, gap), () -> {
             if (first) {
                cast(id);
+               if (high) {
+                  server(() -> me().connection.teleport(0.5, floor, -5.5, 0.0F, -20.0F));
+               }
             }
          });
          shot("m_" + String.format("%03d", Formula.all().indexOf(f)) + "_" + id + (at.length > 1 ? "_" + (i + 1) : ""));
@@ -160,7 +163,7 @@ public final class ClientAutoTest {
       step(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
       // portal para o nether e portal perto
       step(8, () -> arena(EntityType.HUSK, 0, 4.0F));
-      step(70, () -> server(() -> PortalEntity.open(me(), PortalEntity.place("Nether", Level.NETHER, new Vec3(20.5, 70, 20.5), 0.0F))));
+      step(230, () -> server(() -> PortalEntity.open(me(), PortalEntity.place("Nether", Level.NETHER, new Vec3(20.5, 70, 20.5), 0.0F))));
       shot("p_portal_nether");
       step(8, () -> arena(EntityType.HUSK, 0, 4.0F));
       step(70, () -> server(() -> PortalEntity.open(me(), PortalEntity.place("Muro", Level.OVERWORLD, new Vec3(0.5, floor, 13.5), 0.0F))));
@@ -193,6 +196,28 @@ public final class ClientAutoTest {
       shot("i_tomo_na_mao");
       step(12, () -> Minecraft.getInstance().player.getInventory().selected = 5);
       shot("i_esfera_na_mao");
+      // santuarios e guardioes
+      for (int i = 0; i < 9; i++) {
+         int k = i;
+         step(6, () -> arena(EntityType.HUSK, 0, 4.0F));
+         step(60, () -> server(() -> {
+            net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.build(me().serverLevel(), new net.minecraft.core.BlockPos(60 * (k % 3) + 60, 0, 60 * (k / 3) - 60), k, 0, 0);
+            double d = k == 8 ? 34 : 20;
+            me().connection.teleport(at.getX() + d * 0.8, at.getY() + (k == 8 ? 12 : 7), at.getZ() - d * 0.75, 47.0F, k == 8 ? 14.0F : 9.0F);
+            me().getAbilities().flying = true;
+            me().onUpdateAbilities();
+         }));
+         shot("s_santuario_" + k);
+         step(34, () -> server(() -> {
+            ServerPlayer p = me();
+            net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.betweenClosedStream(p.blockPosition().offset(-40, -24, -40), p.blockPosition().offset(40, 6, 40)).filter(q -> p.level().getBlockState(q).is(Things.ALTAR.get())).findFirst().map(net.minecraft.core.BlockPos::immutable).orElseThrow();
+            com.avisnetwork.glyphmagic.story.Story.altar(p, at, k);
+            p.connection.teleport(at.getX() + 4.6, at.getY() + 0.5, at.getZ() - 4.6, 45.0F, -14.0F);
+         }));
+         shot("s_guardiao_" + k);
+      }
+
+      step(20, () -> server(() -> me().connection.teleport(0.5, floor, 0.5, 0.0F, 4.0F)));
       Shots.screens(ClientAutoTest::step, ClientAutoTest::shot);
       step(5, () -> Minecraft.getInstance().setScreen(null));
       step(1, () -> {

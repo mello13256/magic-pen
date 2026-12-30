@@ -487,6 +487,19 @@ vec4 ghost() { // silhueta de gente feita de fumaca
     return vec4(col, body * 0.8);
 }
 
+vec4 feather() { // pena de luz: uv.y da raiz (0) a ponta (1)
+    float y = clamp(uv.y, 0.0, 1.0);
+    float w = pow(y, 0.35) * pow(1.0 - y, 0.42) * 1.25;
+    float x = uv.x / max(w, 0.02);
+    float body = smoothstep(1.0, 0.72, abs(x));
+    float barb = 0.6 + 0.4 * sin((y * 46.0 - abs(uv.x) * 16.0));
+    float edge = smoothstep(0.55, 0.95, abs(x)) * body;
+    float shaft = exp(-pow(uv.x * 13.0, 2.0)) * (1.0 - y);
+    float shine = pow(max(0.0, sin(y * 3.0 - FxTime * 1.8 + FxSeed)), 10.0);
+    vec3 col = mix(FxC2, FxC1, y * 0.85) * (0.34 + 0.22 * barb + 0.35 * shine) * body + mix(FxC1, vec3(1.0), 0.45) * (edge * 0.55 + shaft * 0.8);
+    return vec4(col, body * 0.42);
+}
+
 void main() {
     int m = int(FxMode + 0.5);
     vec4 c;
@@ -495,7 +508,7 @@ void main() {
     else if (m == 8) c = circle(); else if (m == 9) c = shock(); else if (m == 10) c = dome(); else if (m == 11) c = beam();
     else if (m == 12) c = bolt(); else if (m == 13) c = slash(); else if (m == 14) c = rope(); else if (m == 15) c = smoke();
     else if (m == 16) c = whirl(); else if (m == 17) c = pillar(); else if (m == 18) c = portal(); else if (m == 19) c = dot1();
-    else if (m == 20) c = flake(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else c = ghost();
+    else if (m == 20) c = flake(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else c = feather();
     if (m != 7 && m != 10 && m != 18) c *= FxFade;
     if (m == 7) c *= smoothstep(0.0, 0.15, FxFade);
     if (dot(c, vec4(1.0)) < 0.003) discard;

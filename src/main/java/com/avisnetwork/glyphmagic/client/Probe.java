@@ -44,7 +44,7 @@ public final class Probe {
          }
       }
 
-      o.add(l.get(l.size() - 1));
+      o.add(l.get(l.size() - 1).clone());
       return o;
    }
 

@@ -30,6 +30,7 @@ public final class Mine {
    public static float mana = 100, maxMana = 120, style;
    public static boolean free = true, story, lasso;
    public static int runes = 0xFF, chapter;
+   public static CompoundTag goal;
    public static final TreeSet<String> found = new TreeSet<>();
    public static final List<CompoundTag> places = new ArrayList<>();
 
@@ -215,6 +216,7 @@ public final class Mine {
       story = t.getBoolean("historia");
       runes = t.getInt("runas");
       chapter = t.getInt("capitulo");
+      goal = t.contains("alvo") ? t.getCompound("alvo") : null;
       found.clear();
       t.getList("achadas", Tag.TAG_STRING).forEach(s -> found.add(s.getAsString()));
       places.clear();

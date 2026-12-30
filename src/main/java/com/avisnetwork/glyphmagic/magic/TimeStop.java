@@ -40,6 +40,10 @@ public final class TimeStop {
          return;
       }
 
+      if (e instanceof com.avisnetwork.glyphmagic.story.Guardian) {
+         ticks = Math.min(ticks, 24);
+      }
+
       long until = e.level().getGameTime() + ticks;
       Frozen f = FROZEN.get(e);
       if (f != null) {

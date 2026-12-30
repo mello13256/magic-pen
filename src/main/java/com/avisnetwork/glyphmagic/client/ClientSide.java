@@ -50,6 +50,7 @@ public final class ClientSide {
          Net.onFx = Fxs::add;
          Net.onMove = Fxs::move;
          Net.onClient = ClientSide::message;
+         com.avisnetwork.glyphmagic.world.AltarBlock.sparkle = Fxs::altar;
          TomeItem.open = () -> Minecraft.getInstance().setScreen(new TomeScreen());
       }
 
@@ -69,6 +70,7 @@ public final class ClientSide {
       @SubscribeEvent
       public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
          e.registerEntityRenderer(Things.PORTAL.get(), PortalRenderer::new);
+         e.registerEntityRenderer(Things.GUARDIAN.get(), GuardianRenderer::new);
       }
 
       @SubscribeEvent
@@ -83,7 +85,6 @@ public final class ClientSide {
          case "lasso" -> Mine.lasso = t.getBoolean("on");
          case "destinos" -> Minecraft.getInstance().setScreen(new PortalScreen(t));
          case "vista" -> PortalView.receive(t);
-         case "historia" -> StoryScreen.message(t);
          default -> Hud.message(type, t);
       }
    }

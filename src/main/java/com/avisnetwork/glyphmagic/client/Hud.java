@@ -27,6 +27,9 @@ public final class Hud {
       double age;
    }
 
+   private static final java.util.ArrayDeque<String> SPEECH = new java.util.ArrayDeque<>();
+   private static double speechAge;
+
    private Hud() {
    }
 
@@ -46,6 +49,12 @@ public final class Hud {
             if (LINES.size() > 5) {
                LINES.remove(5);
             }
+         }
+         case "fala" -> t.getList("l", net.minecraft.nbt.Tag.TAG_STRING).forEach(s -> SPEECH.add(s.getAsString()));
+         case "runa" -> {
+            Rune r = Rune.ALL[t.getInt("r")];
+            announce("Runa de " + r.title, "Desenhe " + r.how, r.c1);
+            Draw.sound(net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
          }
          case "falhou" -> Draw.say(t.getString("t"));
          case "nova" -> {
@@ -92,6 +101,7 @@ public final class Hud {
          g.drawCenteredString(font, Draw.note, w / 2, h / 2 + 20, 0xFF8A9A | Math.max(8, a) << 24);
       }
 
+      speech(g, font, w, h, step);
       titleAge += step;
       if (titleAge < 80) {
          double in = Math.min(1, titleAge / 6), out = Math.min(1, (80 - titleAge) / 14), a = Math.min(in, out);
@@ -99,6 +109,48 @@ public final class Hud {
          int al = Math.max(8, (int)(255 * a)) << 24;
          Ui.center(g, title, w / 2.0, h * 0.24 - 9, 0xFFFFFF | al, 1.35F);
          Ui.center(g, sub, w / 2.0, h * 0.24 + 8, 0xC8C0E0 | al, 0.9F);
+      }
+   }
+
+   /** O Tome falando: letra por letra, sem travar o jogo. */
+   private static void speech(GuiGraphics g, Font font, int w, int h, double step) {
+      String s = SPEECH.peek();
+      if (s == null) {
+         return;
+      }
+
+      double before = speechAge;
+      speechAge += step;
+      int n = (int)Math.min(s.length(), speechAge * 1.4);
+      if (n < s.length() && (int)(before / 2) != (int)(speechAge / 2)) {
+         Draw.sound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_STEP, 1.3F + Dust.RND.nextFloat() * 0.5F, 0.35F);
+      }
+
+      if (speechAge > s.length() / 1.4 + 45 + s.length() * 0.5) {
+         SPEECH.poll();
+         speechAge = 0;
+         return;
+      }
+
+      List<net.minecraft.util.FormattedCharSequence> l = font.split(net.minecraft.network.chat.Component.literal(s), 230);
+      int bh = Math.max(24, l.size() * 10 + 10), x = w / 2 - 138, y = h - 66 - bh;
+      g.fill(x, y, x + 276, y + bh, 0xD0140A28);
+      g.renderOutline(x, y, 276, bh, 0xFFE8C27A);
+      Ui.fx(g, Shade.ARCANE, x + 17, y + bh / 2.0, 22, 1, 1, 0x9A5CFF, 0xFFD6FF, 0, 0);
+      boolean blink = Fxs.time(0) % 4 < 0.12;
+      for (int k = -1; k <= 1; k += 2) {
+         g.fill(x + 16 + k * 3, y + bh / 2 - (blink ? 0 : 2), x + 18 + k * 3, y + bh / 2 + 1, 0xFFFFFFFF);
+      }
+
+      int left = n;
+      for (int i = 0; i < l.size() && left > 0; i++) {
+         StringBuilder b = new StringBuilder();
+         l.get(i).accept((p, st, c) -> {
+            b.appendCodePoint(c);
+            return true;
+         });
+         g.drawString(font, b.length() > left ? b.substring(0, left) : b.toString(), x + 36, y + 7 + i * 10, 0xFFF2ECFF);
+         left -= b.length();
       }
    }
 
