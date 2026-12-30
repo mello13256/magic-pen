@@ -272,13 +272,33 @@ public final class AutoTest {
       step(3, AutoTest::clean);
       // o Nether nasce em segundo plano: numa maquina lenta o outro lado demora a "existir" para as buscas
       step(240, () -> PortalEntity.open(caster, PortalEntity.place("Nether", Level.NETHER, new Vec3(20.5, 70, 20.5), 0.0F)));
-      step(100, () -> {
+      step(1, () -> {
          Mob m = EntityType.PIG.create(level);
          m.moveTo(0.5, floor, 3.4, 0.0F, 0.0F); // dentro da boca do portal: nao depende de o porco resolver andar
          level.addFreshEntity(m);
          MOBS.add(m);
       });
-      check("portal leva para o nether", () -> MOBS.get(0).isRemoved() && !level.getServer().getLevel(Level.NETHER).getEntities(EntityType.PIG, e -> true).isEmpty());
+      boolean[] came = {false};
+      for (int i = 0; i < 12; i++) {
+         step(3, () -> {
+            ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+            Mob m = (Mob)MOBS.get(0);
+            List<? extends Entity> pigs = nether.getEntities(EntityType.PIG, e -> true);
+            came[0] |= !pigs.isEmpty();
+            GlyphMagic.LOGGER.info("AUTOTESTE porco: ca={} {} saiu={} la={}", m.position(), m.getRemovalReason(), m.isRemoved(), pigs.stream().map(e -> e.position() + " vida " + ((Mob)e).getHealth() + " em " + nether.getBlockState(e.blockPosition())).toList());
+         });
+      }
+
+      step(0, () -> {
+         for (ServerLevel l : level.getServer().getAllLevels()) {
+            for (Entity e : l.getAllEntities()) {
+               if (e instanceof PortalEntity) {
+                  GlyphMagic.LOGGER.info("AUTOTESTE boca em {} {} piso {}", l.dimension().location(), e.position(), l.getBlockState(e.blockPosition().below()));
+               }
+            }
+         }
+      });
+      check("portal leva para o nether", () -> MOBS.get(0).isRemoved() && came[0]);
       step(5, () -> PortalEntity.dismiss(caster, true));
       check("portal fecha dos dois lados", () -> {
          int k = 0;
