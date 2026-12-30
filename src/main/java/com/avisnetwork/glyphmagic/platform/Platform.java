@@ -1,6 +1,7 @@
 package com.avisnetwork.glyphmagic.platform;
 
 import com.avisnetwork.glyphmagic.network.CastSpellMessage;
+import com.avisnetwork.glyphmagic.network.FxMessage;
 import com.avisnetwork.glyphmagic.network.ShieldSyncMessage;
 import com.avisnetwork.glyphmagic.network.CustomSpellPacket.ToClient;
 import com.avisnetwork.glyphmagic.network.CustomSpellPacket.ToServer;
@@ -11,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public interface Platform {
    void sendToServer(CastSpellMessage var1);
@@ -22,6 +24,9 @@ public interface Platform {
    void sendToServer(ToServer var1);
 
    void sendToPlayer(ServerPlayer var1, ToClient var2);
+
+   /** Efeito visual para todos por perto. */
+   void sendNear(ServerLevel level, Vec3 pos, FxMessage message);
 
    boolean mayBreak(ServerLevel var1, BlockPos var2, BlockState var3, ServerPlayer var4);
 

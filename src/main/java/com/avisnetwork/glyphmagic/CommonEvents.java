@@ -1,15 +1,17 @@
 package com.avisnetwork.glyphmagic;
 
 import com.avisnetwork.glyphmagic.compat.Mc;
-import com.avisnetwork.glyphmagic.effect.HoverEffect;
 import com.avisnetwork.glyphmagic.item.TomeGift;
+import com.avisnetwork.glyphmagic.magic.MagicEngine;
+import com.avisnetwork.glyphmagic.magic.MagicEvents;
+import com.avisnetwork.glyphmagic.magic.Possession;
+import com.avisnetwork.glyphmagic.magic.Rewind;
+import com.avisnetwork.glyphmagic.magic.TimeStop;
 import com.avisnetwork.glyphmagic.network.CastSpellMessage;
 import com.avisnetwork.glyphmagic.network.CustomSpellPacket.ToServer;
 import com.avisnetwork.glyphmagic.spell.CustomSpellServer;
-import com.avisnetwork.glyphmagic.spell.RecallManager;
 import com.avisnetwork.glyphmagic.spell.ServerScheduler;
 import com.avisnetwork.glyphmagic.spell.ShieldManager;
-import com.avisnetwork.glyphmagic.spell.SpectralWolves;
 import com.avisnetwork.glyphmagic.spell.SpellBlocks;
 import com.avisnetwork.glyphmagic.spell.SpellCaster;
 import com.avisnetwork.glyphmagic.spell.Summons;
@@ -22,31 +24,42 @@ public final class CommonEvents {
    private CommonEvents() {
    }
 
-   public static void onLivingTick(LivingEntity e) {
-      HoverEffect.tickEntity(e);
-      SpectralWolves.tickEntity(e);
+   /** Verdadeiro quando o mob esta congelado no tempo e deve pular o tick. */
+   public static boolean onLivingTick(LivingEntity e) {
+      if (isClient(e)) {
+         return false;
+      }
+
+      if (TimeStop.skipsTick(e)) {
+         return true;
+      }
+
+      Possession.drive(e);
       Summons.tickEntity(e);
+      return false;
    }
 
    public static void onPlayerTickEnd(ServerPlayer player) {
-      RecallManager.tickPlayer(player);
       ShieldManager.tickPlayer(player);
+      Rewind.record(player);
    }
 
    public static void onServerTickEnd() {
       ServerScheduler.tick();
       SpellBlocks.tick();
+      MagicEngine.tick();
    }
 
    public static void onServerStopping() {
+      MagicEngine.stopping();
       SpellBlocks.revertAll();
    }
 
    public static void onServerStopped() {
       SpellBlocks.clear();
+      MagicEngine.clear();
       Summons.clear();
       ServerScheduler.clear();
-      RecallManager.clear();
       ShieldManager.clear();
       SpellCaster.clear();
       CustomSpellServer.clear();
@@ -58,14 +71,21 @@ public final class CommonEvents {
    }
 
    public static void onLogout(ServerPlayer player) {
-      RecallManager.forget(player.getUUID());
+      MagicEngine.forget(player);
       ShieldManager.forget(player.getUUID());
       SpellCaster.forget(player.getUUID());
       CustomSpellServer.forget(player.getUUID());
    }
 
-   public static boolean onLivingAttacked(LivingEntity target, DamageSource source) {
-      return ShieldManager.blocksDamage(target, source) || Summons.blocksDamage(target, source);
+   public static boolean onLivingAttacked(LivingEntity target, DamageSource source, float amount) {
+      return !isClient(target)
+         && (Summons.blocksDamage(target, source) || MagicEvents.blocksDamage(target, source, amount) || ShieldManager.blocksDamage(target, source));
+   }
+
+   public static void onLivingDamaged(LivingEntity target, DamageSource source, float amount) {
+      if (!isClient(target)) {
+         MagicEvents.damaged(target, source, amount);
+      }
    }
 
    public static void onLivingDeath(LivingEntity e) {
@@ -81,20 +101,20 @@ public final class CommonEvents {
    }
 
    public static boolean cancelDrops(Entity e) {
-      return SpectralWolves.blocksDrops(e) || Summons.isSummon(e);
+      return Summons.isSummon(e);
    }
 
    public static boolean cancelXp(Entity e) {
-      return SpectralWolves.blocksDrops(e) || Summons.isSummon(e);
+      return Summons.isSummon(e);
    }
 
    public static boolean cancelBreed(Entity a, Entity b) {
-      return SpectralWolves.blocksBreeding(a, b);
+      return Summons.isSummon(a) || Summons.isSummon(b);
    }
 
    public static void onCast(ServerPlayer player, CastSpellMessage m) {
       if (player != null) {
-         SpellCaster.handleCast(player, m.spell, m.look, m.hand);
+         SpellCaster.handleCast(player, m);
       }
    }
 

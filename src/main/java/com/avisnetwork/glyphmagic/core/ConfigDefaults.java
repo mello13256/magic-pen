@@ -7,9 +7,8 @@ public final class ConfigDefaults {
    public static final String GENERAL_COMMENT = "Glyph Magic server-side settings. In singleplayer these apply to your world too.";
    public static final String GRIEFING = "allowGriefing";
    public static final String[] GRIEFING_COMMENT = new String[]{
-      "Allow spells to change the world: Fireball/Starfall explosions break blocks and start fires,",
-      "Lightning starts fires, Freeze turns water into ice, Tunnel digs, Wall may replace grass/flowers.",
-      "When false, spells still hurt mobs but leave blocks alone (Tunnel is disabled; Wall only fills empty air)."
+      "Allow spells to tear blocks out of the world (Singularity, Dimensional Cut). Those blocks come back by themselves.",
+      "When false, spells still hurt mobs but leave blocks alone."
    };
    public static final boolean GRIEFING_DEFAULT = true;
    public static final String COOLDOWN = "castCooldownTicks";
@@ -20,22 +19,7 @@ public final class ConfigDefaults {
    public static final String SPELLS = "spells";
    public static final String SPELLS_COMMENT = "Turn individual spells on or off.";
    public static final String[] SPELL_IDS = new String[]{
-      "fireball",
-      "lightning",
-      "shield",
-      "levitate",
-      "blink",
-      "freeze",
-      "heal",
-      "starfall",
-      "gust",
-      "wall",
-      "shockwave",
-      "tunnel",
-      "grow",
-      "light",
-      "recall",
-      "summon"
+      "gravidade", "singularidade", "portal", "corte", "tempo", "retrocesso", "eco", "possessao", "fio", "troca", "espelho", "armadilha", "punho", "dominio"
    };
    public static final String CUSTOM = "customSpells";
    public static final String CUSTOM_COMMENT = "Player-made spells (Spell Tome > Create Spell). Players keep them on their own computer and bring them to every world and server; these limits are always enforced by the server.";

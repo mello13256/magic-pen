@@ -11,6 +11,7 @@ public final class ClientSetup {
       ClientBridge.openTome = ClientSetup::openTome;
       ClientBridge.shieldSync = m -> ShieldBubbleRenderer.onSync(m.entityId, m.ticks);
       ClientBridge.customSpellData = CustomSpellsClient::onServerData;
+      ClientBridge.fx = FxRenderer::add;
    }
 
    public static void openTome() {

@@ -2,7 +2,6 @@ package com.avisnetwork.glyphmagic.client;
 
 import com.avisnetwork.glyphmagic.GlyphMagic;
 import com.avisnetwork.glyphmagic.entity.LightOrb;
-import com.avisnetwork.glyphmagic.spell.Spell;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
@@ -29,7 +28,7 @@ public class LightOrbRenderer extends EntityRenderer<LightOrb> {
       pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
       pose.mulPose(Axis.YP.rotationDegrees(180.0F));
       VertexConsumer vc = buffers.getBuffer(RenderType.eyes(TEXTURE));
-      int rgb = Spell.LIGHT.color();
+      int rgb = 16773544;
       float r = GlowRender.red(rgb);
       float g = GlowRender.green(rgb);
       float b = GlowRender.blue(rgb);

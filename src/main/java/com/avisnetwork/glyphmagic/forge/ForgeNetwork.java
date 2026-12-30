@@ -4,11 +4,14 @@ import com.avisnetwork.glyphmagic.ClientBridge;
 import com.avisnetwork.glyphmagic.CommonEvents;
 import com.avisnetwork.glyphmagic.GlyphMagic;
 import com.avisnetwork.glyphmagic.network.CastSpellMessage;
+import com.avisnetwork.glyphmagic.network.FxMessage;
 import com.avisnetwork.glyphmagic.network.ShieldSyncMessage;
 import com.avisnetwork.glyphmagic.network.CustomSpellPacket.ToClient;
 import com.avisnetwork.glyphmagic.network.CustomSpellPacket.ToServer;
 import java.util.function.Supplier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -16,8 +19,8 @@ import net.minecraftforge.network.NetworkEvent.Context;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 final class ForgeNetwork {
-   private static final String PROTOCOL = "4";
-   static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(GlyphMagic.id("main"), () -> "4", "4"::equals, "4"::equals);
+   private static final String PROTOCOL = "5";
+   static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(GlyphMagic.id("main"), () -> "5", "5"::equals, "5"::equals);
    private static boolean registered;
 
    private ForgeNetwork() {
@@ -47,6 +50,11 @@ final class ForgeNetwork {
             .decoder(ToClient::decode)
             .consumerMainThread(ForgeNetwork::handleCustomToClient)
             .add();
+         CHANNEL.messageBuilder(FxMessage.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(FxMessage::encode)
+            .decoder(FxMessage::decode)
+            .consumerMainThread(ForgeNetwork::handleFx)
+            .add();
       }
    }
 
@@ -58,6 +66,15 @@ final class ForgeNetwork {
    private static void handleShield(ShieldSyncMessage m, Supplier<Context> ctx) {
       ClientBridge.shieldSync.accept(m);
       ((Context)ctx.get()).setPacketHandled(true);
+   }
+
+   private static void handleFx(FxMessage m, Supplier<Context> ctx) {
+      ClientBridge.fx.accept(m);
+      ((Context)ctx.get()).setPacketHandled(true);
+   }
+
+   static void near(ServerLevel level, Vec3 pos, FxMessage m) {
+      CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(pos.x, pos.y, pos.z, 96.0, level.dimension())), m);
    }
 
    static void toServer(CastSpellMessage m) {

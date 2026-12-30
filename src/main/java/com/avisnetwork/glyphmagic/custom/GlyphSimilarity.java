@@ -22,7 +22,7 @@ public final class GlyphSimilarity {
          PointCloudRecognizer old = new PointCloudRecognizer();
 
          for (Entry<String, List<double[][]>> e : existing.entrySet()) {
-            for (double[][] v : (List)e.getValue()) {
+            for (double[][] v : e.getValue()) {
                old.addTemplate((String)e.getKey(), v);
             }
          }
@@ -42,7 +42,7 @@ public final class GlyphSimilarity {
          }
 
          for (Entry<String, List<double[][]>> e : existing.entrySet()) {
-            for (double[][] v : (List)e.getValue()) {
+            for (double[][] v : e.getValue()) {
                double s = neu.recognize(points(v)).score();
                if (s > best) {
                   best = s;

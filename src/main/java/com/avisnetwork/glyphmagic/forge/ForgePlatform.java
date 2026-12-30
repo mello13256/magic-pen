@@ -1,6 +1,7 @@
 package com.avisnetwork.glyphmagic.forge;
 
 import com.avisnetwork.glyphmagic.network.CastSpellMessage;
+import com.avisnetwork.glyphmagic.network.FxMessage;
 import com.avisnetwork.glyphmagic.network.ShieldSyncMessage;
 import com.avisnetwork.glyphmagic.network.CustomSpellPacket.ToClient;
 import com.avisnetwork.glyphmagic.network.CustomSpellPacket.ToServer;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.level.BlockEvent.BreakEvent;
@@ -46,6 +48,11 @@ final class ForgePlatform implements Platform {
    @Override
    public void sendToPlayer(ServerPlayer player, ToClient message) {
       ForgeNetwork.toPlayer(player, message);
+   }
+
+   @Override
+   public void sendNear(ServerLevel level, Vec3 pos, FxMessage message) {
+      ForgeNetwork.near(level, pos, message);
    }
 
    @Override

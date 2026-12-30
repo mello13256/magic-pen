@@ -75,7 +75,7 @@ public final class ShieldManager {
                for (int i = 0; i < 4; i++) {
                   Vec3 d = randomUnit(level);
                   level.sendParticles(
-                     Mc.dust(Spell.SHIELD.color(), 0.8F),
+                     Mc.dust(Spell.ESPELHO.color(), 0.8F),
                      c.x + d.x * 1.7,
                      c.y + d.y * 1.7,
                      c.z + d.z * 1.7,

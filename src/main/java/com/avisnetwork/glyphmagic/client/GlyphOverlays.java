@@ -6,6 +6,8 @@ import com.avisnetwork.glyphmagic.client.DrawingController.Mode;
 import com.avisnetwork.glyphmagic.client.GlowRender.Batch;
 import com.avisnetwork.glyphmagic.client.HandEffects.Wisp;
 import com.avisnetwork.glyphmagic.compat.Mc;
+import com.avisnetwork.glyphmagic.magic.Formula;
+import com.avisnetwork.glyphmagic.spell.Spell;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -136,13 +138,36 @@ public final class GlyphOverlays {
       return r << 16 | g << 8 | bl;
    }
 
+   /** Mostra as magias ja seladas e o nome que a combinacao tem ate agora. */
+   private static void sealedRunes(GuiCtx g, Font font) {
+      List<Spell> sealed = DrawingController.sealed;
+      if (!sealed.isEmpty()) {
+         int size = 30;
+         for (int i = 0; i < sealed.size(); i++) {
+            int x = 6 + i * (size + 4);
+            GlyphDiagram.panel(g, x, 20, size, size);
+            GlyphDiagram.draw(g, font, sealed.get(i), x, 20, size, 0.0F, false);
+         }
+
+         Formula f = DrawingController.preview(null);
+         g.text(font, f.displayName(), 6, 20 + size + 5, 0xFF000000 | f.color(), true);
+      }
+   }
+
    public static void renderHud(GuiCtx g, int width, int height) {
       Minecraft mc = Minecraft.getInstance();
       if (!ClientCompat.hideGui(mc)) {
          Font font = mc.font;
          if (DrawingController.mode() == Mode.DRAWING) {
-            Component hint = Mc.tr("hud.glyphmagic.hint", GlyphKeys.DRAW.getTranslatedKeyMessage(), GlyphKeys.CAST.getTranslatedKeyMessage(), GlyphKeys.DETACH.getTranslatedKeyMessage());
+            Component hint = Mc.tr(
+               "hud.glyphmagic.hint",
+               GlyphKeys.DRAW.getTranslatedKeyMessage(),
+               GlyphKeys.SEAL.getTranslatedKeyMessage(),
+               GlyphKeys.CAST.getTranslatedKeyMessage(),
+               GlyphKeys.DETACH.getTranslatedKeyMessage()
+            );
             g.text(font, hint, 6, 6, -1596987137, true);
+            sealedRunes(g, font);
          }
 
          Component flash = DrawingController.flashText;

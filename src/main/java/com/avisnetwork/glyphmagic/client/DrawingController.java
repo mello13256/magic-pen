@@ -4,6 +4,7 @@ import com.avisnetwork.glyphmagic.GlyphConfig;
 import com.avisnetwork.glyphmagic.client.GlyphKeys.Input;
 import com.avisnetwork.glyphmagic.compat.Mc;
 import com.avisnetwork.glyphmagic.custom.CustomSpell;
+import com.avisnetwork.glyphmagic.magic.Formula;
 import com.avisnetwork.glyphmagic.network.CastSpellMessage;
 import com.avisnetwork.glyphmagic.platform.Platform;
 import com.avisnetwork.glyphmagic.recognizer.PointCloudRecognizer;
@@ -52,6 +53,9 @@ public final class DrawingController {
    private static CameraType savedCamera;
    static final List<List<double[]>> strokes = new ArrayList();
    private static List<double[]> currentStroke;
+   /** Glifos ja selados: o primeiro e a base, os outros sao infusoes. */
+   static final List<Spell> sealed = new ArrayList<>();
+   private static float sealedScore;
    static final List<DrawingController.FadingGlyph> fading = new ArrayList();
    static Component flashText;
    static int flashColor;
@@ -98,6 +102,7 @@ public final class DrawingController {
          }
 
          strokes.clear();
+         clearSeals();
          currentStroke = null;
          double aspect = aspect();
          cursorX = aspect * 0.5;
@@ -122,6 +127,11 @@ public final class DrawingController {
       }
    }
 
+   private static void clearSeals() {
+      sealed.clear();
+      sealedScore = 0.0F;
+   }
+
    private static void leave() {
       if (mode == DrawingController.Mode.DRAWING) {
          mode = DrawingController.Mode.RETURNING;
@@ -129,6 +139,7 @@ public final class DrawingController {
          returnFromX = handX;
          returnFromY = handY;
          strokes.clear();
+         clearSeals();
          currentStroke = null;
       }
    }
@@ -165,78 +176,180 @@ public final class DrawingController {
       mode = DrawingController.Mode.IDLE;
       savedCamera = null;
       strokes.clear();
+      clearSeals();
       currentStroke = null;
       fading.clear();
       flashText = null;
    }
 
-   private static void cast() {
-      if (mode == DrawingController.Mode.DRAWING) {
-         if (!(totalLength() < 0.03)) {
-            Minecraft mc = Minecraft.getInstance();
-            LocalPlayer player = mc.player;
-            if (player != null) {
-               List<Point> pts = new ArrayList();
-
-               for (int s = 0; s < strokes.size(); s++) {
-                  for (double[] p : (List)strokes.get(s)) {
-                     pts.add(new Point(p[0], p[1], s));
-                  }
-               }
-
-               Result result = recognizer().recognize(pts);
-               Spell spell = Spell.byGlyph(result.name());
-               CustomSpell custom = CustomSpellsClient.byGlyph(result.name());
-               int customIndex = custom == null ? -1 : CustomSpellsClient.indexOf(custom.id);
-               double threshold = GlyphConfig.recognitionThreshold();
-               boolean success = (spell != null || customIndex >= 0) && result.score() >= threshold;
-               if (GlyphConfig.debugRecognition()) {
-                  ClientCompat.chat(
-                     player,
-                     Mc.lit(
-                           String.format(
-                              "[Glyph Magic] glyph=%s score=%.3f (runner-up %.3f, threshold %.2f) -> %s",
-                              new Object[]{
-                                 result.name(),
-                                 result.score(),
-                                 result.secondScore(),
-                                 threshold,
-                                 success ? (custom != null ? "custom " + custom.name : spell.id()) : "fizzle"
-                              }
-                           )
-                        )
-                        .withStyle(ChatFormatting.GRAY)
-                  );
-               }
-
-               Vec3 look = Vec3.directionFromRotation(lockedPitch, lockedYaw);
-               Vec3 hand = handWorldOffset();
-               int sent = !success ? -1 : (custom != null ? 64 + customIndex : spell.ordinal());
-               Platform.get().sendToServer(new CastSpellMessage(sent, look, hand));
-               long now = System.nanoTime();
-               if (success) {
-                  int color = custom != null ? custom.color : spell.color();
-                  fading.add(new DrawingController.FadingGlyph(copyStrokes(), color, false, now));
-                  flashText = (Component)(custom != null ? Mc.lit(custom.name) : spell.displayName());
-                  flashColor = color;
-                  flashSmall = false;
-                  flashStartNanos = now;
-                  playUi(SoundEvents.EVOKER_CAST_SPELL, 1.5F, 0.55F);
-                  playUi(Sounds.CHIME, 1.0F, 1.0F);
-               } else {
-                  fading.add(new DrawingController.FadingGlyph(copyStrokes(), 7829367, true, now));
-                  flashText = result.name() == null
-                     ? Mc.tr("message.glyphmagic.fizzle")
-                     : Mc.tr("message.glyphmagic.fizzle_closest", CustomSpellsClient.glyphTitle(result.name()), Math.round(result.score() * 100.0));
-                  flashColor = 11842740;
-                  flashSmall = true;
-                  flashStartNanos = now;
-               }
-
-               leave();
-            }
+   private static Result recognizeStrokes() {
+      List<Point> pts = new ArrayList<>();
+      for (int s = 0; s < strokes.size(); s++) {
+         for (double[] p : strokes.get(s)) {
+            pts.add(new Point(p[0], p[1], s));
          }
       }
+
+      return recognizer().recognize(pts);
+   }
+
+   private static void debug(Result result, String outcome) {
+      LocalPlayer player = Minecraft.getInstance().player;
+      if (GlyphConfig.debugRecognition() && player != null) {
+         ClientCompat.chat(
+            player,
+            Mc.lit(
+                  String.format(
+                     "[Glyph Magic] glyph=%s score=%.3f (runner-up %.3f, threshold %.2f) -> %s",
+                     result.name(),
+                     result.score(),
+                     result.secondScore(),
+                     GlyphConfig.recognitionThreshold(),
+                     outcome
+                  )
+               )
+               .withStyle(ChatFormatting.GRAY)
+         );
+      }
+   }
+
+   private static void flash(Component text, int color, boolean small) {
+      flashText = text;
+      flashColor = color;
+      flashSmall = small;
+      flashStartNanos = System.nanoTime();
+   }
+
+   private static void flashFizzle(Result result) {
+      flash(
+         result.name() == null
+            ? Mc.tr("message.glyphmagic.fizzle")
+            : Mc.tr("message.glyphmagic.fizzle_closest", CustomSpellsClient.glyphTitle(result.name()), Math.round(result.score() * 100.0)),
+         11842740,
+         true
+      );
+   }
+
+   /** O feitico montado ate agora, com mais uma magia no fim (ou nulo se nao ha nada). */
+   static Formula preview(Spell next) {
+      List<Spell> all = new ArrayList<>(sealed);
+      if (next != null) {
+         all.add(next);
+      }
+
+      return all.isEmpty() ? null : Formula.of(all);
+   }
+
+   /** Guarda o glifo desenhado como parte do feitico e limpa a tela para o proximo. */
+   private static void seal() {
+      if (mode != DrawingController.Mode.DRAWING || totalLength() < 0.03) {
+         return;
+      }
+
+      long now = System.nanoTime();
+      Result result = recognizeStrokes();
+      Spell spell = Spell.byGlyph(result.name());
+      Component problem = null;
+      if (spell != null && result.score() >= GlyphConfig.recognitionThreshold()) {
+         if (sealed.contains(spell)) {
+            problem = Mc.tr("message.glyphmagic.combo_repeat", spell.displayName());
+         } else if (sealed.size() >= Formula.MAX) {
+            problem = Mc.tr("message.glyphmagic.combo_full");
+         }
+      } else if (CustomSpellsClient.byGlyph(result.name()) != null) {
+         problem = Mc.tr("message.glyphmagic.combo_custom");
+      } else {
+         spell = null;
+      }
+
+      debug(result, spell != null && problem == null ? "seal " + spell.id() : "no seal");
+      if (spell != null && problem == null) {
+         sealed.add(spell);
+         sealedScore += (float)result.score();
+         fading.add(new DrawingController.FadingGlyph(copyStrokes(), spell.color(), false, now));
+         flash(preview(null).displayName(), preview(null).color(), sealed.size() > 1);
+         playUi(Sounds.CHIME, 0.7F + 0.25F * sealed.size(), 1.0F);
+         playUi(Sounds.AMETHYST_CLUSTER_PLACE, 1.2F, 0.7F);
+      } else {
+         fading.add(new DrawingController.FadingGlyph(copyStrokes(), 7829367, true, now));
+         if (problem != null) {
+            flash(problem, 11842740, true);
+         } else {
+            flashFizzle(result);
+         }
+
+         playUi(Sounds.AMETHYST_HIT, 0.6F, 0.6F);
+      }
+
+      strokes.clear();
+      currentStroke = null;
+   }
+
+   private static void cast() {
+      if (mode != DrawingController.Mode.DRAWING || Minecraft.getInstance().player == null) {
+         return;
+      }
+
+      boolean drawn = totalLength() >= 0.03;
+      if (!drawn && sealed.isEmpty()) {
+         return;
+      }
+
+      Vec3 look = Vec3.directionFromRotation(lockedPitch, lockedYaw);
+      Vec3 hand = handWorldOffset();
+      float score = sealedScore;
+      int parts = sealed.size();
+      Formula formula = preview(null);
+      if (drawn) {
+         Result result = recognizeStrokes();
+         Spell spell = Spell.byGlyph(result.name());
+         CustomSpell custom = CustomSpellsClient.byGlyph(result.name());
+         int customIndex = custom == null ? -1 : CustomSpellsClient.indexOf(custom.id);
+         boolean clear = result.score() >= GlyphConfig.recognitionThreshold();
+         if (clear && customIndex >= 0 && sealed.isEmpty()) {
+            debug(result, "custom " + custom.name);
+            Platform.get().sendToServer(new CastSpellMessage(CastSpellMessage.CUSTOM_BASE + customIndex, -1, -1, (float)result.score(), look, hand));
+            success(Mc.lit(custom.name), custom.color, false);
+            return;
+         }
+
+         // Um feitico combinado nao se perde por um traco ruim: a tela so limpa para tentar de novo.
+         boolean usable = clear && spell != null && !sealed.contains(spell) && sealed.size() < Formula.MAX;
+         debug(result, usable ? spell.id() : "fizzle");
+         if (!usable && !sealed.isEmpty()) {
+            seal();
+            return;
+         }
+
+         if (!usable) {
+            Platform.get().sendToServer(new CastSpellMessage(CastSpellMessage.FIZZLE, -1, -1, 0.0F, look, hand));
+            fading.add(new DrawingController.FadingGlyph(copyStrokes(), 7829367, true, System.nanoTime()));
+            flashFizzle(result);
+            leave();
+            return;
+         }
+
+         formula = preview(spell);
+         score += (float)result.score();
+         parts++;
+      }
+
+      List<Spell> all = formula.all();
+      Platform.get()
+         .sendToServer(
+            new CastSpellMessage(
+               all.get(0).ordinal(), all.size() > 1 ? all.get(1).ordinal() : -1, all.size() > 2 ? all.get(2).ordinal() : -1, score / parts, look, hand
+            )
+         );
+      success(formula.displayName(), formula.color(), all.size() > 1);
+   }
+
+   private static void success(Component name, int color, boolean small) {
+      fading.add(new DrawingController.FadingGlyph(copyStrokes(), color, false, System.nanoTime()));
+      flash(name, color, small);
+      playUi(SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.5F, 0.55F);
+      playUi(Sounds.CHIME, 1.0F, 1.0F);
+      leave();
    }
 
    private static double totalLength() {
@@ -316,6 +429,10 @@ public final class DrawingController {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
          }
 
+         while (in.consumeSeal()) {
+            seal();
+         }
+
          while (in.consumeCast()) {
             cast();
          }
@@ -334,6 +451,9 @@ public final class DrawingController {
       }
 
       while (in.consumeCast()) {
+      }
+
+      while (in.consumeSeal()) {
       }
    }
 
@@ -449,6 +569,7 @@ public final class DrawingController {
       reset();
       CustomSpellsClient.onLogout();
       ShieldBubbleRenderer.clear();
+      FxRenderer.clear();
    }
 
    private static void playUi(Object sound, float pitch, float volume) {

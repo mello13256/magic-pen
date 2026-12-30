@@ -1441,7 +1441,7 @@ public final class CustomSpellCaster {
    }
 
    private static boolean isFriendly(CustomSpellCaster.Cast c, Entity e) {
-      return UtilitySpells.isFriendly(c.player, e);
+      return SpellCaster.isFriendly(c.player, e);
    }
 
    private static boolean mayHarm(CustomSpellCaster.Cast c, LivingEntity e) {
@@ -1686,7 +1686,7 @@ public final class CustomSpellCaster {
    }
 
    private static void followingLight(CustomSpellCaster.Cast c) {
-      for (LightOrb old : c.level.getEntities((EntityTypeTest)ModContent.LIGHT_ORB.get(), o -> o.isOwnedBy(c.player))) {
+      for (LightOrb old : c.level.getEntities(ModContent.LIGHT_ORB.get(), o -> o.isOwnedBy(c.player))) {
          old.expire();
       }
 

@@ -1,6 +1,7 @@
 package com.avisnetwork.glyphmagic.forge;
 
 import com.avisnetwork.glyphmagic.CommonEvents;
+import com.avisnetwork.glyphmagic.magic.Debris;
 import com.avisnetwork.glyphmagic.registry.ModContent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -11,6 +12,8 @@ import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
@@ -37,7 +40,9 @@ public final class ForgeEvents {
 
    @SubscribeEvent
    public static void onLivingTick(LivingTickEvent event) {
-      CommonEvents.onLivingTick(event.getEntity());
+      if (CommonEvents.onLivingTick(event.getEntity())) {
+         event.setCanceled(true);
+      }
    }
 
    @SubscribeEvent
@@ -80,7 +85,20 @@ public final class ForgeEvents {
 
    @SubscribeEvent
    public static void onAttack(LivingAttackEvent event) {
-      if (CommonEvents.onLivingAttacked(event.getEntity(), event.getSource())) {
+      if (CommonEvents.onLivingAttacked(event.getEntity(), event.getSource(), event.getAmount())) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent
+   public static void onDamage(LivingDamageEvent event) {
+      CommonEvents.onLivingDamaged(event.getEntity(), event.getSource(), event.getAmount());
+   }
+
+   /** Enfeites de magia que ficaram salvos por acidente nao voltam com o mundo. */
+   @SubscribeEvent
+   public static void onEntityJoin(EntityJoinLevelEvent event) {
+      if (event.loadedFromDisk() && event.getEntity().getTags().contains(Debris.TAG)) {
          event.setCanceled(true);
       }
    }

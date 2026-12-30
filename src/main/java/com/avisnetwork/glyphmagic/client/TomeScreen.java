@@ -19,6 +19,7 @@ import com.avisnetwork.glyphmagic.custom.GlyphSimilarity.Verdict;
 import com.avisnetwork.glyphmagic.recognizer.PointCloudRecognizer.Point;
 import com.avisnetwork.glyphmagic.recognizer.PointCloudRecognizer.Result;
 import com.avisnetwork.glyphmagic.spell.Sounds;
+import com.avisnetwork.glyphmagic.magic.Formula;
 import com.avisnetwork.glyphmagic.spell.Spell;
 import com.avisnetwork.glyphmagic.spell.SpellRegistry;
 import java.util.ArrayList;
@@ -49,7 +50,8 @@ public class TomeScreen extends Screen {
    private static final int PAGE_H = 280;
    private static final int INSET = 14;
    private static final int FIRST_SPELL_PAGE = 4;
-   private static final int PRACTICE_PAGE = 4 + Spell.values().length;
+   private static final int COMBO_PAGE = 4 + Spell.values().length;
+   private static final int PRACTICE_PAGE = COMBO_PAGE + 2;
    private static final int CUSTOM_TOC_PAGE = PRACTICE_PAGE + 2;
    private static final int CREATE_PAGE = CUSTOM_TOC_PAGE + 2;
    private static final int TUNE_PAGE = CREATE_PAGE + 2;
@@ -315,8 +317,12 @@ public class TomeScreen extends Screen {
          this.tipsPage(g, r);
       } else if (page == 3) {
          this.contentsPage(g, r, mouseX, mouseY);
-      } else if (page < PRACTICE_PAGE) {
+      } else if (page < COMBO_PAGE) {
          this.spellPage(g, r, Spell.values()[page - 4]);
+      } else if (page == COMBO_PAGE) {
+         this.comboPickPage(g, r, mouseX, mouseY);
+      } else if (page == COMBO_PAGE + 1) {
+         this.comboResultPage(g, r);
       } else if (page == PRACTICE_PAGE) {
          this.practiceInfoPage(g, r);
       } else if (page == PRACTICE_PAGE + 1) {
@@ -356,7 +362,7 @@ public class TomeScreen extends Screen {
          int px = r[0] + (r[2] - size) / 2;
          int py = y + 8;
          GlyphDiagram.panel(g, px, py, size, size);
-         GlyphDiagram.draw(g, this.font, Spell.STARFALL, px, py, size, this.seconds(), true);
+         GlyphDiagram.draw(g, this.font, Spell.DOMINIO, px, py, size, this.seconds(), true);
       }
    }
 
@@ -368,6 +374,7 @@ public class TomeScreen extends Screen {
          Mc.tr("screen.glyphmagic.tome.how2", GlyphKeys.DRAW.getTranslatedKeyMessage()),
          Mc.tr("screen.glyphmagic.tome.how3", GlyphKeys.DRAW.getTranslatedKeyMessage()),
          Mc.tr("screen.glyphmagic.tome.how4", GlyphKeys.CAST.getTranslatedKeyMessage()),
+         Mc.tr("screen.glyphmagic.tome.how_combo", GlyphKeys.SEAL.getTranslatedKeyMessage()),
          Mc.tr("screen.glyphmagic.tome.how5", GlyphKeys.DETACH.getTranslatedKeyMessage())
       };
 
@@ -375,7 +382,7 @@ public class TomeScreen extends Screen {
          String n = i + 1 + ".";
          float s = this.textScale;
          this.drawScaled(g, Mc.lit(n).withStyle(ChatFormatting.BOLD), r[0], y, s, -11918512);
-         int indent = (int)(this.font.width("5. ") * s) + 2;
+         int indent = (int)(this.font.width("6. ") * s) + 2;
          y = this.paragraph(g, steps[i], r[0] + indent, y, r[2] - indent, 1.0F, -12899814) + 4;
       }
    }
@@ -404,7 +411,7 @@ public class TomeScreen extends Screen {
       y = this.title(g, Mc.tr("screen.glyphmagic.tome.contents_title"), r, y, 1.4F) + 4;
       Spell[] spells = Spell.values();
       int bottom = r[1] + r[3];
-      float s = Math.min(this.textScale, (bottom - y) / ((spells.length + 1.6F) * 10.5F));
+      float s = Math.min(this.textScale, (bottom - y) / ((spells.length + 2.8F) * 10.5F));
       int line = Math.max(6, (int)(10.5F * s));
 
       for (int i = 0; i < spells.length; i++) {
@@ -413,6 +420,8 @@ public class TomeScreen extends Screen {
       }
 
       int ly = y + spells.length * line + line / 2;
+      this.tocLine(g, r, ly, line, s, Mc.tr("screen.glyphmagic.tome.combo_title").withStyle(ChatFormatting.ITALIC), 16766023, COMBO_PAGE, mouseX, mouseY);
+      ly += line;
       this.tocLine(g, r, ly, line, s, Mc.tr("screen.glyphmagic.tome.custom_title").withStyle(ChatFormatting.ITALIC), 12739839, CUSTOM_TOC_PAGE, mouseX, mouseY);
    }
 
@@ -447,7 +456,13 @@ public class TomeScreen extends Screen {
       this.drawScaled(g, name, r[0] + (r[2] - tw) / 2, y, ts, 0xFF000000 | darken(spell.color(), 0.55F));
       y += (int)(10.0F * ts);
       y = this.centered(g, Mc.tr("screen.glyphmagic.spellbook.glyph", spell.glyphName()), r, y, 0.8F, -9742269) + 3;
-      int textReserve = this.linesHeight(spell.description(), r[2], 1.0F) + 3 + this.linesHeight(spell.details(), r[2], 0.9F) + 5;
+      Component infusion = Mc.tr("screen.glyphmagic.tome.infusion", spell.infusion());
+      int textReserve = this.linesHeight(spell.description(), r[2], 1.0F)
+         + 3
+         + this.linesHeight(spell.details(), r[2], 0.9F)
+         + 3
+         + this.linesHeight(infusion, r[2], 0.95F)
+         + 5;
       int size = Math.max(30, Math.min(r[2], r[1] + r[3] - y - textReserve));
       int px = r[0] + (r[2] - size) / 2;
       if (!this.measuring) {
@@ -457,7 +472,84 @@ public class TomeScreen extends Screen {
 
       y += size + 5;
       y = this.paragraph(g, spell.description(), r[0], y, r[2], 1.0F, -12899814) + 3;
-      this.paragraph(g, spell.details(), r[0], y, r[2], 0.9F, -11918512);
+      y = this.paragraph(g, spell.details(), r[0], y, r[2], 0.9F, -11918512) + 3;
+      this.paragraph(g, infusion, r[0], y, r[2], 0.95F, ORANGE);
+   }
+
+   private static final List<Spell> COMBO = new ArrayList<>();
+
+   /** Pagina de montar combinacoes: clicar nas magias mostra ao lado o feitico que elas formam. */
+   private void comboPickPage(GuiCtx g, int[] r, int mouseX, int mouseY) {
+      int y = r[1] + 4;
+      y = this.title(g, Mc.tr("screen.glyphmagic.tome.combo_title"), r, y, 1.4F) + 4;
+      y = this.paragraph(g, Mc.tr("screen.glyphmagic.tome.combo_help", GlyphKeys.SEAL.getTranslatedKeyMessage()), r[0], y, r[2], 0.9F, INK) + 5;
+      Spell[] all = Spell.values();
+      int line = Math.max(6, Math.min((int)(11.5F * this.textScale), (r[1] + r[3] - y) / all.length));
+      float s = Math.min(this.textScale, line / 10.5F);
+      for (int i = 0; i < all.length; i++) {
+         Spell spell = all[i];
+         int ly = y + i * line;
+         int at = COMBO.indexOf(spell);
+         boolean hover = mouseX >= r[0] && mouseX < r[0] + r[2] && mouseY >= ly - 1 && mouseY < ly + line - 1;
+         int box = Math.max(5, (int)(8.0F * s));
+         if (!this.measuring) {
+            g.fill(r[0], ly, r[0] + box, ly + box, 0xFF000000 | darken(spell.color(), at >= 0 ? 0.55F : 0.9F));
+            if (at < 0) {
+               g.fill(r[0] + 1, ly + 1, r[0] + box - 1, ly + box - 1, 0xFFE9D9B4);
+            }
+
+            this.addHot(new TomeScreen.Hot(r[0], ly - 1, r[0] + r[2], ly + line - 1, () -> this.toggleCombo(spell)));
+         }
+
+         if (at >= 0) {
+            this.drawScaled(g, Mc.lit(Integer.toString(at + 1)), r[0] + (int)(box * 0.25F), ly + 1, s * 0.8F, -1);
+         }
+
+         Component name = spell.displayName().withStyle(at >= 0 ? ChatFormatting.BOLD : hover ? ChatFormatting.UNDERLINE : ChatFormatting.RESET);
+         this.drawScaled(g, name, r[0] + box + 4, ly, s, at >= 0 || hover ? TITLE : INK);
+      }
+   }
+
+   private void toggleCombo(Spell s) {
+      if (!COMBO.remove(s)) {
+         if (COMBO.size() >= Formula.MAX) {
+            COMBO.remove(COMBO.size() - 1);
+         }
+
+         COMBO.add(s);
+      }
+
+      pageTurnSound();
+   }
+
+   private void comboResultPage(GuiCtx g, int[] r) {
+      int y = r[1] + 4;
+      if (COMBO.isEmpty()) {
+         this.paragraph(g, Mc.tr("screen.glyphmagic.tome.combo_empty"), r[0], y + 6, r[2], 1.0F, INK_SOFT);
+         return;
+      }
+
+      Formula f = Formula.of(COMBO);
+      y = this.paragraph(g, f.displayName().withStyle(ChatFormatting.BOLD), r[0], y, r[2], 1.25F, 0xFF000000 | darken(f.color(), 0.5F)) + 4;
+      int size = Math.min(56, r[2] / 3 - 4);
+      for (int i = 0; i < COMBO.size(); i++) {
+         int x = r[0] + i * (size + 5);
+         if (!this.measuring) {
+            GlyphDiagram.panel(g, x, y, size, size);
+            GlyphDiagram.draw(g, this.font, COMBO.get(i), x, y, size, this.seconds(), true);
+         }
+      }
+
+      y += size + 6;
+      this.divider(g, r, y);
+      y += 6;
+      y = this.paragraph(g, f.core().description(), r[0], y, r[2], 1.0F, INK) + 4;
+      for (Spell s : f.infusions()) {
+         y = this.paragraph(g, Mc.lit("+ ").append(s.infusion()), r[0], y, r[2], 1.0F, ORANGE) + 3;
+      }
+
+      String wait = Integer.toString(f.cooldownTicks(f.core()) / 20);
+      this.paragraph(g, Mc.tr("screen.glyphmagic.tome.combo_wait", wait), r[0], y + 2, r[2], 0.9F, TITLE);
    }
 
    private void practiceInfoPage(GuiCtx g, int[] r) {
@@ -2173,7 +2265,7 @@ public class TomeScreen extends Screen {
       }
 
       if (button == 0) {
-         for (TomeScreen.Hot h : new ArrayList(this.modalHots)) {
+         for (TomeScreen.Hot h : new ArrayList<>(this.modalHots)) {
             if (h.contains(mx, my)) {
                this.clickX = mx;
                this.clickY = my;
@@ -2196,7 +2288,7 @@ public class TomeScreen extends Screen {
          this.focus = 0;
       }
 
-      for (TomeScreen.Hot h : new ArrayList(this.hots)) {
+      for (TomeScreen.Hot h : new ArrayList<>(this.hots)) {
          if (h.contains(mx, my)) {
             this.clickX = mx;
             this.clickY = my;
@@ -2279,7 +2371,7 @@ public class TomeScreen extends Screen {
       List<Point> pts = new ArrayList();
 
       for (int s = 0; s < this.practiceStrokes.size(); s++) {
-         for (float[] p : (List)this.practiceStrokes.get(s)) {
+         for (float[] p : this.practiceStrokes.get(s)) {
             pts.add(new Point(p[0], p[1], s));
          }
       }

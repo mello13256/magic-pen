@@ -16,7 +16,7 @@ public final class GlyphTemplates {
       PointCloudRecognizer r = new PointCloudRecognizer();
 
       for (Entry<String, List<double[][]>> e : GLYPHS.entrySet()) {
-         for (double[][] variation : (List)e.getValue()) {
+         for (double[][] variation : e.getValue()) {
             r.addTemplate((String)e.getKey(), variation);
          }
       }
@@ -3880,5 +3880,8 @@ public final class GlyphTemplates {
             }
          )
       );
+      // Formas que nenhuma magia usa ficam livres para o criador.
+      GLYPHS.remove("zigzag");
+      GLYPHS.remove("check");
    }
 }

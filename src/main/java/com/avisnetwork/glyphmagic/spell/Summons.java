@@ -197,8 +197,6 @@ public final class Summons {
       if (target != owner && !isAllyOf(target, owner)) {
          if (target instanceof TamableAnimal && ((TamableAnimal)target).isOwnedBy(owner)) {
             return false;
-         } else if (SpectralWolves.isSpectral(target)) {
-            return false;
          } else {
             return !(target instanceof Player p) ? true : !p.isCreative() && !p.isSpectator() && owner.canHarmPlayer(p);
          }

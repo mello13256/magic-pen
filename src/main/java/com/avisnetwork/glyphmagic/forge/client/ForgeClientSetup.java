@@ -10,7 +10,6 @@ import com.avisnetwork.glyphmagic.registry.ModContent;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -49,6 +48,7 @@ public final class ForgeClientSetup {
       event.register(GlyphKeys.DRAW);
       event.register(GlyphKeys.CAST);
       event.register(GlyphKeys.SPELLBOOK);
+      event.register(GlyphKeys.SEAL);
    }
 
    @SubscribeEvent
@@ -59,8 +59,6 @@ public final class ForgeClientSetup {
 
    @SubscribeEvent
    public static void onRegisterRenderers(RegisterRenderers event) {
-      event.registerEntityRenderer((EntityType)ModContent.SPELL_FIREBALL.get(), ctx -> new ThrownItemRenderer(ctx, 2.0F, true));
-      event.registerEntityRenderer((EntityType)ModContent.METEOR.get(), ctx -> new ThrownItemRenderer(ctx, 2.5F, true));
       event.registerEntityRenderer((EntityType)ModContent.LIGHT_ORB.get(), LightOrbRenderer::new);
    }
 
@@ -68,6 +66,7 @@ public final class ForgeClientSetup {
       GlyphKeys.DETACH = new KeyMapping("key.glyphmagic.detach", KeyConflictContext.IN_GAME, Type.KEYSYM, 86, "key.categories.glyphmagic");
       GlyphKeys.DRAW = new KeyMapping("key.glyphmagic.draw", DRAWING_CONTEXT, Type.MOUSE, 0, "key.categories.glyphmagic");
       GlyphKeys.CAST = new KeyMapping("key.glyphmagic.cast", DRAWING_CONTEXT, Type.MOUSE, 1, "key.categories.glyphmagic");
+      GlyphKeys.SEAL = new KeyMapping("key.glyphmagic.seal", DRAWING_CONTEXT, Type.KEYSYM, 82, "key.categories.glyphmagic");
       GlyphKeys.SPELLBOOK = new KeyMapping("key.glyphmagic.spellbook", KeyConflictContext.IN_GAME, Type.KEYSYM, 75, "key.categories.glyphmagic");
    }
 }

@@ -16,6 +16,7 @@ public final class GlyphKeys {
    public static KeyMapping DRAW;
    public static KeyMapping CAST;
    public static KeyMapping SPELLBOOK;
+   public static KeyMapping SEAL;
    public static final GlyphKeys.Input VANILLA = new GlyphKeys.Input() {
       @Override
       public boolean drawDown() {
@@ -41,6 +42,11 @@ public final class GlyphKeys {
       public boolean consumeSpellbook() {
          return GlyphKeys.SPELLBOOK.consumeClick();
       }
+
+      @Override
+      public boolean consumeSeal() {
+         return GlyphKeys.SEAL.consumeClick();
+      }
    };
    public static GlyphKeys.Input input = VANILLA;
 
@@ -48,7 +54,7 @@ public final class GlyphKeys {
    }
 
    public static boolean isOurs(KeyMapping k) {
-      return k != null && (k == DETACH || k == DRAW || k == CAST || k == SPELLBOOK);
+      return k != null && (k == DETACH || k == DRAW || k == CAST || k == SPELLBOOK || k == SEAL);
    }
 
    public interface Input {
@@ -61,5 +67,7 @@ public final class GlyphKeys {
       boolean consumeDetach();
 
       boolean consumeSpellbook();
+
+      boolean consumeSeal();
    }
 }
