@@ -65,6 +65,8 @@ public final class Director {
    static final class Clip {
       String name;
       int frames = 60, pre = 30;
+      /** Verdadeiro: usa a altura de at como veio. */
+      boolean fixed;
       /** Onde fica: centro no chao e para que lado e "frente". */
       BlockPos at;
       double heading;
@@ -201,6 +203,31 @@ public final class Director {
       state = 2;
    }
 
+   /** Poe a cena em cima do chao de verdade: o altar (ou a mesa da torre) diz onde e o piso. */
+   private static void ground(Clip c) {
+      if (c.fixed) {
+         return;
+      }
+
+      ServerLevel l = me().serverLevel();
+      BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+      for (int x = -2; x <= 2; x++) {
+         for (int z = -2; z <= 2; z++) {
+            for (int y = 200; y > 40; y--) {
+               q.set(c.at.getX() + x, y, c.at.getZ() + z);
+               boolean altar = l.getBlockState(q).is(com.avisnetwork.glyphmagic.world.Things.ALTAR.get()), table = l.getBlockState(q).is(net.minecraft.world.level.block.Blocks.ENCHANTING_TABLE);
+               if (altar || table) {
+                  c.at = new BlockPos(q.getX(), q.getY() - (altar ? 3 : 20), q.getZ());
+                  log(c.name + " piso " + c.at.toShortString());
+                  return;
+               }
+            }
+         }
+      }
+
+      c.at = new BlockPos(c.at.getX(), l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.at.getX(), c.at.getZ()), c.at.getZ());
+   }
+
    private static boolean loaded() {
       Minecraft mc = Minecraft.getInstance();
       int r = mc.options.renderDistance().get() - 1, x = clip.at.getX() >> 4, z = clip.at.getZ() >> 4, n = 0, all = 0;
@@ -262,7 +289,17 @@ public final class Director {
          }
          case 2 -> {
             if (loaded() || took > 150) {
+               state = -1;
+               Clip c = clip;
+               server(() -> {
+                  ground(c);
+                  state = 21;
+               });
                log(clip.name + " mundo carregado em " + (int)took + "s");
+            }
+         }
+         case 21 -> {
+            {
                eye = new Marker(EntityType.MARKER, mc.level);
                state = 3;
                loops = 0;

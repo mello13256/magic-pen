@@ -244,14 +244,14 @@ public final class Hud {
          }
 
          // Cola das runas, para quem ainda nao decorou.
-         int n = Rune.ALL.length, x0 = w / 2 - n * 34 / 2;
+         int n = Rune.ALL.length, x0 = w / 2 - n * 39 / 2;
          for (int i = 0; i < n; i++) {
             Rune r = Rune.ALL[i];
-            int x = x0 + i * 34;
+            int x = x0 + i * 39;
             boolean ok = Mine.knows(r);
-            g.fill(x + 1, h - 120, x + 33, h - 80, 0x60100818);
-            Ui.glyph(g, Mine.drawing(String.valueOf(r.letter)), x + 9, h - 116, 16, ok ? r.c1 : 0x444455, ok ? r.c2 : 0x777788, 1, 1);
-            g.drawCenteredString(font, ok ? r.title : "?", x + 17, h - 91, 0xFF000000 | Dust.mix(r.c1, 0xFFFFFF, 0.5));
+            g.fill(x + 1, h - 120, x + 38, h - 80, 0x60100818);
+            Ui.glyph(g, Mine.drawing(String.valueOf(r.letter)), x + 12, h - 116, 16, ok ? r.c1 : 0x444455, ok ? r.c2 : 0x777788, 1, 1);
+            g.drawCenteredString(font, ok ? r.title : "?", x + 20, h - 91, 0xFF000000 | Dust.mix(r.c1, 0xFFFFFF, 0.5));
          }
 
          return;
