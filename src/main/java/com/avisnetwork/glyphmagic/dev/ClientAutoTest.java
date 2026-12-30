@@ -125,6 +125,15 @@ public final class ClientAutoTest {
       }
    }
 
+   /** Olha para o guardiao. */
+   private static void face() {
+      ServerPlayer p = me();
+      p.serverLevel().getEntities(Things.GUARDIAN.get(), e -> true).stream().findFirst().ifPresent(g -> {
+         Vec3 d = g.position().add(0, 1.6, 0).subtract(p.getEyePosition());
+         p.connection.teleport(p.getX(), p.getY(), p.getZ(), (float)Math.toDegrees(Math.atan2(-d.x, d.z)), (float)-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+      });
+   }
+
    private static void plan() {
       step(60, () -> server(() -> {
          MinecraftServer s = Minecraft.getInstance().getSingleplayerServer();
@@ -245,6 +254,30 @@ public final class ClientAutoTest {
          shot("s_guardiao_" + k);
       }
 
+      // luta de verdade, em sobrevivencia
+      step(6, () -> arena(EntityType.HUSK, 0, 4.0F));
+      step(70, () -> server(() -> {
+         ServerPlayer p = me();
+         net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.build(p.serverLevel(), new net.minecraft.core.BlockPos(-90, 0, 0), 8, 0, 0);
+         p.setGameMode(GameType.SURVIVAL);
+         p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400.0);
+         p.setHealth(400.0F);
+         p.connection.teleport(at.getX() + 0.5, at.getY() - 1.0, at.getZ() - 11.5, 0.0F, -6.0F);
+         com.avisnetwork.glyphmagic.story.Story.altar(p, at, 8);
+      }));
+      for (int i = 0; i < 6; i++) {
+         step(1, () -> server(ClientAutoTest::face));
+         step(4, () -> {
+         });
+         shot("s_luta_" + i);
+         step(55, () -> server(ClientAutoTest::face));
+      }
+
+      step(1, () -> server(() -> {
+         GlyphMagic.LOGGER.info("AUTOTESTE {} luta: vida do jogador {} de 400", me().getHealth() < 399.0F ? "ok    " : "FALHOU", me().getHealth());
+         me().setGameMode(GameType.CREATIVE);
+         arena(EntityType.HUSK, 0, 4.0F);
+      }));
       step(20, () -> server(() -> me().connection.teleport(0.5, floor, 0.5, 0.0F, 4.0F)));
       step(20, () -> Probe.screen(0));
       shot("t_lousa");

@@ -55,6 +55,11 @@ public final class AutoTest {
          e.getServer().halt(false);
       }
 
+      if ("geracao".equals(System.getProperty("glyphmagic.autoteste"))) {
+         generation(e.getServer());
+         e.getServer().halt(false);
+      }
+
       if (!ON) {
          return;
       }
@@ -72,6 +77,56 @@ public final class AutoTest {
       caster.setGameMode(GameType.CREATIVE);
       plan();
       wait = 40;
+   }
+
+   /** Num mundo normal: cada estrutura nasce sozinha, inteira e em cima do chao? */
+   private static void generation(net.minecraft.server.MinecraftServer srv) {
+      ServerLevel l = srv.overworld();
+      int bad = 0;
+      for (String n : List.of("fogo", "gelo", "raio", "vento", "terra", "luz", "sombra", "arcano", "torre", "cidadela")) {
+         long t = System.currentTimeMillis();
+         var reg = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+         var h = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, GlyphMagic.id(n)));
+         var r = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(h), l.getSharedSpawnPos(), 60, false);
+         String s = "nao achei";
+         boolean ok = false;
+         if (r != null) {
+            net.minecraft.core.BlockPos at = r.getFirst();
+            net.minecraft.core.BlockPos altar = null;
+            int near = 999, far = -999;
+            for (int x = -1; x <= 4; x++) {
+               for (int z = -1; z <= 4; z++) {
+                  l.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
+               }
+            }
+
+            for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(at.getX() - 16, 40, at.getZ() - 16, at.getX() + 64, 250, at.getZ() + 64)) {
+               if (l.getBlockState(q).is(n.equals("torre") ? net.minecraft.world.level.block.Blocks.ENCHANTING_TABLE : com.avisnetwork.glyphmagic.world.Things.ALTAR.get())) {
+                  altar = q.immutable();
+               }
+            }
+
+            if (altar != null) {
+               for (int k = 0; k < 8; k++) {
+                  int d = n.equals("cidadela") ? 32 : n.equals("torre") ? 14 : 18;
+                  int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, altar.getX() + (int)(Math.cos(k * 0.785) * d), altar.getZ() + (int)(Math.sin(k * 0.785) * d)) - 1;
+                  near = Math.min(near, y);
+                  far = Math.max(far, y);
+               }
+
+               int floor = altar.getY() - (n.equals("torre") ? 20 : 3);
+               s = "altar=" + altar.toShortString() + " piso=" + floor + " terreno em volta " + near + ".." + far + " deslocamento=" + (altar.getX() - at.getX()) + "," + (altar.getZ() - at.getZ());
+               ok = floor >= near - 6 && floor <= far + 6;
+            } else {
+               s = "sem altar perto de " + at.toShortString();
+            }
+         }
+
+         bad += ok ? 0 : 1;
+         GlyphMagic.LOGGER.info("AUTOTESTE {} gera {}: {} ({} ms)", ok ? "ok    " : "FALHOU", n, s, System.currentTimeMillis() - t);
+      }
+
+      GlyphMagic.LOGGER.info("AUTOTESTE GERACAO FIM falhas={}", bad);
    }
 
    private static void step(int after, Runnable r) {
@@ -255,6 +310,12 @@ public final class AutoTest {
       });
       check("historia chega ao capitulo 3 com alvo e so com fogo", () -> Mage.of(caster).chapter == 3 && Mage.of(caster).goal != null && Mage.of(caster).knows(com.avisnetwork.glyphmagic.core.Rune.FOGO) && !Mage.of(caster).knows(com.avisnetwork.glyphmagic.core.Rune.VENTO));
       step(2, () -> com.avisnetwork.glyphmagic.story.Story.altar(caster, new net.minecraft.core.BlockPos(0, (int)floor + 2, 6), 3));
+      for (int i = 0; i < 164; i += 41) {
+         int k = i;
+         step(30, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(g -> Formula.all().subList(k, k + 41).forEach(f -> Magic.cast(new Cast(g, f, LOOK, 0.4)))));
+      }
+
+      check("guardiao conjura as 164 sem erro", () -> Magic.errors() == 0);
       check("guardiao acorda", () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).size() == 1);
       step(20, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(e -> e.hurt(level.damageSources().genericKill(), 1.0E9F)));
       step(5, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(e -> e.kill()));
