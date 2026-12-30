@@ -26,3 +26,11 @@ jobs:
         with:
           name: glyphmagic-jar
           path: build/libs/*.jar
+      - name: Testar as magias num servidor
+        timeout-minutes: 15
+        run: |
+          mkdir -p run-server
+          echo eula=true > run-server/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nlevel-name=world\nspawn-monsters=false\ndifficulty=normal\nmax-tick-time=-1\nview-distance=6\n' > run-server/server.properties
+          gradle runServer -Pautoteste 2>&1 | tee servidor.log | grep -E 'AUTOTESTE|ERROR|Exception|at com.avisnetwork' || true
+          grep -q 'AUTOTESTE FIM falhas=0 erros=0' servidor.log

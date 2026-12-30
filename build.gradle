@@ -18,6 +18,10 @@ minecraft {
     runs {
         client {
             workingDirectory project.file('run')
+            if (project.hasProperty('autoteste')) {
+                property 'glyphmagic.autoteste', 'cliente'
+                args '--quickPlaySingleplayer', 'autoteste', '--width', '1280', '--height', '720'
+            }
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             mods {
@@ -28,6 +32,8 @@ minecraft {
         }
         server {
             workingDirectory project.file('run-server')
+            args '--nogui'
+            if (project.hasProperty('autoteste')) property 'glyphmagic.autoteste', 'servidor'
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             mods {
@@ -52,4 +58,5 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
 
-jar { manifest { attributes(['Specification-Title': 'glyphmagic', 'Implementation-Title': 'Glyph Magic', 'Implementation-Version': version]) } }
+jar { exclude 'com/avisnetwork/glyphmagic/dev/**'
+    manifest { attributes(['Specification-Title': 'glyphmagic', 'Implementation-Title': 'Glyph Magic', 'Implementation-Version': version]) } }
