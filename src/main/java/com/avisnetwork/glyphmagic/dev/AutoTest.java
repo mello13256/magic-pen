@@ -198,6 +198,10 @@ public final class AutoTest {
             boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT").contains(f.form);
             step(3, AutoTest::mobs);
             step(slow ? 150 : 75, () -> {
+               if (f.form.equals("VT")) {
+                  MOBS.forEach(m -> m.setNoAi(true)); // as pedras saem na mira 6 s depois: o alvo nao pode passear
+               }
+
                Cast c = cast(f.id);
                if (c.failed != null && !List.of("SS", "RA").contains(f.form)) {
                   GlyphMagic.LOGGER.info("AUTOTESTE aviso {}: {}", f.id, c.failed);

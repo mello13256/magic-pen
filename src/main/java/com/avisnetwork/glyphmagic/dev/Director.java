@@ -219,6 +219,7 @@ public final class Director {
                if (altar || table) {
                   c.at = new BlockPos(q.getX(), q.getY() - (altar ? 3 : 20), q.getZ());
                   log(c.name + " piso " + c.at.toShortString());
+                  me().teleportTo(l, c.at.getX() + 0.5, c.at.getY() + 60.0, c.at.getZ() + 0.5, c.yaw(), 0.0F);
                   return;
                }
             }
@@ -226,6 +227,7 @@ public final class Director {
       }
 
       c.at = new BlockPos(c.at.getX(), l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.at.getX(), c.at.getZ()), c.at.getZ());
+      me().teleportTo(l, c.at.getX() + 0.5, c.at.getY() + 60.0, c.at.getZ() + 0.5, c.yaw(), 0.0F);
    }
 
    private static boolean loaded() {
