@@ -172,15 +172,32 @@ public final class AutoTest {
       step(8, () -> cast(Spell.RETROCESSO));
       check("Retrocesso nao falha", () -> MagicEngine.errors() == 0);
 
-      // Um mob so: a sombra mira de novo e poderia acertar outro.
-      step(5, () -> {
-         clean();
-         m[0] = mob(0.5, 8.5);
-      });
-      step(5, () -> cast(Spell.ECO));
-      step(15, () -> cast(Spell.PUNHO));
-      step(40, () -> f[0] = m[0].getHealth());
-      check("Eco repete", () -> f[0] < 70.0F && m[0].getHealth() < f[0] - 3.0F);
+      // A sombra mira de novo e poderia acertar outro mob, por isso um so. Repete porque ja oscilou.
+      for (int n = 0; n < 12; n++) {
+         step(5, () -> {
+            clean();
+            m[0] = mob(0.5, 8.5);
+         });
+         step(5, () -> cast(Spell.ECO));
+         step(1, () -> {
+            v[0] = m[0].position();
+            cast(Spell.PUNHO);
+         });
+         for (int t = 0; t < 40; t++) {
+            int tt = t;
+            step(1, () -> {
+               if (tt == 14) {
+                  f[0] = m[0].getHealth();
+               }
+
+               if (tt % 3 == 0) {
+                  GlyphMagic.LOGGER.info("AUTOTESTE eco t={} vida={} pos={} saiu de {} fx={}", tt, m[0].getHealth(), m[0].position(), v[0], all().stream().filter(e -> e.getType() == EntityType.BLOCK_DISPLAY).findFirst().map(Entity::position).orElse(null));
+               }
+            });
+         }
+
+         check("Eco repete", () -> f[0] < 70.0F && m[0].getHealth() < f[0] - 3.0F);
+      }
 
       step(5, arena);
       step(10, () -> cast(Spell.POSSESSAO));
