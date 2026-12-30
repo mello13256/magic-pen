@@ -35,7 +35,7 @@ jobs:
             build/fg_cache
           key: forge-1.20.1-47.2.0-v1
       - name: Compilar o mod
-        run: for i in 1 2 3 4 5 6; do gradle build && exit 0; sleep 30; done; exit 1
+        run: gradle build && exit 0; for i in 1 2 3 4 5 6 7 8; do sleep 20; gradle build --refresh-dependencies && exit 0; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: glyphmagic-jar
@@ -70,7 +70,7 @@ jobs:
           key: forge-1.20.1-47.2.0-v1
       - name: Compilar e criar o mundo de teste
         run: |
-          for i in 1 2 3 4 5 6; do gradle build && break; sleep 30; done
+          gradle build || for i in 1 2 3 4 5 6 7 8; do sleep 20; gradle build --refresh-dependencies && break; done
           mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
           cp -r run-server/world run/saves/autoteste
@@ -121,7 +121,7 @@ jobs:
       - name: Compilar e criar o mundo
         if: env.VAI
         run: |
-          for i in 1 2 3 4 5 6; do gradle build && break; sleep 30; done
+          gradle build || for i in 1 2 3 4 5 6 7 8; do sleep 20; gradle build --refresh-dependencies && break; done
           mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt
           echo "$PROPS" | sed 's/level-type=.*/level-type=minecraft\\:normal/; $ a level-seed=20261230' > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
