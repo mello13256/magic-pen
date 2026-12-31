@@ -85,10 +85,10 @@ final class SealSky extends DimensionSpecialEffects {
       } else { // rosacea
          int[][] col = {{0xFF6E8E, 0xFFD34F}, {0x5AB4FF, 0xF6F0FF}, {0xB07CFF, 0xFFE9A0}};
          for (int k = 0; k < 3; k++) {
-            disc(c, dir(4.7, 0.50), Shade.CIRCLE, (k % 2 == 0 ? 1 : -1) * t * 0.07, k * 4, 0.55, col[k][0], col[k][1], 6 + k * 3, 48 - k * 13);
+            disc(c, dir(4.7, 0.50), Shade.CIRCLE, (k % 2 == 0 ? 1 : -1) * t * 0.07, k * 4, 0.42, col[k][0], col[k][1], 6 + k * 3, 48 - k * 13);
          }
 
-         disc(c, dir(4.7, 0.50), Shade.LIGHT, t * 0.2, 3, 0.8, 0xFFE9A0, 0xFFFFFF, 0, 30);
+         disc(c, dir(4.7, 0.50), Shade.LIGHT, t * 0.2, 3, 0.5, 0xFFD98A, 0xFFF4D8, 0, 24);
          disc(c, dir(1.7, 0.30), Shade.CIRCLE, t * 0.1, 12, 0.35, 0x5AB4FF, 0xFFFFFF, 5, 16);
       }
 

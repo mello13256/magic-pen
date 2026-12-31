@@ -411,8 +411,9 @@ final class Gallery6 {
          on(24, () -> {
             ServerPlayer p = me.get();
             p.setGameMode(GameType.SURVIVAL);
-            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
-            p.setHealth(900);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+            p.setHealth(100);
+            p.serverLevel().setDayTime(b == 0 ? 13500L : 4000L);
             p.getInventory().clearContent();
             Mage.of(p).tale.remove("titas");
             put(0.5, 0, -5.5, 0, -8);
@@ -424,7 +425,7 @@ final class Gallery6 {
             int a = acts[k][i], w = when[k][i];
             on(3, () -> {
                ServerPlayer p = me.get();
-               p.setHealth(900);
+               p.setHealth(100);
                p.invulnerableTime = 0;
                double z = b == 0 ? -3.5 : -4.5;
                p.connection.teleport(0.5, floor.getAsDouble(), z, 0, -8);
@@ -433,7 +434,7 @@ final class Gallery6 {
             on(Math.max(1, w - 4), () -> act(a));
             on(3, () -> look(0));
             shot.accept("x_" + n[b] + "_" + a);
-            on(56, () -> GlyphMagic.LOGGER.info("AUTOTESTE golpe {} {} tirou {}", n[b], a, 900 - me.get().getHealth()));
+            on(56, () -> GlyphMagic.LOGGER.info("AUTOTESTE golpe {} {} tirou {}", n[b], a, 100 - me.get().getHealth()));
          }
 
          on(2, () -> {
@@ -471,6 +472,7 @@ final class Gallery6 {
          p.setHealth(20);
          p.getInventory().clearContent();
          p.setGameMode(GameType.CREATIVE);
+         p.serverLevel().setDayTime(12900L);
       });
    }
 
@@ -486,7 +488,7 @@ final class Gallery6 {
    private static void dungeons(Runnable arena) {
       step.accept(4, () -> Minecraft.getInstance().options.renderDistance().set(11));
       Object[][] l = {
-         {"fortaleza", 85, 79, 85, -22, new double[][]{{62, 34, 62, 135, 22}, {0, 1.2, 28, 180, -6}, {0, 1.2, 10, 180, 0}, {-6, -18, 8, 200, 6}, {5, 28.2, 6, 160, 5}}},
+         {"fortaleza", 85, 79, 85, -22, new double[][]{{66, 40, 66, 135, 18}, {0, 1.2, 28, 180, -6}, {0, 1.2, 10, 180, 0}, {-6, -18, 8, 200, 6}, {5, 28.2, 6, 160, 5}}},
          {"galeao", 31, 68, 108, -10, new double[][]{{46, 24, -52, 45, 10}, {0, 10, -26, 0, 4}, {0, 3, -20, 0, 4}, {0, -5, -24, 180, 4}, {-1, 22, 36, 0, 6}}},
          {"nau", 49, 61, 89, 60, new double[][]{{48, 26, -44, 45, 12}, {0, 8, -4, 0, 0}, {0, 8, 20, 0, 2}}},
          {"catedral", 109, 93, 97, 60, new double[][]{{58, 34, 56, 134, 18}, {0, 2, 32, 180, -14}, {0, 2, 17, 180, -6}, {0, 8, -8, 180, 4}}},
@@ -507,6 +509,8 @@ final class Gallery6 {
             long t = System.nanoTime();
             int y = (int)floor.getAsDouble() - 1 + (k == 0 ? 24 : k == 4 || k == 1 ? 10 : 40);
             place(n, o.offset(lo[k][0], lo[k][1] + y, lo[k][2]));
+            me.get().getInventory().clearContent();
+            me.get().serverLevel().setDayTime(k == 4 ? 15500L : k == 3 ? 1500L : 4500L);
             GlyphMagic.LOGGER.info("AUTOTESTE medida-molde {} {} ms", n, (System.nanoTime() - t) / 1000000L);
          });
          double[][] v = (double[][])l[i][5];
@@ -519,6 +523,7 @@ final class Gallery6 {
       }
 
       step.accept(4, () -> Minecraft.getInstance().options.renderDistance().set(5));
+      on(2, () -> me.get().serverLevel().setDayTime(12900L));
    }
 
    // ---- os tres mundos ----

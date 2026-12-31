@@ -40,7 +40,7 @@ for lib in forge['libraries'] + base['libraries']:
 idx = json.load(open(get(base['assetIndex']['url'], f"{D}/assets/indexes/{base['assetIndex']['id']}.json")))
 jobs += [(f"https://resources.download.minecraft.net/{o['hash'][:2]}/{o['hash']}", f"{D}/assets/objects/{o['hash'][:2]}/{o['hash']}") for n, o in idx['objects'].items() if not (n.startswith('minecraft/sounds/') and o['size'] > 200000)]
 with cf.ThreadPoolExecutor(24) as ex: list(ex.map(lambda j: get(*j), jobs))
-cp.append(f'{D}/versions/{MC}/{MC}.jar')
+import shutil; shutil.copy(f'{D}/versions/{MC}/{MC}.jar', f'{D}/versions/{name}/{name}.jar'); cp.append(f'{D}/versions/{name}/{name}.jar')
 sub = {'library_directory': L, 'classpath_separator': ':', 'version_name': name, 'natives_directory': D + '/natives', 'launcher_name': 'ci', 'launcher_version': '1', 'classpath': ':'.join(cp), 'auth_player_name': 'Meln', 'game_directory': D, 'assets_root': D + '/assets', 'assets_index_name': base['assetIndex']['id'], 'auth_uuid': '0' * 32, 'auth_access_token': '0', 'clientid': '0', 'auth_xuid': '0', 'user_type': 'legacy', 'version_type': 'release'}
 def f(s):
     for k, v in sub.items(): s = s.replace('${' + k + '}', v)

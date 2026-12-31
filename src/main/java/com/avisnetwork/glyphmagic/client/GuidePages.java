@@ -147,7 +147,14 @@ final class GuidePages {
                e.tickCount = (int)(time * 20);
                int size = (int)Math.min(40, 46 / Math.max(e.getBbHeight(), e.getBbWidth()));
                int foot = (int)(y + 32 + e.getBbHeight() * size / 2);
+               if (e.getType() == com.avisnetwork.glyphmagic.world.Things.NACAR.get()) { // comprida demais para caber inteira
+                  size = 9;
+                  foot = (int)y + 42;
+               }
+
+               t.g().enableScissor((int)x - 4, (int)y - 6, (int)(x + w) + 4, (int)y + 72);
                InventoryScreen.renderEntityInInventoryFollowsMouse(t.g(), (int)(x + w / 2), foot, size, (float)(x + w / 2 - t.mouseX()), (float)(y + 20 - t.mouseY()), e);
+               t.g().disableScissor();
             }
 
             return 72;

@@ -346,7 +346,7 @@ def castelo():
             for i in range(3, 9): [s.set(round(x + vx * i - vz * w), h_, round(z + vz * i + vx * w), 'air') for w in (-.5, .5) for h_ in (14, 15, 16)]
         s.disc(8, 4.6, F, cx=x, cz=z); s.set(x, 8, z + 1, 'ladder', facing='south', waterlogged='false'); s.set(x, 16, z + 1, 'ladder', facing='south', waterlogged='false'); s.lamp(x + round(ux * 2), 6, z + round(uz * 2), chain=1)
         if k % 2 == 0: s.cage(x + round(ux * 2), 9, z + round(uz * 2), G + 'sentinela')
-        s.chest(x - round(ux * 3), 17, z - round(uz * 3), 'masmorra' if k % 2 else 'despensa')
+        z < -30 or s.chest(x - round(ux * 3), 17, z - round(uz * 3), 'masmorra' if k % 2 else 'despensa')
     gz = C[0][1]
     for q in (-1, 1): s.tower(q * 9, gz, 5, 0, 22, W, V, F, 8, roof=RF, win='iron_bars', stairs=False)
     s.box(-5, 0, gz - 3, 5, 17, gz + 3, W); s.air(-3, 1, gz - 3, 3, 8, gz + 3); s.box(-3, 0, gz - 3, 3, 0, gz + 8, F); s.box(-3, 9, gz - 3, 3, 9, gz + 3, V); [s.set(x, 8, gz + 1, 'iron_bars') for x in range(-3, 4)]; [s.banner(q * 4, 16, gz + 4, 9) for q in (-1, 1)]; s.box(-3, 0, 20, 3, 0, gz, F)
@@ -462,11 +462,42 @@ def biomas():
     chao = mc('plains', 'sunflower_plains', 'desert', 'savanna', 'snowy_plains', 'forest', 'flower_forest', 'birch_forest', 'dark_forest', 'taiga', 'snowy_taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'meadow', 'cherry_grove', 'swamp', 'badlands')
     j(D + 'tags/worldgen/biome/masmorra_chao.json', {'replace': False, 'values': chao}); j(D + 'tags/worldgen/biome/masmorra_mar.json', {'replace': False, 'values': ['#minecraft:is_ocean']}); j(D + 'tags/worldgen/biome/masmorra_ceu.json', {'replace': False, 'values': ['#minecraft:is_overworld']})
 
+LUZ = {'lantern': 15, 'soul_lantern': 10, 'sea_lantern': 15, 'lava': 15, 'magma_block': 3, 'glowstone': 15, 'campfire': 15, 'shroomlight': 15, 'candle': 9, 'soul_campfire': 10, 'end_rod': 14, 'torch': 14, 'vitral': 8, 'soul_fire': 10, 'fire': 15}
+VAZA = ('air', 'glass', 'vitral', 'bars', 'chain', 'lantern', 'carpet', 'candle', 'ladder', 'fence', 'banner', 'slab', 'stairs', 'lectern', 'chest', 'spawner', 'anvil', 'bell', 'campfire', 'bed', 'altar_selo')
+def acende(s, kind='lantern', minimo=6, passo=1):
+    """Ninguem merece andar no breu: poe lanternas no chao, encostadas na parede, ate todo canto coberto ter alguma luz."""
+    nome = lambda k: s.b[k][0].split(':')[1] if k in s.b else 'air'
+    fechado = {k for k in s.b if not any(v in nome(k) for v in VAZA)}
+    alto = {}
+    for x, y, z in fechado: alto[(x, z)] = max(alto.get((x, z), -99), y)
+    luz = {}
+    def espalha(fonte):
+        fila = collections.deque()
+        for k, l in fonte:
+            if luz.get(k, 0) < l: luz[k] = l; fila.append(k)
+        while fila:
+            k = fila.popleft(); l = luz[k] - 1
+            if l <= 0: continue
+            for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                q = (k[0] + d[0], k[1] + d[1], k[2] + d[2])
+                if q not in fechado and q in s.b and luz.get(q, 0) < l: luz[q] = l; fila.append(q)
+    espalha([(k, LUZ[nome(k)]) for k in s.b if nome(k) in LUZ])
+    ar = lambda x, y, z: nome((x, y, z)) == 'air' and (x, y, z) in s.b
+    chao = [(x, y, z) for (x, y, z) in s.b if ar(x, y, z) and ar(x, y + 1, z) and (x, y - 1, z) in fechado and y < alto.get((x, z), -99) and nome((x, y - 1, z)) not in LUZ]
+    chao.sort(key=lambda k: (k[1], (k[0] * 7 + k[2] * 13) % 29, k)); n = 0
+    escada = {k for k in s.b if 'stairs' in nome(k) or 'ladder' in nome(k) or 'porta_selo' in nome(k) or 'chest' in nome(k)}
+    for x, y, z in chao:
+        if luz.get((x, y, z), 0) >= minimo: continue
+        lado = [((x + a, y, z + b) in fechado, ar(x - a, y, z - b) and ar(x - 2 * a, y, z - 2 * b)) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if not any(p and livre for p, livre in lado) or any((x + a, y + c, z + b) in escada for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)): continue
+        s.set(x, y, z, kind, hanging='false', waterlogged='false'); espalha([((x, y, z), LUZ[kind])]); n += 1
+    esc = sum(luz.get(k, 0) < 3 for k in chao); print('   lanternas postas', n, 'chao escuro', esc, 'de', len(chao)); return s
+
 TODAS = {'fortaleza': fortaleza, 'galeao': galeao, 'nau': nau, 'catedral': catedral, 'castelo': castelo, **{'arena_' + n: (lambda i=i: arena(i)) for i, n in enumerate(('caldeira', 'fundo', 'zenite'))}}
 if __name__ == '__main__':
     import ver as V
     for n in [a for a in sys.argv[1:] if a not in ('ver', 'grava')] or TODAS:
-        s = TODAS[n](); ks = list(s.b); print(n, 'blocos', len(ks), 'tamanho', [max(k[i] for k in ks) - min(k[i] for k in ks) + 1 for i in range(3)], 'min', [min(k[i] for k in ks) for i in range(3)])
+        s = TODAS[n](); n.startswith('arena') or acende(s, 'lantern', 7 if n in ('fortaleza', 'castelo') else 5); ks = list(s.b); print(n, 'blocos', len(ks), 'tamanho', [max(k[i] for k in ks) - min(k[i] for k in ks) + 1 for i in range(3)], 'min', [min(k[i] for k in ks) for i in range(3)])
         if s.go: r, seen = V.andar(s, s.go, s.goals); chests = {f'bau{i}': k for i, k in enumerate(k for k, v in s.b.items() if v[0].endswith('chest'))}; q = V.andar(s, s.go, chests)[0]; print('   chega:', r, 'baus', sum(q.values()), 'de', len(q), [chests[k] for k, v in q.items() if not v][:8], 'pisou', len(seen))
         if 'grava' in sys.argv: print('   ', gravar(n, s), 'KB'); biomas()
         if 'ver' in sys.argv: os.makedirs('/tmp/previa', exist_ok=True); V.ver(s, f'/tmp/previa/{n}.jpg'); V.ver(s, f'/tmp/previa/{n}_corte.jpg', angs=((90, 16),), cut=lambda x, y, z: x <= 0)

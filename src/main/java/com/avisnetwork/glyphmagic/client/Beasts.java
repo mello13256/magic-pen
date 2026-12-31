@@ -304,7 +304,13 @@ final class Beasts {
 
       @Override
       float lift() {
-         return -1.75F; // a origem do modelo e a cintura
+         return 1.5F; // a origem do modelo e a cintura
+      }
+
+      @Override
+      void turn(Titan e, PoseStack pose, float pt) {
+         super.turn(e, pose, pt);
+         pose.scale(1.45F, 1.45F, 1.45F);
       }
 
       @Override
