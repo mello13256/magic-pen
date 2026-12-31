@@ -58,7 +58,7 @@ public final class Margin {
             double a = Math.PI * 2.0 * i / n + r;
             int x = from.getX() + (int)(Math.cos(a) * r), z = from.getZ() + (int)(Math.sin(a) * r);
             int y = height(l, x, z), y2 = height(l, x + 3, z + 3), y3 = height(l, x - 3, z - 3);
-            if (y > SEA + 8 && Math.abs(y - y2) < 4 && Math.abs(y - y3) < 4) {
+            if (y > SEA + 8 && Math.abs(y - y2) < 4 && Math.abs(y - y3) < 4 && height(l, x, z + 1) == y && Math.abs(height(l, x, z + 2) - y) < 2 && height(l, x + 1, z) <= y + 1 && height(l, x - 1, z) <= y + 1) {
                return new BlockPos(x, y, z);
             }
          }

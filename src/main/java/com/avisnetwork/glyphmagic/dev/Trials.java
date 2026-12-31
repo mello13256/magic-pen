@@ -356,6 +356,20 @@ final class Trials {
          before = l.getBlockState(p.below()).blocksMotion() && p.getY() > Margin.SEA + 5 ? 1 : 0;
       });
       check.accept("a Margem tem onde pisar", () -> before == 1);
+      check.accept("degrau na saida do portal: sai em cima, nao dentro", () -> {
+         ServerLevel l = me.get().serverLevel();
+         BlockPos q = me.get().blockPosition().offset(6, 0, 6);
+         Vec3 at = Vec3.atBottomCenterOf(q), out = new Vec3(0.0, 0.0, 1.0);
+         for (int y = 0; y < 6; y++) {
+            l.setBlockAndUpdate(q.south().above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+         }
+
+         double flat = com.avisnetwork.glyphmagic.world.PortalEntity.exit(l, at, out, 2).y;
+         l.setBlockAndUpdate(q.south(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+         double step1 = com.avisnetwork.glyphmagic.world.PortalEntity.exit(l, at, out, 2).y;
+         l.setBlockAndUpdate(q.south(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+         return Math.abs(flat - q.getY()) < 0.1 && Math.abs(step1 - q.getY() - 1.0) < 0.1;
+      });
       step.at(1, () -> {
          ServerPlayer p = me.get();
          p.getInventory().clearContent();

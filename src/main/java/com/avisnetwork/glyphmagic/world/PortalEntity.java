@@ -325,10 +325,32 @@ public class PortalEntity extends Entity {
          Vec3 off = c.subtract(mid).subtract(n.scale(now));
          boolean inside = Math.hypot(off.x, off.z) < 1.25 && Math.abs(off.y) < 1.8;
          long clock = l.getServer().overworld().getGameTime();
-         if (inside && (Math.abs(now) < 0.45 || now * then < 0.0) && clock - e.getPersistentData().getLong("glyphmagic_portal") > 15L) {
-            this.send(e, clock);
+         if (inside && (Math.abs(now) < 0.45 || now * then < 0.0)) {
+            if (clock - e.getPersistentData().getLong("glyphmagic_portal") > 15L) {
+               this.send(e, clock);
+            } else { // acabou de chegar e ainda esta na boca: so volta se sair e entrar de novo
+               e.getPersistentData().putLong("glyphmagic_portal", clock);
+            }
          }
       }
+   }
+
+   /** Um passo a frente da boca; se ali tiver um degrau, em cima dele, para ninguem nascer dentro da pedra e ser cuspido de volta. */
+   public static Vec3 exit(ServerLevel l, Vec3 at, Vec3 out, int tall) {
+      Vec3 to = at.add(out.scale(0.9)).add(0.0, 0.05, 0.0);
+      for (int up = 0; up < 4; up++) {
+         boolean free = true;
+         for (int i = 0; i < tall; i++) {
+            BlockPos q = BlockPos.containing(to.x, to.y + up + i, to.z);
+            free &= l.getBlockState(q).getCollisionShape(l, q).isEmpty();
+         }
+
+         if (free) {
+            return up == 0 ? to : new Vec3(to.x, Math.floor(to.y) + up + 0.05, to.z);
+         }
+      }
+
+      return at.add(0.0, 0.05, 0.0); // parede mesmo: fica na boca
    }
 
    private void send(Entity e, long clock) {
@@ -342,7 +364,7 @@ public class PortalEntity extends Entity {
       load(there, at);
       float yaw = this.info().getFloat("yaw");
       Vec3 out = facing(yaw);
-      Vec3 to = at.add(out.scale(0.9)).add(0.0, 0.05, 0.0);
+      Vec3 to = exit(there, at, out, e.getBbHeight() > 1.0F ? 2 : 1);
       double speed = e.getDeltaMovement().horizontalDistance();
       Vec3 v = out.scale(Math.max(0.15, speed)).add(0.0, e.getDeltaMovement().y * 0.5, 0.0);
       Fx.sound((ServerLevel)this.level(), this.position(), SoundEvents.ENDERMAN_TELEPORT, 0.5, 1.5);
