@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " B ",
+  "RCR",
+  "SOS"
+ ],
+ "key": {
+  "R": {
+   "item": "glyphmagic:runita"
+  },
+  "B": {
+   "item": "minecraft:book"
+  },
+  "C": {
+   "item": "minecraft:crafting_table"
+  },
+  "S": {
+   "item": "minecraft:smooth_stone"
+  },
+  "O": {
+   "tag": "forge:obsidian"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:mesa_gravacao",
+  "count": 1
+ }
+}

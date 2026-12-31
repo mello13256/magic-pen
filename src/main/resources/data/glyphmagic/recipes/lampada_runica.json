@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " D ",
+  "DGD",
+  " D "
+ ],
+ "key": {
+  "D": {
+   "item": "glyphmagic:po_runita"
+  },
+  "G": {
+   "item": "minecraft:glowstone"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:lampada_runica",
+  "count": 2
+ }
+}

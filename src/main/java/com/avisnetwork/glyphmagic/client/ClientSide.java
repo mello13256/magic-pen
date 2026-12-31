@@ -53,6 +53,8 @@ public final class ClientSide {
          Net.onMove = Fxs::move;
          Net.onClient = ClientSide::message;
          com.avisnetwork.glyphmagic.world.AltarBlock.sparkle = Fxs::altar;
+         com.avisnetwork.glyphmagic.world.MagicBlocks.sparkle = Fxs::sparkle;
+         e.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(Things.ENGRAVE.get(), EngraveScreen::new));
          TomeItem.open = () -> Minecraft.getInstance().setScreen(new TomeScreen());
       }
 
@@ -73,6 +75,42 @@ public final class ClientSide {
       public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
          e.registerEntityRenderer(Things.PORTAL.get(), PortalRenderer::new);
          e.registerEntityRenderer(Things.GUARDIAN.get(), GuardianRenderer::new);
+         Models.renderers(e);
+      }
+
+      @SubscribeEvent
+      public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+         Models.layers(e);
+      }
+
+      @SubscribeEvent
+      public static void sky(net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent e) {
+         e.register(GlyphMagic.id("margem"), new MarginSky());
+      }
+
+      /** Um pinguinho da cor da magia no canto de todo item gravado. */
+      @SubscribeEvent
+      public static void decorate(net.minecraftforge.client.event.RegisterItemDecorationsEvent e) {
+         net.minecraftforge.client.IItemDecorator d = (g, font, s, x, y) -> {
+            com.avisnetwork.glyphmagic.core.Formula f = com.avisnetwork.glyphmagic.world.Engrave.formula(s);
+            if (f == null) {
+               return false;
+            }
+
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.fill(x, y + 1, x + 5, y + 4, 0xFF0C0616);
+            g.fill(x + 1, y, x + 4, y + 5, 0xFF0C0616);
+            g.fill(x + 1, y + 1, x + 4, y + 4, 0xFF000000 | f.c1());
+            g.fill(x + 2, y + 2, x + 3, y + 3, 0xFF000000 | Dust.mix(f.c2(), 0xFFFFFF, 0.4));
+            g.pose().popPose();
+            return true;
+         };
+         for (net.minecraft.world.item.Item i : net.minecraftforge.registries.ForgeRegistries.ITEMS) {
+            if (i.canBeDepleted()) {
+               e.register(i, d);
+            }
+         }
       }
 
       @SubscribeEvent
@@ -87,6 +125,16 @@ public final class ClientSide {
          case "lasso" -> Mine.lasso = t.getBoolean("on");
          case "destinos" -> Minecraft.getInstance().setScreen(new PortalScreen(t));
          case "vista" -> PortalView.receive(t);
+         case "gravar" -> {
+            if (Minecraft.getInstance().screen instanceof EngraveScreen s) {
+               s.begin(t);
+            }
+         }
+         case "gravou" -> {
+            if (Minecraft.getInstance().screen instanceof EngraveScreen s) {
+               s.done(t);
+            }
+         }
          default -> Hud.message(type, t);
       }
    }
@@ -119,6 +167,7 @@ public final class ClientSide {
          }
 
          Fxs.tick();
+         Fxs.held(mc.level);
          if (DRAW.getKey().getType() == InputConstants.Type.MOUSE && DRAW.getKey().getValue() < 2) { // o esquerdo risca e o direito guarda: nao podem ser a tecla de desenhar
             mc.options.setKey(DRAW, DRAW.getDefaultKey());
             KeyMapping.resetMapping();
@@ -223,6 +272,7 @@ public final class ClientSide {
          Fxs.clear();
          PortalView.clear();
          Mine.lasso = false;
+         Mine.banned = 0;
       }
    }
 

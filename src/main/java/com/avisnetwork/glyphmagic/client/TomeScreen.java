@@ -233,7 +233,7 @@ public final class TomeScreen extends Screen {
    /** Janela escura com a esfera da magia girando dentro. */
    void gem(Formula f, double x, double y, double r) {
       Ui.fx(this.g, Shade.CIRCLE, x, y, r * 1.9, 1, this.fade * 0.8, f.c1(), f.c2(), 2 + f.level(), 0);
-      Ui.fx(this.g, f.form.equals("SA") ? Shade.SHADOW : f.form.equals("FFF") ? Shade.SUN : Math.min(7, f.main().style) > 5 ? Shade.ARCANE : f.main().style, x, y, r * 2, 1, this.fade, f.c1(), f.c2(), 0, 0);
+      Ui.fx(this.g, f.form.equals("SA") ? Shade.SHADOW : f.form.equals("FFF") ? Shade.SUN : Shade.orb(f.main().style), x, y, r * 2, 1, this.fade, f.c1(), f.c2(), 0, 0);
    }
 
    // ---- paginas ----
@@ -241,10 +241,12 @@ public final class TomeScreen extends Screen {
    private void begin() {
       String[][] s = {
          {"Desenhe no ar", "Segure " + ClientSide.name(ClientSide.DRAW) + ".\n\nAgora segure o botão esquerdo do mouse e mexa a mira: o risco fica brilhando no ar.\n\nSolte " + ClientSide.name(ClientSide.DRAW) + " e a magia sai para onde você estiver olhando.\n\nPrefere não segurar? Toque " + ClientSide.name(ClientSide.DRAW) + " para começar e toque de novo para conjurar."},
-         {"Um risco, uma runa", "São só oito desenhos, e cada um é um elemento.\n\nTriângulo é fogo. Risco reto é vento. Círculo é luz.\n\nNão precisa caprichar nem fazer em ordem: chegou perto, valeu."},
-         {"Repita para evoluir", "Um triângulo: Bola de Fogo.\nDois triângulos: Dragão de Fogo.\nTrês triângulos: um Sol caindo do céu.\n\nVale para as oito runas."},
-         {"Misture para criar", "Sombra com Arcano dá Buraco Negro. Fogo com Vento dá um tornado em chamas.\n\nAté três runas por magia, em qualquer ordem. São 164 magias."},
+         {"Um risco, uma runa", "São dez desenhos, e cada um é um elemento. Todos já são seus.\n\nTriângulo é fogo. Risco reto é vento. Círculo é luz.\n\nNão precisa caprichar nem fazer em ordem: chegou perto, valeu."},
+         {"Repita para evoluir", "Um triângulo: Bola de Fogo.\nDois triângulos: Dragão de Fogo.\nTrês triângulos: um Sol caindo do céu.\n\nVale para as dez runas."},
+         {"Misture para criar", "Sombra com Arcano dá Buraco Negro. Fogo com Vento dá um tornado em chamas.\n\nAté três runas por magia, em qualquer ordem. São " + Formula.all().size() + " magias."},
          {"Guarde para depois", "Desenhou e ainda está segurando " + ClientSide.name(ClientSide.DRAW) + "? Aperte o botão direito.\n\nA magia vira uma esferinha no inventário. Usar a esfera solta a magia na hora, sem desenhar e sem gastar mana."},
+         {"Grave em itens", "Com Runita, minério azul do subsolo, você faz a Mesa de Gravação.\n\nPonha uma arma, ferramenta ou armadura, uma esfera e um material. Depois acerte as teclas que aparecem.\n\nMais teclas, mais força, mais risco: o item pode quebrar! Item e material bons aumentam a chance."},
+         {"Atravesse a página", "A Pena da Margem abre passagem para outra dimensão: ilhas de papel sobre um mar de tinta.\n\nLá tem Estelita e Nulita, os melhores materiais para gravar, e gente que não gosta de visita.\n\nReceita: pena, pérola do End, ametista e Runita."},
          {"Arrependeu? Desfaça", "Toque em " + ClientSide.name(ClientSide.UNDO) + " olhando para uma magia sua e ela some. Segure " + ClientSide.name(ClientSide.UNDO) + " e somem todas.\n\nNo meio do desenho, " + ClientSide.name(ClientSide.WIPE) + " apaga os riscos."}
       };
       step = Math.max(0, Math.min(s.length - 1, step));
@@ -254,7 +256,7 @@ public final class TomeScreen extends Screen {
       double r = this.right(), cx = r + w / 2, cy = this.ly + this.ph * 0.44, t = Fxs.time(0);
       switch (step) {
          case 0, 1 -> {
-            Rune u = step == 0 ? Rune.FOGO : Rune.ALL[(int)(t / 1.6) % 8];
+            Rune u = step == 0 ? Rune.FOGO : Rune.ALL[(int)(t / 1.6) % Rune.ALL.length];
             double p = step == 0 ? Math.min(1, t % 3 / 1.7) : Math.min(1, t % 1.6 / 1.1), z = w * 0.55;
             Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.5, 1, this.fade * 0.25, u.c1, u.c2, 8, 0);
             Ui.glyph(this.g, Mine.drawing(String.valueOf(u.letter)), cx - z / 2, cy - z / 2, z, u.c1, u.c2, this.fade, p);
@@ -295,6 +297,25 @@ public final class TomeScreen extends Screen {
                Ui.orb(this.g, f, cx + Math.cos(a) * w * 0.32, cy + Math.sin(a) * w * 0.32, 9);
             }
          }
+         case 5 -> {
+            String keys = com.avisnetwork.glyphmagic.world.Engrave.KEYS;
+            int now = (int)(t * 1.6) % keys.length();
+            for (int i = 0; i < keys.length(); i++) {
+               double kx = cx + (i % 5 - 2) * 21, ky = cy - 12 + i / 5 * 23;
+               this.g.fill((int)kx - 9, (int)ky - 9, (int)kx + 9, (int)ky + 9, this.al(i == now ? 0xFF6A3FC0 : 0x60100420));
+               this.g.renderOutline((int)kx - 9, (int)ky - 9, 18, 18, this.al(i == now ? 0xFFFFFFFF : 0x80807098));
+               Ui.center(this.g, String.valueOf(keys.charAt(i)), kx + 0.5, ky - 4, this.al(0xFFFFFFFF), 1.1F);
+            }
+         }
+         case 6 -> {
+            Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.46, 1, this.fade * 0.6, 0x8A5CFF, 0xE8D8FF, 7, 0);
+            net.minecraft.world.item.ItemStack q = new net.minecraft.world.item.ItemStack(com.avisnetwork.glyphmagic.world.Things.QUILL.get());
+            this.g.pose().pushPose();
+            this.g.pose().translate(cx, cy + Math.sin(t * 2) * 3, 0);
+            this.g.pose().scale(3, 3, 1);
+            this.g.renderItem(q, -8, -8);
+            this.g.pose().popPose();
+         }
          default -> Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.42 * (1 - t % 2.4 / 2.4 * 0.7), 1, this.fade * (1 - t % 2.4 / 2.4), 0xE43FCB, 0xFFFFFF, 5, 0);
       }
 
@@ -320,9 +341,9 @@ public final class TomeScreen extends Screen {
 
    private void runes() {
       double x = this.left(), y = this.top(), w = this.inner();
-      this.title(x, y + 2, "As oito runas", GOLD);
-      double cw = w / 2, ch = (this.bottom() - y - 24) / 4;
-      for (int i = 0; i < 8; i++) {
+      this.title(x, y + 2, "As dez runas", GOLD);
+      double cw = w / 2, ch = (this.bottom() - y - 24) / 5;
+      for (int i = 0; i < Rune.ALL.length; i++) {
          Rune r = Rune.ALL[i];
          double cx = x + i % 2 * cw, cy = y + 22 + i / 2 * ch;
          boolean over = this.spot(cx, cy, cw - 3, ch - 3, () -> {
@@ -364,10 +385,10 @@ public final class TomeScreen extends Screen {
       double x = this.left(), y = this.top(), w = this.inner();
       this.title(x, y + 2, "Misture até três", GOLD);
       this.text(x, y + 18, w, "Clique nas runas. Repetir a mesma também vale.", SOFT, 0.85F);
-      double cw = w / 4, ch = Math.min(cw + 9, (this.bottom() - y - 90) / 2);
-      for (int i = 0; i < 8; i++) {
+      double cw = w / 5, ch = Math.min(cw + 9, (this.bottom() - y - 90) / 2);
+      for (int i = 0; i < Rune.ALL.length; i++) {
          Rune r = Rune.ALL[i];
-         double cx = x + i % 4 * cw, cy = y + 40 + i / 4 * ch;
+         double cx = x + i % 5 * cw, cy = y + 40 + i / 5 * ch;
          boolean over = this.spot(cx, cy, cw - 3, ch - 3, () -> {
             if (MIX.size() == 3) {
                MIX.clear();
@@ -379,7 +400,7 @@ public final class TomeScreen extends Screen {
          this.g.fill((int)cx, (int)cy, (int)(cx + cw - 3), (int)(cy + ch - 3), this.al(over ? 0x80000000 | Dust.mix(r.c1, 0, 0.6) : 0x50100420));
          double z = Math.min(cw, ch) - 17;
          Ui.rune(this.g, r, cx + (cw - 3 - z) / 2, cy + 3, z);
-         Ui.center(this.g, r.title, cx + (cw - 3) / 2, cy + ch - 12, this.al(0xFF000000 | Dust.mix(r.c1, 0xFFFFFF, 0.5)), 0.8F);
+         Ui.center(this.g, r.title, cx + (cw - 3) / 2, cy + ch - 11, this.al(0xFF000000 | Dust.mix(r.c1, 0xFFFFFF, 0.5)), (float)Math.min(0.8, (cw - 5) / this.font.width(r.title)));
       }
 
       double sy = this.bottom() - 40;
@@ -436,7 +457,7 @@ public final class TomeScreen extends Screen {
       yy += z + 8;
       float k = f.infusion != null ? 0.82F : 0.95F;
       this.text(x, yy, w, f.text(), INK, k);
-      this.text(x, this.bottom() - 28, w, f.cost() + " de mana" + (Mine.found.contains(f.id) ? "   já conjurada" : ""), Mine.found.contains(f.id) ? 0xFF7FE8C0 : SOFT, 0.85F);
+      this.text(x, this.bottom() - 28, w, (f.infusion == null && f.blood() > 0 ? f.blood() / 2.0 + " corações" : f.cost() + " de mana") + (Mine.found.contains(f.id) ? "   já conjurada" : ""), Mine.found.contains(f.id) ? 0xFF7FE8C0 : SOFT, 0.85F);
       this.button(x, this.bottom() - 16, w, n == 1 ? "Trocar o desenho" : own == null ? "Dar um desenho só para ela" : "Trocar o desenho dela", f.c1(), () -> Minecraft.getInstance().setScreen(new PadScreen(this, f.id)));
    }
 
@@ -511,7 +532,15 @@ public final class TomeScreen extends Screen {
       this.title(x, y + 2, "Config", GOLD);
       double yy = this.toggle(x, y + 24, "Ajuda ao desenhar", "Os textos que dizem qual botão risca, conjura e guarda.", Mine.tipsDraw, () -> Mine.tipsDraw = !Mine.tipsDraw);
       yy = this.toggle(x, yy, "Ajuda das magias", "Os textos que ensinam a usar o laço, a possessão e afins.", Mine.tipsSpell, () -> Mine.tipsSpell = !Mine.tipsSpell);
-      this.text(x, yy + 3, w, "Os quadradinhos com as runas aparecem sempre.", SOFT, 0.8F);
+      String[] mode = {"Discretas", "Fortes", "Escondidas"};
+      this.text(x + 6, yy + 4, w, "Runas na tela ao desenhar", INK, 1);
+      for (int i = 0; i < 3; i++) {
+         int q = i;
+         this.button(x + i * (w / 3), yy + 16, w / 3 - 3, mode[i], Mine.sheet == i ? 0x5FE0B4 : 0x6A5A90, () -> {
+            Mine.sheet = q;
+            Mine.save();
+         });
+      }
       this.title(r, y + 2, "Teclas", GOLD);
       net.minecraft.client.KeyMapping[] keys = {ClientSide.DRAW, ClientSide.WIPE, ClientSide.UNDO, ClientSide.TOME};
       String[] what = {"Desenhar e conjurar", "Apagar os riscos", "Desfazer magia", "Abrir o tomo"};

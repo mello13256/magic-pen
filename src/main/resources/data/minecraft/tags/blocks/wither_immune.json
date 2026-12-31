@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "glyphmagic:altar",
+  "glyphmagic:pedestal",
+  "glyphmagic:ancora",
+  "glyphmagic:brasa_viva"
+ ]
+}

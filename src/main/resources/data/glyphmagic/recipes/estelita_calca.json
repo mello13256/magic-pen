@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MMM",
+  "M M",
+  "M M"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:estelita_lingote"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:estelita_calca",
+  "count": 1
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:mesa_gravacao"
+  },
+  "title": "Magia com cabo",
+  "description": "Grave um feitiço num item",
+  "frame": "task",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:raiz"
+}

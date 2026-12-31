@@ -31,6 +31,14 @@
   {
    "structure": "glyphmagic:arcano",
    "weight": 1
+  },
+  {
+   "structure": "glyphmagic:metal",
+   "weight": 1
+  },
+  {
+   "structure": "glyphmagic:sangue",
+   "weight": 1
   }
  ],
  "placement": {

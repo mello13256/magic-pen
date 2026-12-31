@@ -1,0 +1,311 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 3,
+    "max": 5
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bread",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_ingot",
+     "weight": 7,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_ingot",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:lapis_lazuli",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 8
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:experience_bottle",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:ink_sac",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_sword",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"F\",Forca:11}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_axe",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"T\",Forca:6}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_sword",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"R\",Forca:12}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_chestplate",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"M\",Forca:8}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bow",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"G\",Forca:10}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_pickaxe",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"FT\",Forca:14}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_chestplate",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"RV\",Forca:12}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 3
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:runita",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:lacre",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:po_runita",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 8
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

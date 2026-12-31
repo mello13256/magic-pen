@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M M",
+  "MMM",
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:runita"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:runita_peitoral",
+  "count": 1
+ }
+}

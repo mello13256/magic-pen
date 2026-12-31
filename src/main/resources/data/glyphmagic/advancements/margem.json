@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:pena_margem"
+  },
+  "title": "Fora do papel",
+  "description": "Entre na Margem",
+  "frame": "goal",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:raiz"
+}

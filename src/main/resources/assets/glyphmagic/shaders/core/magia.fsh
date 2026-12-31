@@ -197,6 +197,43 @@ vec4 orbLight() {
     return light(mix(FxC1, vec3(1.0), clamp(k, 0.0, 1.0)), k) + light(FxC1, ring * smoothstep(1.9, 1.0, r));
 }
 
+vec4 orbMetal() { // mercurio polido: reflexo falso de um horizonte
+    float r = length(uv) * 2.0;
+    float t = FxTime;
+    float z = sqrt(max(0.0, 1.0 - r * r));
+    vec3 n = vec3(uv * 2.0, z);
+    n += 0.22 * (vec3(noise(n * 3.0 + t), noise(n * 3.0 - t + 7.0), noise(n * 3.0 + 13.0)) - 0.5);
+    vec3 q = reflect(vec3(0.0, 0.0, -1.0), normalize(n));
+    float sky = smoothstep(-0.05, 0.10, q.y) * (0.55 + 0.45 * q.y) + 0.30 * smoothstep(0.02, -0.7, q.y);
+    float line1 = exp(-abs(q.y - 0.02) * 22.0);
+    float body = 1.0 - smoothstep(0.93, 1.0, r);
+    float glint = pow(max(0.0, dot(normalize(n), normalize(vec3(-0.5, 0.7, 0.6)))), 40.0);
+    vec3 col = (mix(FxC1 * 0.28, FxC2, sky) + FxC2 * line1 * 0.35 + vec3(1.2) * glint) * body;
+    float ang = atan(uv.y, uv.x) + t * 1.4;
+    float saw = 1.18 + 0.16 * abs(fract(ang * 8.0 / (2.0 * PI)) - 0.5) * 2.0;
+    float ring = smoothstep(0.05, 0.015, abs(r - saw));
+    col += mix(FxC1, FxC2, 0.7) * ring * 0.9 + FxC1 * exp(-r * 2.1) * 0.5 * smoothstep(2.0, 1.0, r);
+    return vec4(col, max(body, ring * 0.5));
+}
+
+vec4 orbBlood() { // gota viva: a borda pulsa e escorre
+    float t = FxTime;
+    vec2 p = uv * 2.0;
+    p.x *= 1.0 + 0.10 * sin(t * 6.0); p.y *= 1.0 - 0.10 * sin(t * 6.0);
+    float ang = atan(p.y, p.x);
+    float r = length(p) + 0.16 * (noise(vec3(cos(ang) * 2.0, sin(ang) * 2.0, t * 1.8 + FxSeed)) - 0.5);
+    float z = sqrt(max(0.0, 1.0 - r * r));
+    float body = 1.0 - smoothstep(0.90, 0.99, r);
+    float vein = ridge(vec3(p * 1.8, z + t * 0.5) + FxSeed);
+    vec3 n = normalize(vec3(p, z + 0.05));
+    float glint = pow(max(0.0, dot(n, normalize(vec3(-0.45, 0.65, 0.62)))), 26.0);
+    vec3 col = (mix(FxC1 * 0.16, FxC1 * 0.95, z * 0.8 + 0.2 * vein) + FxC2 * pow(vein, 5.0) * 0.55 + vec3(1.0, 0.85, 0.82) * glint) * body;
+    float beat = pow(max(0.0, sin(t * 5.0)), 12.0);
+    float drip = smoothstep(0.20, 0.0, abs(p.x - 0.35 * sin(floor(t * 1.3) * 5.0))) * smoothstep(-0.8, -1.0, p.y) * smoothstep(-1.9, -1.0 - 0.7 * fract(t * 1.3), p.y);
+    col += FxC1 * drip * 0.8 + FxC1 * (0.55 + 0.6 * beat) * exp(-r * 1.8) * smoothstep(2.0, 0.95, r);
+    return vec4(col, clamp(body * 0.96 + drip * 0.8, 0.0, 1.0));
+}
+
 // ---- buraco negro: a luz do mundo dobra em volta dele ----
 
 vec4 hole() {
@@ -511,7 +548,7 @@ void main() {
     else if (m == 8) c = circle(); else if (m == 9) c = shock(); else if (m == 10) c = dome(); else if (m == 11) c = beam();
     else if (m == 12) c = bolt(); else if (m == 13) c = slash(); else if (m == 14) c = rope(); else if (m == 15) c = smoke();
     else if (m == 16) c = whirl(); else if (m == 17) c = pillar(); else if (m == 18) c = portal(); else if (m == 19) c = dot1();
-    else if (m == 20) c = flake(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else c = feather();
+    else if (m == 20) c = flake(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else if (m == 24) c = feather(); else if (m == 25) c = orbMetal(); else c = orbBlood();
     if (m != 7 && m != 10 && m != 18) c *= FxFade;
     if (m == 7) c *= smoothstep(0.0, 0.15, FxFade);
     if (dot(c, vec4(1.0)) < 0.003) discard;

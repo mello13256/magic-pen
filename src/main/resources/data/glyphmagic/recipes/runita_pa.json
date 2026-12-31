@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M",
+  "S",
+  "S"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:runita"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:runita_pa",
+  "count": 1
+ }
+}

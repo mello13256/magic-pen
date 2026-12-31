@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M  ",
+  "MM ",
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:tinta_seca_tijolos"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:tinta_seca_escada",
+  "count": 4
+ }
+}

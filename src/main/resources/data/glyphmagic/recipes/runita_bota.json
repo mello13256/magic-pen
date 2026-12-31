@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M M",
+  "M M"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:runita"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:runita_bota",
+  "count": 1
+ }
+}

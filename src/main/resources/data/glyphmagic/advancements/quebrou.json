@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:fragmento_instavel"
+  },
+  "title": "Eu avisei",
+  "description": "Quebre um item tentando gravar",
+  "frame": "task",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:gravura"
+}

@@ -67,7 +67,7 @@ public final class ItemLook implements IClientItemExtensions {
          Shade.on();
          RenderSystem.enableDepthTest();
          double half = k * (gui ? 0.80 : 0.27), y = gui ? 1 : 1;
-         int mode = c[2] > 5 ? Shade.ARCANE : c[2];
+         int mode = Shade.orb(c[2]);
          Shade.begin(mode, t, 2.5, 1, 1, c[0], c[1]);
          square(half * 0.92, y);
          Shade.end();

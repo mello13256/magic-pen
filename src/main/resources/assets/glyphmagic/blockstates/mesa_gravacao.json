@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "glyphmagic:block/mesa_gravacao"
+  },
+  "facing=east": {
+   "model": "glyphmagic:block/mesa_gravacao",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "glyphmagic:block/mesa_gravacao",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "glyphmagic:block/mesa_gravacao",
+   "y": 270
+  }
+ }
+}

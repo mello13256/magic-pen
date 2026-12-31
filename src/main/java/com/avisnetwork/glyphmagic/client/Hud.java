@@ -20,6 +20,10 @@ public final class Hud {
    private static String title = "", sub = "";
    private static double titleAge = 999;
    private static int titleColor = 0xFFFFFF;
+   private static String warn = "";
+   private static int warnColor;
+   private static double warnAge = 999;
+   private static double sheet;
 
    private static final class Line {
       String s;
@@ -69,10 +73,23 @@ public final class Hud {
                Draw.say(t.getString("t"));
             }
          }
+         case "aviso" -> {
+            warn = t.getString("t");
+            warnColor = t.getInt("c");
+            warnAge = 0;
+         }
+         case "rasura" -> {
+            int was = Mine.banned;
+            Mine.banned = t.getInt("r");
+            if (was != 0 && Mine.banned == 0) {
+               Draw.say("Suas runas voltaram");
+            }
+         }
+         case "escolha" -> Minecraft.getInstance().setScreen(new ChoiceScreen());
          case "falhou" -> Draw.say(t.getString("t"));
          case "nova" -> {
             Formula f = Formula.of(t.getString("id"));
-            announce("Nova magia: " + t.getString("t"), Mine.found.size() + " de 164 descobertas", f == null ? 0xFFFFFF : f.c1());
+            announce("Nova magia: " + t.getString("t"), Mine.found.size() + " de " + Formula.all().size() + " descobertas", f == null ? 0xFFFFFF : f.c1());
          }
          default -> {
          }
@@ -113,6 +130,23 @@ public final class Hud {
       if (Draw.noteAge < 50 && !Draw.note.isEmpty()) {
          int a = (int)(255 * Math.min(1, (50 - Draw.noteAge) / 12));
          g.drawCenteredString(font, Draw.note, w / 2, h / 2 + 20, 0xFF8A9A | Math.max(8, a) << 24);
+      }
+
+      warnAge += step;
+      if (warnAge < 46) {
+         double a = Math.min(1, warnAge / 3) * Math.min(1, (46 - warnAge) / 10);
+         Ui.center(g, warn, w / 2.0, h * 0.36, 0xFFFFFF & Dust.mix(warnColor, 0xFFFFFF, 0.25) | Math.max(8, (int)(255 * a)) << 24, (float)Math.min(1.5 + 0.5 * Math.max(0, 1 - warnAge / 4), (w - 20.0) / Math.max(1, font.width(warn))));
+      }
+
+      if (Mine.banned != 0) { // runas riscadas pelo Revisor
+         int k = 0;
+         for (Rune r : Rune.ALL) {
+            if (!Mine.knows(r)) {
+               int x = w / 2 - 8 + k++ * 20, y = h / 2 - 44;
+               Ui.rune(g, r, x, y, 14);
+               Ui.path(g, List.of(new double[]{x - 3, y + 15}, new double[]{x + 17, y - 1}), 2.6, 0xE01A34, 0xFFFFFF, 1);
+            }
+         }
       }
 
       speech(g, font, w, h, step);
@@ -240,18 +274,24 @@ public final class Hud {
       int y = h / 2 + 34;
       if (l.isEmpty() && Draw.program() == null) {
          if (Mine.tipsDraw) {
-            hint(g, font, w / 2, h - 74, "Segure o botão esquerdo e risque o ar com a mira");
+            hint(g, font, w / 2, h - 88, "Segure o botão esquerdo e risque o ar com a mira");
          }
 
-         // Cola das runas, para quem ainda nao decorou.
-         int n = Rune.ALL.length, x0 = w / 2 - n * 39 / 2;
+         // Cola das runas: pequena, transparente, e quase some enquanto voce risca.
+         if (Mine.sheet == 2) {
+            return;
+         }
+
+         boolean strong = Mine.sheet == 1;
+         double goal = Draw.busy() ? strong ? 0.5 : 0.14 : strong ? 1 : 0.55;
+         sheet += (goal - sheet) * Math.min(1, Minecraft.getInstance().getDeltaFrameTime() * 0.3);
+         int n = Rune.ALL.length, cell = strong ? 26 : 19, size = strong ? 14 : 9, x0 = w / 2 - n * cell / 2, y0 = h - (strong ? 80 : 68);
          for (int i = 0; i < n; i++) {
             Rune r = Rune.ALL[i];
-            int x = x0 + i * 39;
+            int x = x0 + i * cell;
             boolean ok = Mine.knows(r);
-            g.fill(x + 1, h - 120, x + 38, h - 80, 0x60100818);
-            Ui.glyph(g, Mine.drawing(String.valueOf(r.letter)), x + 12, h - 116, 16, ok ? r.c1 : 0x444455, ok ? r.c2 : 0x777788, 1, 1);
-            g.drawCenteredString(font, ok ? r.title : "?", x + 20, h - 91, 0xFF000000 | Dust.mix(r.c1, 0xFFFFFF, 0.5));
+            Ui.glyph(g, Mine.drawing(String.valueOf(r.letter)), x + (cell - size) / 2.0, y0, size, ok ? r.c1 : 0x444455, ok ? r.c2 : 0x777788, sheet, 1);
+            Ui.center(g, ok ? r.title : "riscada", x + cell / 2.0, y0 + size + 3, Math.max(8, (int)(255 * sheet)) << 24 | Dust.mix(ok ? r.c1 : 0xE01A34, 0xFFFFFF, 0.5), strong ? 0.62F : 0.5F);
          }
 
          return;

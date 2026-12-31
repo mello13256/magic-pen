@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M",
+  "M"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:folhelho_tijolos_laje"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:folhelho_entalhado",
+  "count": 1
+ }
+}

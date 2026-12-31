@@ -7,6 +7,8 @@ T|T||Pedregulho|Arranca um pedaço do chão e arremessa.
 L|L||Cura|Cura você (ou o aliado na mira) e queima mortos-vivos por perto.
 S|S||Dreno Sombrio|Prende o alvo num fio de sombra e passa a vida dele para você.
 A|A||Laço Telecinético|Enlaça uma criatura e deixa você balançar ela no ar como se não pesasse nada. Roda do mouse: puxar ou afastar. Botão esquerdo: arremessar. Tecla de desenhar: soltar. Bater com ela na parede ou nos outros machuca.
+M|M||Serras Gêmeas|Duas serras de aço giram pelo ar, quicam nas paredes e voltam para a sua mão cortando tudo no caminho.
+H|H||Lança de Sangue|Custa vida em vez de mana. Uma lança rubra atravessa todo mundo e devolve a você parte do que arrancou.
 FF|FF||Dragão de Fogo|Um dragão de chamas serpenteia até o inimigo mais próximo da mira, atravessa quem estiver no caminho e explode.
 FG|FG||Choque Térmico|Fogo e gelo giram juntos e explodem em vapor escaldante, que cega quem sobra.
 FR|FR||Plasma|Um jato contínuo que segue a sua mira por três segundos.
@@ -15,6 +17,8 @@ FT|FT||Erupção|Gêiseres de lava estouram embaixo dos inimigos na mira, um atr
 FL|FL||Raio Solar|Um segundo carregando, e um feixe enorme atravessa tudo na sua frente.
 FS|FS||Fogo-Fátuo|Seis chamas fantasmas rodam em volta de você e caçam quem chegar perto. Cada acerto cura um pouco.
 FA|FA||Meteoros|Portais se abrem no céu e despejam meteoros na mira.
+FM|FM||Aço Derretido|Jorra metal líquido que gruda no alvo e deixa poças ardendo no chão.
+FH|FH||Sangue Fervente|O sangue do alvo ferve por dentro. Se ele morrer fervendo, explode e passa para quem estiver perto.
 GG|GG||Lança Glacial|Uma lança gigante de gelo que atravessa todo mundo, congela e faz brotar cristais onde cai.
 GR|GR||Cristal de Tesla|Planta um cristal que dá choque sozinho em todo inimigo perto dele.
 GV|GV||Nevasca|Uma tempestade de neve que congela aos poucos quem fica dentro.
@@ -22,27 +26,44 @@ GT|GT||Presas Glaciais|Uma fileira de presas de gelo rasga o chão à sua frente
 GL|GL||Espelho|Uma redoma que devolve flechas, magias e golpes para quem atacou.
 GS|GS||Tempo Parado|O tempo para numa redoma. O dano que os inimigos levarem lá dentro cai todo de uma vez no final.
 GA|GA||Arsenal de Gelo|Oito espadas de gelo aparecem atrás de você e disparam, uma por uma, para onde você olhar.
+GM|GM||Guilhotina|Uma lâmina de gelo e aço do tamanho de uma porta cai no alvo. Quem está com pouca vida não levanta.
+GH|GH||Hemorragia Branca|Congela o sangue do alvo. Dois segundos depois, espinhos rubros rasgam de dentro para fora.
 RR|RR||Trovão|Um raio enorme desce do céu na mira, seguido de cinco menores nos inimigos em volta.
 RV|RV||Olho da Tempestade|Uma tempestade gira em volta de você: empurra os inimigos e solta raios em quem insiste.
 RT|RT||Canhão Magnético|Um bloco do chão vira bala e atravessa tudo numa linha.
 RL|RL||Passo Relâmpago|Você vira raio, atravessa os inimigos e aparece onde estava mirando.
 RS|RS||Fio da Alma|Liga até seis inimigos: o dano que um leva, todos levam.
 RA|RA||Retrocesso|Volta cinco segundos no tempo: lugar, vida e o que estava em volta.
+RM|RM||Cerca Elétrica|Três pilares de aço caem em volta da mira e fecham um triângulo de choque. Quem encosta não sai.
+RH|RH||Circuito Vital|Um raio salta por até dez inimigos, e cada salto traz vida de volta para você.
 VV|VV||Corte Cruzado|Dois cortes gigantes, um em cada ângulo que você riscou, voando juntos.
 VT|VT||Cinturão de Rochas|Pedras rodam em volta de você, protegem e depois voam para a mira.
 VL|VL||Asas de Luz|Asas de verdade: você voa por trinta segundos.
 VS|VS||Eco|Deixa uma sombra sua no lugar. Ela repete tudo o que você conjurar por vinte e cinco segundos.
 VA|VA||Portal|Abre uma passagem para onde você escolher: qualquer distância, qualquer dimensão. Dá para ver o outro lado antes de entrar.
+VM|VM||Leque de Navalhas|Doze navalhas saem de você em círculo, param no ar e voltam para a sua mão.
+VH|VH||Névoa Rubra|Você vira névoa por quatro segundos: ninguém te acerta, e atravessar alguém bebe a vida dele.
 TT|TT||Punho Titânico|Um punho de pedra do tamanho de uma casa sobe embaixo do alvo e manda ele para o céu.
 TL|TL||Guardião de Luz|Um golem de luz luta ao seu lado por quarenta segundos.
 TS|TS||Mãos do Abismo|Mãos de sombra saem do chão, agarram os inimigos e puxam eles para baixo.
 TA|TA||Domínio|Dentro da sua redoma, magia não gasta mana, os inimigos ficam lentos e a própria redoma ataca eles.
+TM|TM||Prensa Titânica|Duas placas do tamanho de um muro se fecham em volta do alvo.
+TH|TH||Raízes Sedentas|Raízes rubras brotam na mira, prendem todo mundo e bombeiam a vida deles até você.
 LL|LL||Coluna Sagrada|Uma coluna de luz desce na mira: fere os inimigos e cura os aliados dentro dela.
 LS|LS||Troca de Destino|Você e o alvo trocam de lugar e de vida.
 LA|LA||Chuva de Estrelas|Vinte e quatro estrelas caem do céu, cada uma atrás de um inimigo.
+LM|LM||Canhão Orbital|Um satélite de aço marca o chão e despeja um feixe do céu, que segue a sua mira por cinco segundos.
+LH|LH||Sacrifício|Você dá metade da sua vida. Seus aliados ficam inteiros e os inimigos em volta pagam a conta em luz.
 SS|SS||Possessão|Você entra na criatura da mira e passa a controlar ela. Anda, pula e ataca com o que ela tiver. Agache para sair. Seu corpo fica para trás, desprotegido.
 SA|SA||Buraco Negro|Engole tudo em volta, dobra a luz e termina num colapso.
+SM|SM||Marionetes|Fios de aço tomam o controle de até seis criaturas, que passam a lutar entre elas.
+SH|SH||Revoada|Catorze morcegos de sombra saem da sua capa, mordem os inimigos e trazem o sangue de volta.
 AA|AA||Gravidade Zero|Tudo em volta da mira flutua por alguns segundos e depois é esmagado contra o chão.
+AM|AM||Drones Arcanos|Quatro drones flutuam em volta de você e atiram sozinhos por vinte segundos.
+AH|AH||Boneco Maldito|Amarra o alvo a você: por doze segundos, todo dano que você levar dói o dobro nele.
+MM|MM||Armadura Viva|Placas de aço se montam em volta de você: mais defesa, corações extras, e cada golpe que você leva solta uma onda de choque.
+MH|MH||Correntes Carmesim|Correntes fisgam até seis inimigos, arrastam todos para a mira e apertam até estalar.
+HH|HH||Pacto de Sangue|Custa quatro corações. Por vinte segundos as suas magias batem muito mais forte e cada acerto cura.
 FFF|FFF||Sol|Você cria um sol em miniatura no céu. Ele cresce, queima tudo embaixo e cai numa supernova.
 FFG|FF|G|Dragão de Duas Chamas|
 FFR|FF|R|Dragão do Trovão|
@@ -51,6 +72,8 @@ FFT|FF|T|Dragão de Magma|
 FFL|FF|L|Fênix|
 FFS|FF|S|Dragão do Inferno|
 FFA|FF|A|Dragão Cósmico|
+FFM|FF|M|Dragão de Aço|
+FFH|FF|H|Dragão Sanguinário|
 FGG|GG|F|Lança do Degelo|
 FGR|GR|F|Cristal Vulcânico|
 FGV|GV|F|Nevasca de Cinzas|
@@ -58,27 +81,44 @@ FGT|GT|F|Presas de Obsidiana|
 FGL|FL|G|Raio Prismático|
 FGS|FS|G|Fogo-Fátuo Gelado|
 FGA|GA|F|Arsenal de Gelo e Fogo|
+FGM|FM|G|Aço Temperado|
+FGH|FH|G|Febre Gelada|
 FRR|RR|F|Trovão em Chamas|
 FRV|FV|R|Tornado de Plasma|
 FRT|RT|F|Canhão de Magma|
 FRL|FR|L|Plasma Estelar|
 FRS|FS|R|Almas Elétricas|
 FRA|FA|R|Meteoros Elétricos|
+FRM|RM|F|Cerca de Plasma|
+FRH|FH|R|Sangue Elétrico|
 FVV|VV|F|Cruz Flamejante|
 FVT|FT|V|Erupção Ciclônica|
 FVL|FV|L|Tornado Solar|
 FVS|FV|S|Tornado Infernal|
 FVA|FA|V|Cometa|
+FVM|VM|F|Navalhas em Brasa|
+FVH|FH|V|Febre Voadora|
 FTT|TT|F|Punho Vulcânico|
 FTL|FL|T|Raio do Titã|
 FTS|FT|S|Boca do Inferno|
 FTA|FA|T|Extinção|
+FTM|TM|F|Prensa Vulcânica|
+FTH|TH|F|Raízes de Lava|
 FLL|LL|F|Coluna Solar|
 FLS|FL|S|Eclipse Solar|
 FLA|LA|F|Estrelas Cadentes|
+FLM|LM|F|Canhão Solar|
+FLH|LH|F|Sacrifício Solar|
 FSS|SS|F|Possessão Infernal|
 FSA|SA|F|Quasar|
+FSM|FM|S|Chumbo do Inferno|
+FSH|SH|F|Revoada em Chamas|
 FAA|AA|F|Órbita de Fogo|
+FAM|AM|F|Drones Incendiários|
+FAH|FH|A|Sangue Estelar|
+FMM|MM|F|Armadura Incandescente|
+FMH|MH|F|Correntes em Brasa|
+FHH|HH|F|Pacto do Incêndio|
 GGG|GGG||Zero Absoluto|Uma onda de frio sai de você e congela tudo em volta. No fim, todo o gelo se estilhaça de uma vez.
 GGR|GG|R|Lança Eletrizada|
 GGV|GG|V|Lança do Norte|
@@ -86,80 +126,161 @@ GGT|GG|T|Presa do Mamute|
 GGL|GG|L|Lança da Aurora|
 GGS|GG|S|Lança da Noite Polar|
 GGA|GG|A|Lança Estelar|
+GGM|GG|M|Lança de Cromo|
+GGH|GG|H|Lança Empalada|
 GRR|RR|G|Trovão Congelante|
 GRV|RV|G|Tempestade de Granizo|
 GRT|GT|R|Presas Elétricas|
 GRL|GR|L|Cristal de Luz|
 GRS|RS|G|Fio do Inverno|
 GRA|GA|R|Arsenal do Trovão|
+GRM|RM|G|Cerca Congelante|
+GRH|GH|R|Hemorragia Elétrica|
 GVV|VV|G|Cruz Gélida|
 GVT|GV|T|Avalanche|
 GVL|GV|L|Aurora Boreal|
 GVS|GV|S|Inverno Eterno|
 GVA|GA|V|Arsenal do Norte|
+GVM|VM|G|Navalhas de Granizo|
+GVH|VH|G|Névoa Gelada|
 GTT|TT|G|Punho do Iceberg|
 GTL|GT|L|Jardim de Cristal|
 GTS|TS|G|Mãos Congeladas|
 GTA|TA|G|Domínio Glacial|
+GTM|TM|G|Prensa Glacial|
+GTH|TH|G|Raízes do Permafrost|
 GLL|LL|G|Coluna de Cristal|
 GLS|GS|L|Instante Eterno|
 GLA|LA|G|Chuva de Cristais|
+GLM|LM|G|Canhão Prismático|
+GLH|GH|L|Hemorragia Cristalina|
 GSS|SS|G|Possessão Gélida|
 GSA|SA|G|Vazio Absoluto|
+GSM|GM|S|Guilhotina da Noite|
+GSH|SH|G|Corujas da Neve|
 GAA|AA|G|Órbita Congelada|
+GAM|AM|G|Drones Polares|
+GAH|GH|A|Hemorragia Arcana|
+GMM|MM|G|Armadura Polar|
+GMH|MH|G|Correntes Geladas|
+GHH|HH|G|Pacto do Inverno|
 RRR|RRR||Ira dos Céus|O céu escurece na mira e dezenas de raios caçam os inimigos por oito segundos.
 RRV|RR|V|Trovão do Furacão|
 RRT|RR|T|Martelo do Trovão|
 RRL|RR|L|Trovão Divino|
 RRS|RR|S|Trovão Negro|
 RRA|RR|A|Trovão Dimensional|
+RRM|RR|M|Trovão Magnético|
+RRH|RR|H|Trovão Rubro|
 RVV|VV|R|Cruz Elétrica|
 RVT|VT|R|Cinturão Magnético|
 RVL|RV|L|Tempestade Sagrada|
 RVS|RV|S|Tempestade Negra|
 RVA|RV|A|Tempestade Dimensional|
+RVM|VM|R|Navalhas Elétricas|
+RVH|RH|V|Circuito do Vendaval|
 RTT|TT|R|Punho Trovejante|
 RTL|RT|L|Canhão da Aurora|
 RTS|RS|T|Correntes da Terra|
 RTA|RT|A|Canhão Gravitacional|
+RTM|TM|R|Bigorna do Trovão|
+RTH|RH|T|Circuito da Terra|
 RLL|LL|R|Coluna da Tempestade|
 RLS|RS|L|Fio do Destino|
 RLA|LA|R|Constelação Elétrica|
+RLM|LM|R|Canhão de Pulso|
+RLH|RH|L|Circuito Sagrado|
 RSS|SS|R|Possessão Elétrica|
 RSA|SA|R|Pulsar|
+RSM|SM|R|Marionetes Elétricas|
+RSH|SH|R|Revoada Elétrica|
 RAA|AA|R|Órbita Elétrica|
+RAM|AM|R|Drones Tesla|
+RAH|RH|A|Circuito Infinito|
+RMM|MM|R|Armadura Tesla|
+RMH|MH|R|Correntes Eletrificadas|
+RHH|HH|R|Pacto do Trovão|
 VVV|VVV||Mil Cortes|Os seus três riscos se repetem dezenas de vezes em volta da mira, fatiando tudo.
 VVT|VV|T|Cruz Sísmica|
 VVL|VV|L|Cruz Sagrada|
 VVS|VV|S|Cruz Sombria|
 VVA|VV|A|Cruz do Vazio|
+VVM|VV|M|Cruz de Navalhas|
+VVH|VV|H|Cruz Escarlate|
 VTT|TT|V|Punho do Ciclone|
 VTL|VT|L|Cinturão Solar|
 VTS|TS|V|Mãos do Vendaval|
 VTA|TA|V|Domínio dos Ventos|
+VTM|TM|V|Prensa do Ciclone|
+VTH|TH|V|Raízes Aladas|
 VLL|LL|V|Coluna Ascendente|
 VLS|VS|L|Eco Angelical|
 VLA|LA|V|Tempestade Estelar|
+VLM|VM|L|Penas de Aço|
+VLH|VH|L|Névoa da Aurora|
 VSS|SS|V|Possessão do Vento|
 VSA|SA|V|Olho do Vazio|
+VSM|SM|V|Marionetes do Vento|
+VSH|VH|S|Névoa Fantasma|
 VAA|AA|V|Órbita do Furacão|
+VAM|AM|V|Drones Velozes|
+VAH|VH|A|Névoa Dimensional|
+VMM|MM|V|Armadura do Tufão|
+VMH|MH|V|Correntes do Tufão|
+VHH|HH|V|Pacto do Vento|
 TTT|TTT||Terremoto|O chão se parte em ondas a partir de você e joga todo mundo para cima.
 TTL|TT|L|Punho do Colosso|
 TTS|TT|S|Garra do Abismo|
 TTA|TT|A|Punho Gravitacional|
+TTM|TT|M|Punho de Ferro|
+TTH|TT|H|Punho Carmesim|
 TLL|LL|T|Pilar do Mundo|
 TLS|TL|S|Guardião Caído|
 TLA|TA|L|Domínio Sagrado|
+TLM|LM|T|Martelo Orbital|
+TLH|TH|L|Árvore da Vida|
 TSS|SS|T|Possessão do Golem|
 TSA|SA|T|Devorador de Mundos|
+TSM|SM|T|Marionetes de Pedra|
+TSH|TH|S|Raízes do Abismo|
 TAA|AA|T|Órbita de Pedra|
+TAM|TM|A|Prensa Gravitacional|
+TAH|AH|T|Boneco de Barro|
+TMM|MM|T|Colosso|
+TMH|MH|T|Âncora do Mundo|
+THH|HH|T|Pacto da Terra|
 LLL|LLL||Julgamento Divino|Uma espada de luz colossal cai do céu na mira.
 LLS|LL|S|Coluna do Eclipse|
 LLA|LL|A|Coluna Celestial|
+LLM|LL|M|Coluna de Platina|
+LLH|LL|H|Coluna do Mártir|
 LSS|SS|L|Possessão Angelical|
 LSA|SA|L|Colapso Estelar|
+LSM|SM|L|Marionetes Santas|
+LSH|LH|S|Sacrifício Eclipsado|
 LAA|AA|L|Órbita Lunar|
+LAM|LM|A|Constelação de Satélites|
+LAH|LH|A|Sacrifício Celestial|
+LMM|MM|L|Armadura do Paladino|
+LMH|MH|L|Correntes do Julgamento|
+LHH|HH|L|Pacto do Santo|
 SSS|SSS||Exército de Sombras|As criaturas em volta ganham cópias de sombra que lutam por você durante quarenta segundos.
 SSA|SS|A|Possessão Astral|
+SSM|SS|M|Possessão da Máquina|
+SSH|SS|H|Possessão Faminta|
 SAA|AA|S|Órbita Sombria|
+SAM|AM|S|Drones Sombrios|
+SAH|AH|S|Boneco das Sombras|
+SMM|MM|S|Armadura Oca|
+SMH|MH|S|Correntes do Carrasco|
+SHH|HH|S|Pacto das Sombras|
 AAA|AAA||Lua Caída|Arranca o chão, junta tudo e todos numa lua no céu e derruba ela.
+AAM|AA|M|Órbita de Sucata|
+AAH|AA|H|Órbita Vermelha|
+AMM|MM|A|Armadura Dimensional|
+AMH|MH|A|Correntes do Vazio|
+AHH|HH|A|Pacto do Vazio|
+MMM|MMM||Tempestade de Aço|Quarenta espadas se formam no céu em volta da mira e caem todas para o mesmo ponto.
+MMH|MM|H|Armadura Sedenta|
+MHH|HH|M|Pacto do Tirano|
+HHH|HHH||Lua de Sangue|Uma lua vermelha nasce sobre a mira. Quem está embaixo sangra sem parar, e todo esse sangue é seu.

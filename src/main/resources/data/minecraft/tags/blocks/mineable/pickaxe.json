@@ -1,0 +1,24 @@
+{
+ "replace": false,
+ "values": [
+  "glyphmagic:runita_minerio",
+  "glyphmagic:runita_minerio_ardosia",
+  "glyphmagic:estelita_minerio",
+  "glyphmagic:nulita_minerio",
+  "glyphmagic:runita_bloco",
+  "glyphmagic:estelita_bloco",
+  "glyphmagic:nulita_bloco",
+  "glyphmagic:mesa_gravacao",
+  "glyphmagic:lampada_runica",
+  "glyphmagic:folhelho",
+  "glyphmagic:folhelho_tijolos",
+  "glyphmagic:folhelho_entalhado",
+  "glyphmagic:folhelho_tijolos_escada",
+  "glyphmagic:folhelho_tijolos_laje",
+  "glyphmagic:folhelho_tijolos_muro",
+  "glyphmagic:tinta_seca",
+  "glyphmagic:tinta_seca_tijolos",
+  "glyphmagic:tinta_seca_escada",
+  "glyphmagic:tinta_seca_laje"
+ ]
+}

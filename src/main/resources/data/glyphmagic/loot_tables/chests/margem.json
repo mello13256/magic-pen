@@ -1,0 +1,345 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 4,
+    "max": 6
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:estelita_bruta",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:runita",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 6
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:frasco_tinta",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_carrot",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 6
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:experience_bottle",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:lacre",
+     "weight": 3,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"FFH\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"MMH\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"GGM\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"RMH\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"LAM\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"SAH\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"TTM\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"VVM\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"AAA\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"LLL\"}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:runita_espada",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"SH\",Forca:16}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:estelita_machado",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"TM\",Forca:14}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:runita_peitoral",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"MH\",Forca:12}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:estelita_capacete",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"GL\",Forca:14}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.4,
+        "max": 0.9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:nulita_fragmento",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:estelita_lingote",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

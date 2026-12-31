@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:reliquia_luz"
+  },
+  "title": "Três selos",
+  "description": "Junte três relíquias na história",
+  "frame": "task",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:guardiao"
+}

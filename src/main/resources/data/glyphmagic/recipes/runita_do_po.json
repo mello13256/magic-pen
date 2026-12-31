@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:po_runita"
+  },
+  {
+   "item": "glyphmagic:po_runita"
+  },
+  {
+   "item": "glyphmagic:po_runita"
+  },
+  {
+   "item": "glyphmagic:po_runita"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:runita",
+  "count": 1
+ }
+}

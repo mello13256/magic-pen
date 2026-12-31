@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "stage=0": {
+   "model": "glyphmagic:block/muda_tinta"
+  },
+  "stage=1": {
+   "model": "glyphmagic:block/muda_tinta"
+  }
+ }
+}

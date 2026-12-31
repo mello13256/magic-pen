@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:chain"
+  },
+  "title": "Segunda chance",
+  "description": "Solte Nulo",
+  "frame": "task",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:margem"
+}

@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:tronco_tinta"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:tabuas_tinta",
+  "count": 4
+ }
+}

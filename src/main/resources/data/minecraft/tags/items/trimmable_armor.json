@@ -1,0 +1,17 @@
+{
+ "replace": false,
+ "values": [
+  "glyphmagic:runita_capacete",
+  "glyphmagic:runita_peitoral",
+  "glyphmagic:runita_calca",
+  "glyphmagic:runita_bota",
+  "glyphmagic:estelita_capacete",
+  "glyphmagic:estelita_peitoral",
+  "glyphmagic:estelita_calca",
+  "glyphmagic:estelita_bota",
+  "glyphmagic:nulita_capacete",
+  "glyphmagic:nulita_peitoral",
+  "glyphmagic:nulita_calca",
+  "glyphmagic:nulita_bota"
+ ]
+}

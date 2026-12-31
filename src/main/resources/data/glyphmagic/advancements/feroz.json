@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:nulita_espada"
+  },
+  "title": "Dedos de pianista",
+  "description": "Grave com força 20 ou mais",
+  "frame": "challenge",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:gravura"
+}

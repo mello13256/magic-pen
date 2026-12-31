@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:spell_tome"
+  },
+  "title": "Página em branco",
+  "description": "Termine a história",
+  "frame": "challenge",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:revisor"
+}

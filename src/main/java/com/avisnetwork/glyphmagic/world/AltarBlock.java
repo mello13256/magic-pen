@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Altar de runa: tocar nele acorda o guardiao. */
 public class AltarBlock extends Block {
-   public static final IntegerProperty RUNE = IntegerProperty.create("runa", 0, 8);
+   public static final IntegerProperty RUNE = IntegerProperty.create("runa", 0, com.avisnetwork.glyphmagic.story.Guardian.LAST);
 
    public interface Sparkle {
       void at(BlockPos pos, int rune);

@@ -1,6 +1,6 @@
 package com.avisnetwork.glyphmagic.core;
 
-/** As oito runas simples. Todo o resto do mod nasce delas. */
+/** As dez runas simples. Todo o resto do mod nasce delas. */
 public enum Rune {
    FOGO('F', "Fogo", "triangle", "um triângulo", 0xFF6A14, 0xFFD978, 0),
    GELO('G', "Gelo", "caret", "uma ponta para cima", 0x4FC3FF, 0xE4FAFF, 1),
@@ -9,7 +9,9 @@ public enum Rune {
    TERRA('T', "Terra", "square", "um quadrado", 0xC08A4E, 0xF0D09A, 6),
    LUZ('L', "Luz", "circle", "um círculo", 0xFFCB4F, 0xFFF8DC, 5),
    SOMBRA('S', "Sombra", "spiral", "um caracol", 0x7A35D6, 0xC9A0FF, 3),
-   ARCANO('A', "Arcano", "infinity", "um oito deitado", 0xE43FCB, 0xFFC0F4, 4);
+   ARCANO('A', "Arcano", "infinity", "um oito deitado", 0xE43FCB, 0xFFC0F4, 4),
+   METAL('M', "Metal", "magnet", "um ímã, um U de qualquer jeito", 0x8FA9C4, 0xF4FAFF, 10),
+   SANGUE('H', "Sangue", "star", "uma estrela de cinco pontas, sem tirar a mão", 0xD4152F, 0xFF9A8C, 11);
 
    public final char letter;
    public final String title;

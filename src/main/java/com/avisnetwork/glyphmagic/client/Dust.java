@@ -95,6 +95,15 @@ final class Dust {
             p = add(0, at, v, (0.06 + RND.nextDouble() * 0.10) * k, life + 12, c2, c1);
             p.grav = -0.014;
          }
+         case 10 -> { // limalha e faisca
+            boolean spark = RND.nextInt(3) == 0;
+            p = add(spark ? 1 : 2, at, v.scale(spark ? 1.8 : 1.1), (spark ? 0.03 : 0.05 + RND.nextDouble() * 0.07) * k, life, spark ? 0xFFD9A0 : c1, c2);
+            p.grav = 0.045;
+         }
+         case 11 -> { // gotas
+            p = add(0, at, v, (0.05 + RND.nextDouble() * 0.09) * k, life + 6, c1, Dust.mix(c1, 0x200004, 0.6));
+            p.grav = 0.05;
+         }
          case 7 -> {
             p = add(RND.nextInt(3) == 0 ? 0 : 1, at, v.scale(1.3), (0.035 + RND.nextDouble() * 0.04) * k, 8 + RND.nextInt(8), c2, c1);
          }

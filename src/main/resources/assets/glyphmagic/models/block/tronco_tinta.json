@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "side": "glyphmagic:block/tronco_tinta",
+  "end": "glyphmagic:block/tronco_tinta_topo"
+ }
+}

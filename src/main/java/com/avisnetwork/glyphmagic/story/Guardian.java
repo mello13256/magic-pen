@@ -32,16 +32,60 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Guardiao de runa: flutua, muda de fase e luta com as mesmas magias do jogador. Runa 8 e o Nulo. */
+/** Guardiao de runa: flutua, muda de fase e luta com as mesmas magias do jogador. 8 e o Nulo, 11 o Escriba e 12 o Revisor. */
 public class Guardian extends Monster {
+   public static final int NULO = 8, SCRIBE = 11, EDITOR = 12, LAST = 12;
+   private static final EntityDataAccessor<Integer> KEY = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Integer> RUNE = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Integer> WARD = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.INT);
-   private static final Set<String> NO = Set.of("A", "SS", "VL", "VA", "RA", "LS", "GL", "VS", "L", "RL");
+   private static final Set<String> NO = Set.of("A", "SS", "VL", "VA", "RA", "LS", "GL", "VS", "L", "RL", "MM", "HH", "VH", "LH", "SM", "AH", "GS");
    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Guardião"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
    private BlockPos home = BlockPos.ZERO;
    private int cool = 60, windup, phase = 1, alone, mood;
    private Formula next;
    private double orbit;
+   private int special = 160, dazed, wardFor, tide, cracked;
+   private boolean called;
+
+   /** Runa de um altar ou guardiao; null para os que nao tem uma so. */
+   public static Rune runeOf(int id) {
+      return id >= 0 && id < 8 ? Rune.ALL[id] : id == 9 ? Rune.METAL : id == 10 ? Rune.SANGUE : null;
+   }
+
+   public static int idOf(Rune r) {
+      return r.ordinal() < 8 ? r.ordinal() : r.ordinal() + 1;
+   }
+
+   public static boolean elemental(int id) {
+      return runeOf(id) != null;
+   }
+
+   /** O contrario de cada runa: e o que quebra a redoma. */
+   public static Rune against(Rune r) {
+      return switch (r) {
+         case FOGO -> Rune.GELO;
+         case GELO -> Rune.FOGO;
+         case RAIO -> Rune.TERRA;
+         case TERRA -> Rune.RAIO;
+         case VENTO -> Rune.METAL;
+         case METAL -> Rune.VENTO;
+         case LUZ -> Rune.SOMBRA;
+         case SOMBRA -> Rune.LUZ;
+         case ARCANO -> Rune.SANGUE;
+         case SANGUE -> Rune.ARCANO;
+      };
+   }
+
+   public static String nameOf(int r) {
+      Rune u = runeOf(r);
+      return r == NULO ? "Nulo, o Arquimago Apagado" : r == SCRIBE ? "O Escriba" : r == EDITOR ? "O Revisor"
+         : "Guardião " + (u == Rune.ARCANO ? "Arcano" : (u == Rune.LUZ || u == Rune.SOMBRA || u == Rune.TERRA ? "da " : "do ") + u.title);
+   }
+
+   /** A runa que quebra a redoma agora. */
+   public Rune key() {
+      return Rune.ALL[Math.max(0, Math.min(Rune.ALL.length - 1, this.entityData.get(KEY)))];
+   }
 
    public Guardian(EntityType<? extends Monster> t, Level l) {
       super(t, l);
@@ -56,17 +100,24 @@ public class Guardian extends Monster {
    void setup(int rune, BlockPos home) {
       this.entityData.set(RUNE, rune);
       this.home = home;
-      this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(rune == 8 ? 520.0 : 180.0);
+      double hard = hard((ServerLevel)this.level());
+      this.getAttribute(Attributes.MAX_HEALTH).setBaseValue((rune == EDITOR ? 760.0 : rune == NULO ? 520.0 : rune == SCRIBE ? 420.0 : 200.0) * hard);
       this.setHealth(this.getMaxHealth());
       this.setPersistenceRequired();
       this.dress();
    }
 
+   /** Mais gente perto, mais vida. */
+   private double hard(ServerLevel l) {
+      long n = l.players().stream().filter(p -> p.distanceToSqr(Vec3.atCenterOf(this.home)) < 4900.0 && !p.isSpectator()).count();
+      return 1.0 + 0.5 * Math.max(0, Math.min(4, n - 1));
+   }
+
    private void dress() {
       int r = this.rune();
-      this.setCustomName(Component.literal(r == 8 ? "Nulo, o Arquimago Apagado" : "Guardião " + (r == 7 ? "Arcano" : r == 5 || r == 6 || r == 4 ? "da " + Rune.ALL[r].title : "do " + Rune.ALL[r].title)));
+      this.setCustomName(Component.literal(nameOf(r)));
       this.bar.setName(this.getCustomName());
-      BossEvent.BossBarColor[] c = {BossEvent.BossBarColor.RED, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.GREEN, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarColor.PURPLE, BossEvent.BossBarColor.PINK, BossEvent.BossBarColor.WHITE};
+      BossEvent.BossBarColor[] c = {BossEvent.BossBarColor.RED, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.GREEN, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarColor.PURPLE, BossEvent.BossBarColor.PINK, BossEvent.BossBarColor.WHITE, BossEvent.BossBarColor.WHITE, BossEvent.BossBarColor.RED, BossEvent.BossBarColor.PURPLE, BossEvent.BossBarColor.RED};
       this.bar.setColor(c[r]);
    }
 
@@ -75,10 +126,11 @@ public class Guardian extends Monster {
       super.defineSynchedData();
       this.entityData.define(RUNE, 0);
       this.entityData.define(WARD, 0);
+      this.entityData.define(KEY, 0);
    }
 
    public int rune() {
-      return Math.max(0, Math.min(8, this.entityData.get(RUNE)));
+      return Math.max(0, Math.min(LAST, this.entityData.get(RUNE)));
    }
 
    /** Quanto falta da redoma de troca de fase. */
@@ -87,11 +139,13 @@ public class Guardian extends Monster {
    }
 
    public int c1() {
-      return this.rune() == 8 ? 0xDADAF0 : Rune.ALL[this.rune()].c1;
+      Rune r = runeOf(this.rune());
+      return r != null ? r.c1 : this.rune() == EDITOR ? 0xF6F0E4 : this.rune() == SCRIBE ? 0x4B3AA8 : 0xDADAF0;
    }
 
    public int c2() {
-      return this.rune() == 8 ? 0x8A4CFF : Rune.ALL[this.rune()].c2;
+      Rune r = runeOf(this.rune());
+      return r != null ? r.c2 : this.rune() == EDITOR ? 0xE01A34 : this.rune() == SCRIBE ? 0xE8C27A : 0x8A4CFF;
    }
 
    @Override
@@ -99,10 +153,19 @@ public class Guardian extends Monster {
    }
 
    private Rune element() {
-      return this.rune() == 8 ? Rune.ALL[this.mood] : Rune.ALL[this.rune()];
+      Rune r = runeOf(this.rune());
+      return r != null ? r : Rune.ALL[this.mood % Rune.ALL.length];
    }
 
    private Formula pick() {
+      // O Escriba so sabe copiar; o Revisor devolve o seu texto corrigido.
+      if ((this.rune() == SCRIBE && this.random.nextInt(3) > 0 || this.rune() == EDITOR && this.random.nextInt(4) == 0) && this.getTarget() instanceof ServerPlayer p) {
+         Formula f = Formula.of(com.avisnetwork.glyphmagic.magic.Mage.of(p).last);
+         if (f != null && !NO.contains(f.form) && !f.form.equals("SSS") && f.level() <= this.phase + 1) {
+            return f;
+         }
+      }
+
       List<Formula> l = new ArrayList<>();
       Rune r = this.element();
       for (Formula f : Formula.all()) {
@@ -152,8 +215,18 @@ public class Guardian extends Monster {
       int want = this.getHealth() < this.getMaxHealth() * 0.33 ? 3 : this.getHealth() < this.getMaxHealth() * 0.66 ? 2 : 1;
       if (want > this.phase) {
          this.phase = want;
-         this.entityData.set(WARD, 50);
-         this.cool = 60;
+         this.entityData.set(WARD, 100);
+         Rune r = runeOf(this.rune());
+         this.entityData.set(KEY, (r != null ? against(r) : Rune.ALL[this.random.nextInt(Rune.ALL.length)]).ordinal());
+         this.wardFor = 300;
+         this.cool = 50;
+         for (ServerPlayer p : l.players()) {
+            if (p.distanceToSqr(this) < 3600.0) {
+               com.avisnetwork.glyphmagic.magic.Mage.of(p).unban(p);
+               Story.hint(p, "Redoma! Quebre com " + this.key().title, this.key().c1);
+            }
+         }
+
          this.next = null;
          Vec3 at = this.position().add(0.0, 1.5, 0.0);
          new Fx(FxMsg.SHOCK, at).size(14.0).color(this.c1(), this.c2()).life(24).send(l);
@@ -167,12 +240,27 @@ public class Guardian extends Monster {
          }
       }
 
-      if (this.ward() > 0) {
-         this.entityData.set(WARD, this.ward() - 1);
+      if (this.ward() > 0 && --this.wardFor <= 0) {
+         this.entityData.set(WARD, 0); // cansou de esperar
       }
 
-      if (this.rune() == 8 && this.tickCount % 160 == 0) {
-         this.mood = this.random.nextInt(8);
+      if (runeOf(this.rune()) == null && this.tickCount % 160 == 0) {
+         this.mood = this.random.nextInt(Rune.ALL.length);
+      }
+
+      if (this.dazed > 0) { // redoma quebrada: cai e fica aberto
+         this.dazed--;
+         this.setDeltaMovement(0.0, this.getY() > this.home.getY() + 0.2 ? -0.12 : 0.0, 0.0);
+         if (this.dazed % 8 == 0) {
+            new Fx(FxMsg.BURST, this.position().add(0.0, 2.6, 0.0)).size(0.4).p(5).color(0xFFE28A, 0xFFFFFF).life(14).send(l);
+         }
+
+         return;
+      }
+
+      if (--this.special <= 0) {
+         this.special = (this.phase == 1 ? 210 : this.phase == 2 ? 165 : 125) + this.random.nextInt(40);
+         this.stunt(l, foe);
       }
 
       // Rodeia o jogador sem ficar longe do altar.
@@ -195,7 +283,7 @@ public class Guardian extends Monster {
       this.setXRot((float)-Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
       if (this.windup > 0) {
          if (--this.windup == 0 && this.next != null) {
-            Cast c = new Cast(this, this.next, look, 0.34 + 0.05 * this.phase + (this.rune() == 8 ? 0.10 : 0.0));
+            Cast c = new Cast(this, this.next, look, 0.34 + 0.05 * this.phase + (elemental(this.rune()) ? 0.0 : 0.09));
             // Mira onde o jogador vai estar, mas com erro: da para desviar.
             Vec3 lead = Cast.center(foe).add(foe.getDeltaMovement().multiply(6.0, 0.0, 6.0)).add((this.random.nextDouble() - 0.5) * 1.6, 0.0, (this.random.nextDouble() - 0.5) * 1.6);
             c.look = lead.subtract(c.eye).normalize();
@@ -203,7 +291,7 @@ public class Guardian extends Monster {
             this.next = null;
             this.cool = (this.phase == 1 ? 62 : this.phase == 2 ? 50 : 42) + this.random.nextInt(18);
          }
-      } else if (--this.cool <= 0 && this.ward() == 0) {
+      } else if (--this.cool <= (this.ward() > 0 ? -45 : 0)) {
          this.next = this.pick();
          this.windup = 18 + 5 * this.next.level();
          Vec3 at = this.getEyePosition().add(look.normalize().scale(1.4));
@@ -212,13 +300,193 @@ public class Guardian extends Monster {
       }
    }
 
+   // ---- golpes proprios ----
+
+   /** Uma marca no chao que estoura depois: da tempo de sair. */
+   private void mark(ServerLevel l, Vec3 at, double r, int wait, double damage) {
+      Vec3 p = new Vec3(at.x, at.y + 0.08, at.z);
+      Cast c = new Cast(this, Formula.of(String.valueOf(this.element().letter)), new Vec3(0.0, -1.0, 0.0), 0.4);
+      new Fx(FxMsg.CIRCLE, p).size(r).p(4).color(this.c1(), this.c2()).life(wait + 4).send(l);
+      c.delay(wait, () -> {
+         if (!this.isAlive()) {
+            return;
+         }
+
+         new Fx(FxMsg.PILLAR, p).size(r * 0.62).p(9).color(this.c1(), this.c2()).life(16).send(l);
+         new Fx(FxMsg.BURST, p.add(0.0, 0.6, 0.0)).size(r * 0.5).p(this.element().style).color(this.c1(), this.c2()).life(20).send(l);
+         Fx.sound(l, p, SoundEvents.GENERIC_EXPLODE, 0.6, 1.4);
+         for (Player v : l.getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(p, p).inflate(r, 3.0, r))) {
+            if (Math.hypot(v.getX() - p.x, v.getZ() - p.z) <= r && !v.isCreative()) {
+               v.hurt(l.damageSources().indirectMagic(this, this), (float)damage);
+               v.setDeltaMovement(v.getDeltaMovement().add(0.0, 0.45, 0.0));
+               v.hurtMarked = true;
+            }
+         }
+      });
+   }
+
+   private Vec3 under(ServerLevel l, Vec3 at) {
+      BlockPos p = BlockPos.containing(at.x, at.y + 1.5, at.z);
+      for (int i = 0; i < 14 && !l.getBlockState(p.below()).blocksMotion(); i++) {
+         p = p.below();
+      }
+
+      return new Vec3(at.x, p.getY(), at.z);
+   }
+
+   /** Cada um tem o seu jeito de tomar o chao. */
+   private void stunt(ServerLevel l, Player foe) {
+      Vec3 at = this.under(l, foe.position());
+      double hit = elemental(this.rune()) ? 6.0 : 8.0;
+      Fx.sound(l, this.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.6, 0.7);
+      if (this.rune() == EDITOR) {
+         this.revise(l, foe, at);
+         return;
+      }
+
+      if (this.rune() == SCRIBE) {
+         if (!this.called && this.phase > 1) {
+            this.called = true;
+            for (int i = 0; i < 4; i++) {
+               this.call(l, com.avisnetwork.glyphmagic.world.Things.MOTH.get());
+            }
+         }
+
+         for (int i = 0; i < 4 + this.phase; i++) { // uma frase inteira, letra por letra, ate voce
+            Vec3 d = at.subtract(this.position()).multiply(1.0, 0.0, 1.0);
+            this.mark(l, this.under(l, this.position().add(d.scale((i + 1) / (3.0 + this.phase)))), 1.9, 16 + i * 5, hit);
+         }
+
+         return;
+      }
+
+      switch (this.rune() % 4) {
+         case 0 -> { // anel em volta e um buraco no meio
+            for (int i = 0; i < 8; i++) {
+               double a = Math.PI * i / 4.0;
+               this.mark(l, this.under(l, at.add(Math.cos(a) * 4.4, 0.0, Math.sin(a) * 4.4)), 1.8, 22 + i % 2 * 8, hit);
+            }
+
+            if (this.phase > 1) {
+               this.mark(l, at, 2.0, 44, hit);
+            }
+         }
+         case 1 -> { // cruz
+            for (int i = -3; i <= 3; i++) {
+               this.mark(l, this.under(l, at.add(i * 2.4, 0.0, 0.0)), 1.4, 24, hit);
+               if (i != 0) {
+                  this.mark(l, this.under(l, at.add(0.0, 0.0, i * 2.4)), 1.4, 24, hit);
+               }
+            }
+         }
+         case 2 -> { // perseguicao
+            Cast c = new Cast(this, Formula.of("F"), new Vec3(0.0, -1.0, 0.0), 0.4);
+            for (int i = 0; i < 3 + this.phase * 2; i++) {
+               c.delay(1 + i * 9, () -> {
+                  if (this.isAlive() && foe.isAlive()) {
+                     this.mark(l, this.under(l, foe.position().add(foe.getDeltaMovement().multiply(8.0, 0.0, 8.0))), 1.7, 15, hit);
+                  }
+               });
+            }
+         }
+         default -> { // chuva
+            for (int i = 0; i < 6 + this.phase * 3; i++) {
+               this.mark(l, this.under(l, at.add((this.random.nextDouble() - 0.5) * 15.0, 0.0, (this.random.nextDouble() - 0.5) * 15.0)), 1.7, 16 + this.random.nextInt(26), hit);
+            }
+         }
+      }
+   }
+
+   /** O Revisor corta uma runa sua, passa a caneta no chao e chama os copistas. */
+   private void revise(ServerLevel l, Player foe, Vec3 at) {
+      int turn = this.tide++ % 3;
+      if (turn == 0) {
+         for (ServerPlayer p : l.players()) {
+            if (p.distanceToSqr(this) < 3600.0 && !p.isCreative()) {
+               com.avisnetwork.glyphmagic.magic.Mage m = com.avisnetwork.glyphmagic.magic.Mage.of(p);
+               Formula f = Formula.of(m.last);
+               Rune r = f == null ? Rune.ALL[this.random.nextInt(Rune.ALL.length)] : f.runes.get(this.random.nextInt(f.runes.size()));
+               if (this.ward() == 0 || r != this.key()) {
+                  m.ban(p, r, 180 + 40 * this.phase);
+                  Story.hint(p, "Riscou a sua runa de " + r.title + "!", 0xE01A34);
+                  new Fx(FxMsg.SLASH, p.getEyePosition().add(p.getLookAngle().scale(1.6))).to(p.getLookAngle()).size(1.4).p(0.4).color(0xE01A34, 0xFFFFFF).life(-10).send(l);
+               }
+            }
+         }
+
+         Fx.sound(l, this.position(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 3.0, 0.5);
+      } else if (turn == 1) {
+         double a = Math.atan2(at.z - this.getZ(), at.x - this.getX());
+         for (int k = this.phase > 1 ? -1 : 0; k <= (this.phase > 1 ? 1 : 0); k++) { // riscos de caneta
+            Vec3 d = new Vec3(Math.cos(a + k * 0.55), 0.0, Math.sin(a + k * 0.55));
+            for (int i = 1; i < 9; i++) {
+               this.mark(l, this.under(l, this.position().add(d.scale(i * 2.3))), 1.5, 20 + i * 2, 9.0);
+            }
+         }
+      } else if (this.phase > 1 && l.getEntitiesOfClass(Critters.Scribe.class, this.getBoundingBox().inflate(40.0)).size() < 2) {
+         for (int i = 0; i < this.phase - 1; i++) {
+            this.call(l, com.avisnetwork.glyphmagic.world.Things.SCRIBE.get());
+         }
+
+         this.call(l, com.avisnetwork.glyphmagic.world.Things.BLOT.get());
+      } else {
+         for (int i = 0; i < 10; i++) {
+            double a = Math.PI * i / 5.0;
+            this.mark(l, this.under(l, at.add(Math.cos(a) * 5.0, 0.0, Math.sin(a) * 5.0)), 1.9, 26, 8.0);
+         }
+      }
+   }
+
+   private void call(ServerLevel l, EntityType<? extends net.minecraft.world.entity.Mob> t) {
+      net.minecraft.world.entity.Mob m = t.create(l);
+      if (m != null) {
+         Vec3 p = this.under(l, this.position().add((this.random.nextDouble() - 0.5) * 9.0, 0.0, (this.random.nextDouble() - 0.5) * 9.0));
+         m.moveTo(p.x, p.y + 0.1, p.z, 0.0F, 0.0F);
+         m.setTarget(this.getTarget());
+         m.addTag("glyphmagic_ajudante");
+         l.addFreshEntity(m);
+         new Fx(FxMsg.BURST, p.add(0.0, 1.0, 0.0)).size(1.2).p(3).color(0x2A1650, 0xE8C27A).life(24).send(l);
+      }
+   }
+
+   /** Uma magia encostou nele. Se a redoma estiver de pe, so a runa certa racha. */
+   public void touched(Formula f, boolean element) {
+      if (this.ward() <= 0 || this.tickCount - this.cracked < 8 || !(this.level() instanceof ServerLevel l) || !f.runes.contains(this.key())) {
+         return;
+      }
+
+      this.cracked = this.tickCount;
+      int left = this.ward() - (element ? 26 : 10) - 8 * f.level();
+      this.entityData.set(WARD, Math.max(0, left));
+      Vec3 at = this.position().add(0.0, 1.6, 0.0);
+      Fx.sound(l, at, SoundEvents.GLASS_BREAK, 1.2, left <= 0 ? 0.6 : 1.3);
+      new Fx(FxMsg.SHOCK, at).size(4.0).color(this.key().c1, this.key().c2).life(10).send(l);
+      if (left <= 0) {
+         this.dazed = 75;
+         this.windup = 0;
+         this.next = null;
+         new Fx(FxMsg.BURST, at).size(3.0).p(1).color(this.key().c1, this.key().c2).life(36).send(l);
+         new Fx(FxMsg.SHAKE, at).size(0.9).life(14).send(l);
+         Fx.sound(l, at, SoundEvents.BEACON_DEACTIVATE, 1.6, 0.8);
+         for (ServerPlayer p : l.players()) {
+            if (p.distanceToSqr(this) < 3600.0) {
+               Story.hint(p, "Redoma quebrada: bate agora!", 0xFFE28A);
+            }
+         }
+      }
+   }
+
+   public boolean dazed() {
+      return this.dazed > 0;
+   }
+
    @Override
    public boolean hurt(DamageSource s, float amount) {
       if (this.ward() > 0 && !s.is(DamageTypes.GENERIC_KILL) && !s.is(DamageTypes.FELL_OUT_OF_WORLD) || s.is(DamageTypes.IN_FIRE) || s.is(DamageTypes.ON_FIRE) || s.is(DamageTypes.IN_WALL) || s.is(DamageTypes.FALL)) {
          return false;
       }
 
-      return super.hurt(s, Math.min(amount, this.getMaxHealth() * 0.14F));
+      return super.hurt(s, Math.min(amount * (this.dazed > 0 ? 1.5F : 1.0F), this.getMaxHealth() * 0.14F));
    }
 
    @Override
@@ -226,6 +494,7 @@ public class Guardian extends Monster {
       boolean first = !this.isRemoved() && !this.dead;
       super.die(s);
       if (first && this.level() instanceof ServerLevel l) {
+         l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, this.getBoundingBox().inflate(60.0), m -> m.getTags().contains("glyphmagic_ajudante")).forEach(m -> m.kill());
          Vec3 at = this.position().add(0.0, 1.5, 0.0);
          new Fx(FxMsg.PILLAR, this.position()).size(3.0).p(30).color(this.c1(), this.c2()).life(50).send(l);
          new Fx(FxMsg.SHOCK, at).size(18.0).color(this.c1(), this.c2()).life(30).send(l);

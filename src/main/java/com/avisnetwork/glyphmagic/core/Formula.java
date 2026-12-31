@@ -8,7 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Uma magia pronta: de uma a tres runas, em qualquer ordem. Sao 164 ao todo. */
+/** Uma magia pronta: de uma a tres runas, em qualquer ordem. Sao 285 ao todo. */
 public final class Formula {
    private static final Map<String, Formula> ALL = new LinkedHashMap<>();
    public final String id;
@@ -56,7 +56,16 @@ public final class Formula {
       return runes.size();
    }
 
+   /** Magias de Sangue puro cobram vida, nao mana. */
+   public int blood() {
+      return form.equals("H") ? 3 : form.equals("HH") ? 8 : 0;
+   }
+
    public int cost() {
+      if (this.blood() > 0 && infusion == null) {
+         return 0;
+      }
+
       int base = level() == 1 ? 10 : level() == 2 ? 24 : 42;
       return form.equals("A") || form.equals("AV") || form.equals("VA") ? base / 2 : base;
    }
@@ -112,6 +121,8 @@ public final class Formula {
          case LUZ -> "Com Luz, cada impacto cura você e seus aliados.";
          case SOMBRA -> "Com Sombra, tentáculos seguram e drenam quem é atingido.";
          case ARCANO -> "Com Arcano, cada impacto abre um puxão que junta todo mundo.";
+         case METAL -> "Com Metal, cada impacto espalha estilhaços de aço.";
+         case SANGUE -> "Com Sangue, cada impacto rouba vida de quem estiver perto.";
       };
    }
 

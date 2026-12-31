@@ -90,7 +90,7 @@ public final class Casting {
          if (pr == null) {
             fail(p, "Essa magia está vazia");
          } else if (!pr.known(m)) {
-            fail(p, "Essa magia usa runas que você ainda não tem");
+            fail(p, "Essa magia usa uma runa que foi riscada");
          } else if (!m.spend(p, pr.cost())) {
             fail(p, "Falta mana");
          } else if (store) {
@@ -109,9 +109,20 @@ public final class Casting {
 
       for (Rune r : f.runes) {
          if (!m.knows(r)) {
-            fail(p, "Você ainda não conquistou a runa de " + r.title);
+            fail(p, "A runa de " + r.title + " está riscada: use outra");
             return;
          }
+      }
+
+      int blood = f.infusion == null ? f.blood() : 0;
+      if (blood > 0 && !p.isCreative()) {
+         if (p.getHealth() <= blood + 0.5F) {
+            fail(p, "Sangue de menos para " + f.name);
+            return;
+         }
+
+         p.setHealth(p.getHealth() - blood);
+         new Fx(FxMsg.BURST, Cast.center(p)).size(0.7).p(11).color(Rune.SANGUE.c1, Rune.SANGUE.c2).life(18).send(p.serverLevel());
       }
 
       if (!m.spend(p, f.cost())) {
@@ -127,13 +138,14 @@ public final class Casting {
          Net.toPlayer(p, "nova", t);
       }
 
-      com.avisnetwork.glyphmagic.story.Story.cast(p, f);
+      m.last = f.id;
+      com.avisnetwork.glyphmagic.story.Story.cast(p, f, store);
       if (store) {
          give(p, OrbItem.of(f.id), f.c1());
          return;
       }
 
-      Cast c = new Cast(p, f, p.getLookAngle(), 1.0);
+      Cast c = new Cast(p, f, p.getLookAngle(), Boons.power(p, f));
       List<Vec3[]> strokes = new ArrayList<>();
       ListTag l = d.getList("riscos", Tag.TAG_COMPOUND);
       for (int i = 0; i < Math.min(3, l.size()); i++) {
@@ -144,6 +156,10 @@ public final class Casting {
       c.strokes = strokes;
       if (!Magic.cast(c)) {
          m.gain(f.cost());
+         if (blood > 0 && !p.isCreative()) {
+            p.heal(blood);
+         }
+
          fail(p, c.failed == null ? "A magia escapou" : c.failed);
       }
    }
@@ -167,7 +183,7 @@ public final class Casting {
             return false;
          }
 
-         Cast c = new Cast(p, f, p.getLookAngle(), 1.0);
+         Cast c = new Cast(p, f, p.getLookAngle(), Boons.power(p, f));
          if (Magic.cast(c)) {
             return true;
          }

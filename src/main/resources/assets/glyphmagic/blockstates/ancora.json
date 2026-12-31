@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "ativa=false": {
+   "model": "glyphmagic:block/ancora_0"
+  },
+  "ativa=true": {
+   "model": "glyphmagic:block/ancora_1"
+  }
+ }
+}

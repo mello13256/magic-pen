@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "glyphmagic:estelita_bruta"
+ },
+ "result": "glyphmagic:estelita_lingote",
+ "experience": 1.0,
+ "cookingtime": 200
+}

@@ -1,0 +1,26 @@
+{
+ "structures": [
+  {
+   "structure": "glyphmagic:ferraria",
+   "weight": 4
+  },
+  {
+   "structure": "glyphmagic:aldeia",
+   "weight": 2
+  },
+  {
+   "structure": "glyphmagic:cripta",
+   "weight": 2
+  },
+  {
+   "structure": "glyphmagic:observatorio",
+   "weight": 2
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 22,
+  "separation": 9,
+  "salt": 40118822
+ }
+}

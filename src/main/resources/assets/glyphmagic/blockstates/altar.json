@@ -26,6 +26,18 @@
   },
   "runa=8": {
    "model": "glyphmagic:block/altar_nulo"
+  },
+  "runa=9": {
+   "model": "glyphmagic:block/altar_metal"
+  },
+  "runa=10": {
+   "model": "glyphmagic:block/altar_sangue"
+  },
+  "runa=11": {
+   "model": "glyphmagic:block/altar_escriba"
+  },
+  "runa=12": {
+   "model": "glyphmagic:block/altar_revisor"
   }
  }
 }

@@ -61,6 +61,7 @@ final class PortalScreen extends Screen {
          case "minecraft:overworld" -> "Mundo normal";
          case "minecraft:the_nether" -> "Nether";
          case "minecraft:the_end" -> "End";
+         case "glyphmagic:margem" -> "A Margem";
          default -> dim;
       };
       return dim.equals(mc.level.dimension().location().toString()) ? d + ", a " + (int)Math.sqrt(mc.player.distanceToSqr(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"))) + " blocos" : d;

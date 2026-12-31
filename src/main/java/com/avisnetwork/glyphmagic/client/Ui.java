@@ -44,7 +44,7 @@ public final class Ui {
    }
 
    public static void orb(GuiGraphics g, int style, double x, double y, double r, int c1, int c2) {
-      fx(g, Math.min(style, 7) > 5 ? Shade.ARCANE : style, x, y, r * 2, 1, 1, c1, c2, 0, 0);
+      fx(g, Shade.orb(style), x, y, r * 2, 1, 1, c1, c2, 0, 0);
    }
 
    /** Traco luminoso por pontos ja em pixels. */

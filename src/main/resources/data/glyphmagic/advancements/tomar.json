@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:wither_rose"
+  },
+  "title": "Primeira página",
+  "description": "Tome a magia de Nulo",
+  "frame": "task",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:margem"
+}

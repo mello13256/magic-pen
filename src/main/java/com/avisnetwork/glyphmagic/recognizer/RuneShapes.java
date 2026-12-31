@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Modelos generosos das oito runas: varias formas, inclinacoes e proporcoes do mesmo desenho. */
+/** Modelos generosos das dez runas: varias formas, inclinacoes e proporcoes do mesmo desenho. */
 public final class RuneShapes {
-   private static final String KEYS = "FGRVTLSA";
+   private static final String KEYS = "FGRVTLSAMH";
 
    private RuneShapes() {
    }
@@ -99,6 +99,27 @@ public final class RuneShapes {
                   }
                }
             }
+            case 'M' -> { // ima: U redondo, U quadrado, de pe ou de cabeca para baixo
+               List<double[]> l = new ArrayList<>(List.of(new double[]{0, 0}));
+               for (int i = 0; i <= 16; i++) {
+                  double a = Math.PI - i / 16.0 * Math.PI;
+                  l.add(new double[]{0.5 + 0.5 * Math.cos(a), 0.55 + 0.45 * Math.sin(a)});
+               }
+
+               l.add(new double[]{1, 0});
+               add(r, k, flat(l), -20, 0, 20, 180, 160, 200, 90, -90);
+               add(r, k, new double[]{0, 0, 0, 1, 1, 1, 1, 0}, -15, 0, 15, 180, 165, 195, 90, -90);
+            }
+            case 'H' -> { // estrela de cinco pontas num traco so
+               double[] p = new double[12];
+               for (int i = 0; i <= 5; i++) {
+                  double a = -Math.PI / 2 + i * Math.PI * 4 / 5;
+                  p[i * 2] = 0.5 + 0.5 * Math.cos(a);
+                  p[i * 2 + 1] = 0.5 + 0.5 * Math.sin(a);
+               }
+
+               add(r, k, p, -24, -12, 0, 12, 24, 36);
+            }
             default -> {
                List<double[]> l = new ArrayList<>();
                for (int i = 0; i <= 32; i++) {
@@ -144,7 +165,53 @@ public final class RuneShapes {
          return null;
       }
 
-      return lines && q.name().length() == 1 && "FTLS".contains(q.name()) ? loop(pts, len, q.name()) : q.name();
+      if (!lines || q.name().length() != 1) {
+         return q.name();
+      }
+
+      double wide = 0;
+      for (double[] p : pts) {
+         wide = Math.max(wide, Math.max(Math.abs(p[0] - a[0]), Math.abs(p[1] - a[1])));
+      }
+
+      double gap = Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1.0E-6, wide);
+      return switch (q.name()) {
+         case "F", "T", "L", "S" -> loop(pts, len, q.name());
+         case "M" -> gap < 0.3 ? loop(pts, len, "T") : bend(pts, "M"); // ima nao fecha
+         case "G" -> bend(pts, "G");
+         case "H" -> gap > 0.45 ? loop(pts, len, "S") : "H"; // estrela fecha, caracol nao
+         default -> q.name();
+      };
+   }
+
+   /** Ponta (Gelo) ou ima (Metal)? Perto do bico a ponta e estreita e o ima continua largo. */
+   private static String bend(List<double[]> pts, String guess) {
+      double[] a = pts.get(0), b = pts.get(pts.size() - 1);
+      double mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ux = b[0] - a[0], uy = b[1] - a[1], w = Math.hypot(ux, uy);
+      if (w < 1.0E-6) {
+         return guess;
+      }
+
+      ux /= w;
+      uy /= w;
+      double deep = 0;
+      for (double[] p : pts) {
+         double d = -(p[0] - mx) * uy + (p[1] - my) * ux;
+         deep = Math.abs(d) > Math.abs(deep) ? d : deep;
+      }
+
+      double lo = 1e9, hi = -1e9;
+      for (int i = 1; i < pts.size(); i++) {
+         for (int k = 0; k <= 8; k++) { // anda pelo segmento: poucos pontos nao podem enganar
+            double x = pts.get(i - 1)[0] + (pts.get(i)[0] - pts.get(i - 1)[0]) * k / 8 - mx, y = pts.get(i - 1)[1] + (pts.get(i)[1] - pts.get(i - 1)[1]) * k / 8 - my;
+            if ((-x * uy + y * ux) / deep > 0.72) {
+               lo = Math.min(lo, x * ux + y * uy);
+               hi = Math.max(hi, x * ux + y * uy);
+            }
+         }
+      }
+
+      return (hi - lo) / w > 0.52 ? "M" : "G";
    }
 
    /** Circulo, quadrado, triangulo e caracol se confundem quando a mao treme: aqui desempata a geometria. */

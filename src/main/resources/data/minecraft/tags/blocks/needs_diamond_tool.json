@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "glyphmagic:estelita_minerio",
+  "glyphmagic:nulita_minerio",
+  "glyphmagic:estelita_bloco",
+  "glyphmagic:nulita_bloco"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RBR",
+  "OAO",
+  "OOO"
+ ],
+ "key": {
+  "R": {
+   "item": "glyphmagic:runita"
+  },
+  "B": {
+   "item": "minecraft:book"
+  },
+  "O": {
+   "tag": "forge:obsidian"
+  },
+  "A": {
+   "item": "minecraft:amethyst_shard"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:mesa_gravacao",
+  "count": 1
+ }
+}

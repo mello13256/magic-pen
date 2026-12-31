@@ -1,56 +1,234 @@
 package com.avisnetwork.glyphmagic.world;
 
 import com.avisnetwork.glyphmagic.GlyphMagic;
+import com.avisnetwork.glyphmagic.core.Rune;
+import com.avisnetwork.glyphmagic.story.Critters;
 import com.avisnetwork.glyphmagic.story.Guardian;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Itens e entidades do mod. */
+/** Itens, blocos, criaturas e menus do mod. */
 public final class Things {
    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, GlyphMagic.MODID);
+   private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, GlyphMagic.MODID);
    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, GlyphMagic.MODID);
+   private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, GlyphMagic.MODID);
    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GlyphMagic.MODID);
+   /** Tudo o que entra na aba do criativo, na ordem em que nasceu. */
+   private static final List<RegistryObject<Item>> SHOWN = new ArrayList<>();
+
+   // ---- o que ja existia ----
    public static final RegistryObject<Item> TOME = ITEMS.register("spell_tome", () -> new TomeItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
    public static final RegistryObject<Item> ORB = ITEMS.register("magic_orb", () -> new OrbItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
    public static final RegistryObject<EntityType<PortalEntity>> PORTAL = ENTITIES.register("portal", () -> EntityType.Builder.<PortalEntity>of(PortalEntity::new, MobCategory.MISC).sized(2.4F, 3.4F).fireImmune().clientTrackingRange(8).updateInterval(20).build("portal"));
-   private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, GlyphMagic.MODID);
-   public static final RegistryObject<Block> ALTAR = BLOCKS.register("altar", () -> new AltarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().lightLevel(s -> 12)));
+   public static final RegistryObject<Block> ALTAR = BLOCKS.register("altar", () -> new AltarBlock(tough(MapColor.COLOR_PURPLE).lightLevel(s -> 12)));
    public static final RegistryObject<Item> ALTAR_ITEM = ITEMS.register("altar", () -> new BlockItem(ALTAR.get(), new Item.Properties()));
    public static final RegistryObject<EntityType<Guardian>> GUARDIAN = ENTITIES.register("guardian", () -> EntityType.Builder.<Guardian>of(Guardian::new, MobCategory.MONSTER).sized(1.4F, 3.2F).fireImmune().clientTrackingRange(10).build("guardian"));
-   public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.literal("Glyph Magic")).icon(() -> OrbItem.of("SA")).displayItems((p, o) -> {
-      o.accept(TOME.get());
-      for (int i = 0; i < 9; i++) {
-         ItemStack s = new ItemStack(ALTAR_ITEM.get());
-         s.getOrCreateTagElement("BlockStateTag").putString("runa", String.valueOf(i));
-         o.accept(s);
+
+   // ---- mesa e menu ----
+   public static final RegistryObject<Block> TABLE = block("mesa_gravacao", () -> new MagicBlocks.Table(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3.0F, 1200.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 7)));
+   public static final RegistryObject<MenuType<EngraveMenu>> ENGRAVE = MENUS.register("gravacao", () -> IForgeMenuType.create((id, inv, buf) -> new EngraveMenu(id, inv)));
+
+   // ---- materiais ----
+   public static final RegistryObject<Item> RUNITA = item("runita", "Cristal que guarda magia. Serve de material para gravar");
+   public static final RegistryObject<Item> DUST = item("po_runita", "Moída, rende mais e segura menos");
+   public static final RegistryObject<Item> RAW_ESTELITA = item("estelita_bruta", "Derreta para virar lingote");
+   public static final RegistryObject<Item> ESTELITA = item("estelita_lingote", "Metal da Margem. Ótimo material para gravar");
+   public static final RegistryObject<Item> SCRAP = item("nulita_fragmento", "Quatro fragmentos e quatro lingotes de Estelita viram Nulita");
+   public static final RegistryObject<Item> NULITA = item("nulita_lingote", "O melhor material para gravar que existe");
+   public static final RegistryObject<Item> UNSTABLE = item("fragmento_instavel", "Sobra de item quebrado. Na gravação: +3 de força, mas quebra bem mais");
+   public static final RegistryObject<Item> SEAL = item("lacre", "Na mesa de gravação, o item não quebra: no máximo falha", "Só gasta se o item fosse quebrar");
+   public static final RegistryObject<Item> FLASK = show(ITEMS.register("frasco_tinta", () -> new InkItems.Flask(60, new Item.Properties().stacksTo(16))));
+   public static final RegistryObject<Item> QUILL = show(ITEMS.register("pena_margem", () -> new InkItems.Quill(new Item.Properties().durability(48).rarity(Rarity.RARE))));
+
+   // ---- minerios e blocos deles ----
+   public static final RegistryObject<Block> RUNITA_ORE = block("runita_minerio", () -> new DropExperienceBlock(ore(MapColor.STONE, SoundType.STONE, 3.0F, 5), UniformInt.of(2, 5)));
+   public static final RegistryObject<Block> DEEP_RUNITA_ORE = block("runita_minerio_ardosia", () -> new DropExperienceBlock(ore(MapColor.DEEPSLATE, SoundType.DEEPSLATE, 4.5F, 5), UniformInt.of(2, 5)));
+   public static final RegistryObject<Block> ESTELITA_ORE = block("estelita_minerio", () -> new DropExperienceBlock(ore(MapColor.SAND, SoundType.CALCITE, 4.0F, 7), UniformInt.of(3, 7)));
+   public static final RegistryObject<Block> NULITA_ORE = block("nulita_minerio", () -> new DropExperienceBlock(ore(MapColor.COLOR_BLACK, SoundType.ANCIENT_DEBRIS, 12.0F, 3).explosionResistance(1200.0F), UniformInt.of(6, 12)));
+   public static final RegistryObject<Block> RUNITA_BLOCK = block("runita_bloco", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(5.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 8)));
+   public static final RegistryObject<Block> ESTELITA_BLOCK = block("estelita_bloco", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(6.0F, 8.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+   public static final RegistryObject<Block> NULITA_BLOCK = block("nulita_bloco", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(30.0F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)));
+
+   // ---- a Margem ----
+   public static final RegistryObject<Block> SHALE = block("folhelho", () -> new Block(rock(MapColor.SAND)));
+   public static final RegistryObject<Block> SHALE_BRICKS = block("folhelho_tijolos", () -> new Block(rock(MapColor.SAND)));
+   public static final RegistryObject<Block> SHALE_CARVED = block("folhelho_entalhado", () -> new Block(rock(MapColor.SAND)));
+   public static final RegistryObject<Block> SHALE_STAIRS = block("folhelho_tijolos_escada", () -> new StairBlock(() -> SHALE_BRICKS.get().defaultBlockState(), rock(MapColor.SAND)));
+   public static final RegistryObject<Block> SHALE_SLAB = block("folhelho_tijolos_laje", () -> new SlabBlock(rock(MapColor.SAND)));
+   public static final RegistryObject<Block> SHALE_WALL = block("folhelho_tijolos_muro", () -> new WallBlock(rock(MapColor.SAND).forceSolidOn()));
+   public static final RegistryObject<Block> INK_STONE = block("tinta_seca", () -> new Block(rock(MapColor.COLOR_BLACK)));
+   public static final RegistryObject<Block> INK_BRICKS = block("tinta_seca_tijolos", () -> new Block(rock(MapColor.COLOR_BLACK)));
+   public static final RegistryObject<Block> INK_STAIRS = block("tinta_seca_escada", () -> new StairBlock(() -> INK_BRICKS.get().defaultBlockState(), rock(MapColor.COLOR_BLACK)));
+   public static final RegistryObject<Block> INK_SLAB = block("tinta_seca_laje", () -> new SlabBlock(rock(MapColor.COLOR_BLACK)));
+   public static final RegistryObject<Block> DRAFT_GRASS = block("relva_rascunho", () -> new Block(turf(MapColor.QUARTZ, SoundType.GRASS)));
+   public static final RegistryObject<Block> INK_GRASS = block("relva_tinta", () -> new Block(turf(MapColor.COLOR_PURPLE, SoundType.NYLIUM)));
+   public static final RegistryObject<Block> BLANK_DUST = block("po_apagado", () -> new Block(turf(MapColor.SNOW, SoundType.SAND)));
+   public static final RegistryObject<Block> LOG = block("tronco_tinta", () -> new MagicBlocks.Log(wood()));
+   public static final RegistryObject<Block> PLANKS = block("tabuas_tinta", () -> new Block(wood()));
+   public static final RegistryObject<Block> LEAVES = block("folhas_tinta", () -> new MagicBlocks.Leaves(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(0.2F).randomTicks().sound(SoundType.AZALEA_LEAVES).noOcclusion().isValidSpawn((s, g, p, e) -> false).isSuffocating((s, g, p) -> false).isViewBlocking((s, g, p) -> false).pushReaction(PushReaction.DESTROY)));
+   public static final RegistryObject<Block> SAPLING = block("muda_tinta", () -> new MagicBlocks.Sapling(plant().randomTicks()));
+   public static final RegistryObject<Block> SCRIBBLE = block("capim_rabisco", () -> new MagicBlocks.Weed(plant().replaceable()));
+   public static final RegistryObject<Block> COMMA = block("flor_virgula", () -> new MagicBlocks.Weed(plant().lightLevel(s -> 9)));
+   public static final RegistryObject<Block> LAMP = block("lampada_runica", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5F).sound(SoundType.GLASS).lightLevel(s -> 15)));
+   public static final RegistryObject<Block> EMBER = block("brasa_viva", () -> new MagicBlocks.Ember(tough(MapColor.FIRE).lightLevel(s -> 15).randomTicks()));
+   public static final RegistryObject<Block> PEDESTAL = block("pedestal", () -> new MagicBlocks.Pedestal(tough(MapColor.STONE).lightLevel(s -> s.getValue(MagicBlocks.Pedestal.LIT) ? 14 : 4)));
+   public static final RegistryObject<Block> ANCHOR = block("ancora", () -> new MagicBlocks.Anchor(tough(MapColor.COLOR_BLACK).lightLevel(s -> 10)));
+
+   // ---- criaturas ----
+   public static final RegistryObject<EntityType<Critters.Blot>> BLOT = ENTITIES.register("borrao", () -> EntityType.Builder.<Critters.Blot>of(Critters.Blot::new, MobCategory.MONSTER).sized(0.9F, 1.1F).clientTrackingRange(8).build("borrao"));
+   public static final RegistryObject<EntityType<Critters.Moth>> MOTH = ENTITIES.register("traca", () -> EntityType.Builder.<Critters.Moth>of(Critters.Moth::new, MobCategory.MONSTER).sized(0.8F, 0.6F).clientTrackingRange(8).build("traca"));
+   public static final RegistryObject<EntityType<Critters.Scribe>> SCRIBE = ENTITIES.register("copista", () -> EntityType.Builder.<Critters.Scribe>of(Critters.Scribe::new, MobCategory.MONSTER).sized(0.7F, 2.1F).clientTrackingRange(9).build("copista"));
+   public static final RegistryObject<EntityType<Critters.Crane>> CRANE = ENTITIES.register("dobradura", () -> EntityType.Builder.<Critters.Crane>of(Critters.Crane::new, MobCategory.CREATURE).sized(0.8F, 0.7F).clientTrackingRange(9).build("dobradura"));
+
+   // ---- equipamento ----
+   public static final Map<Gear, List<RegistryObject<Item>>> KIT = new EnumMap<>(Gear.class);
+   public static final Map<Rune, RegistryObject<Item>> RELICS = new EnumMap<>(Rune.class);
+
+   static {
+      for (Gear g : Gear.values()) {
+         Supplier<Item.Properties> p = () -> g == Gear.NULITA ? new Item.Properties().fireResistant().rarity(Rarity.EPIC) : g == Gear.ESTELITA ? new Item.Properties().rarity(Rarity.UNCOMMON) : new Item.Properties();
+         KIT.put(g, List.of(
+            show(ITEMS.register(g.id + "_espada", () -> new SwordItem(g, 3, -2.4F, p.get()))),
+            show(ITEMS.register(g.id + "_picareta", () -> new PickaxeItem(g, 1, -2.8F, p.get()))),
+            show(ITEMS.register(g.id + "_machado", () -> new AxeItem(g, 5.0F, -3.0F, p.get()))),
+            show(ITEMS.register(g.id + "_pa", () -> new ShovelItem(g, 1.5F, -3.0F, p.get()))),
+            show(ITEMS.register(g.id + "_enxada", () -> new HoeItem(g, (int)-g.getAttackDamageBonus(), 0.0F, p.get()))),
+            show(ITEMS.register(g.id + "_capacete", () -> new Gear.Armor(g, ArmorItem.Type.HELMET, p.get()))),
+            show(ITEMS.register(g.id + "_peitoral", () -> new Gear.Armor(g, ArmorItem.Type.CHESTPLATE, p.get()))),
+            show(ITEMS.register(g.id + "_calca", () -> new Gear.Armor(g, ArmorItem.Type.LEGGINGS, p.get()))),
+            show(ITEMS.register(g.id + "_bota", () -> new Gear.Armor(g, ArmorItem.Type.BOOTS, p.get())))));
       }
 
-      com.avisnetwork.glyphmagic.core.Formula.all().forEach(f -> o.accept(OrbItem.of(f.id)));
+      for (Rune r : Rune.ALL) {
+         RELICS.put(r, show(ITEMS.register("reliquia_" + r.name().toLowerCase(java.util.Locale.ROOT), () -> new RelicItem(r, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)))));
+      }
+
+      show(ITEMS.register("ovo_borrao", () -> new ForgeSpawnEggItem(BLOT, 0x17102A, 0x8A5CFF, new Item.Properties())));
+      show(ITEMS.register("ovo_traca", () -> new ForgeSpawnEggItem(MOTH, 0xE8DFC8, 0x9A5CFF, new Item.Properties())));
+      show(ITEMS.register("ovo_copista", () -> new ForgeSpawnEggItem(SCRIBE, 0x2A2140, 0xE8C27A, new Item.Properties())));
+      show(ITEMS.register("ovo_dobradura", () -> new ForgeSpawnEggItem(CRANE, 0xF6F2E6, 0xE0405A, new Item.Properties())));
+   }
+
+   public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.literal("Glyph Magic")).icon(() -> OrbItem.of("SA")).displayItems((p, o) -> {
+      o.accept(TOME.get());
+      SHOWN.forEach(i -> o.accept(i.get()));
+      for (int i = 0; i <= Guardian.LAST; i++) {
+         o.accept(state(ALTAR_ITEM.get(), "runa", i));
+      }
+
+      for (int i = 1; i < 10; i++) {
+         o.accept(state(PEDESTAL.get().asItem(), "runa", i));
+      }
    }).build());
+   public static final RegistryObject<CreativeModeTab> ORBS = TABS.register("esferas", () -> CreativeModeTab.builder().title(Component.literal("Glyph Magic: esferas")).icon(() -> OrbItem.of("FFF")).displayItems((p, o) -> com.avisnetwork.glyphmagic.core.Formula.all().forEach(f -> o.accept(OrbItem.of(f.id)))).build());
 
    private Things() {
+   }
+
+   private static ItemStack state(Item i, String key, int v) {
+      ItemStack s = new ItemStack(i);
+      s.getOrCreateTagElement("BlockStateTag").putString(key, String.valueOf(v));
+      return s;
+   }
+
+   private static BlockBehaviour.Properties tough(MapColor c) {
+      return BlockBehaviour.Properties.of().mapColor(c).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion();
+   }
+
+   private static BlockBehaviour.Properties ore(MapColor c, SoundType s, float hard, int light) {
+      return BlockBehaviour.Properties.of().mapColor(c).strength(hard, 3.0F).requiresCorrectToolForDrops().sound(s).lightLevel(x -> light);
+   }
+
+   private static BlockBehaviour.Properties rock(MapColor c) {
+      return BlockBehaviour.Properties.of().mapColor(c).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(c == MapColor.SAND ? SoundType.CALCITE : SoundType.DEEPSLATE);
+   }
+
+   private static BlockBehaviour.Properties turf(MapColor c, SoundType s) {
+      return BlockBehaviour.Properties.of().mapColor(c).strength(0.6F).sound(s);
+   }
+
+   private static BlockBehaviour.Properties wood() {
+      return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.0F, 3.0F).sound(SoundType.CHERRY_WOOD).ignitedByLava();
+   }
+
+   private static BlockBehaviour.Properties plant() {
+      return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY);
+   }
+
+   private static RegistryObject<Item> show(RegistryObject<Item> i) {
+      SHOWN.add(i);
+      return i;
+   }
+
+   private static RegistryObject<Item> item(String id, String... notes) {
+      return show(ITEMS.register(id, () -> new InkItems.Noted(id.startsWith("nulita") ? new Item.Properties().fireResistant().rarity(Rarity.RARE) : new Item.Properties(), notes)));
+   }
+
+   private static <T extends Block> RegistryObject<Block> block(String id, Supplier<T> b) {
+      RegistryObject<Block> r = BLOCKS.register(id, b);
+      show(ITEMS.register(id, () -> new BlockItem(r.get(), id.startsWith("nulita") ? new Item.Properties().fireResistant() : new Item.Properties())));
+      return r;
    }
 
    public static void register(IEventBus bus) {
       BLOCKS.register(bus);
       ITEMS.register(bus);
-      bus.addListener((EntityAttributeCreationEvent e) -> e.put(GUARDIAN.get(), Guardian.attributes().build()));
       ENTITIES.register(bus);
+      MENUS.register(bus);
       TABS.register(bus);
+      bus.addListener((EntityAttributeCreationEvent e) -> {
+         e.put(GUARDIAN.get(), Guardian.attributes().build());
+         e.put(BLOT.get(), Critters.Blot.attributes().build());
+         e.put(MOTH.get(), Critters.Moth.attributes().build());
+         e.put(SCRIBE.get(), Critters.Scribe.attributes().build());
+         e.put(CRANE.get(), Critters.Crane.attributes().build());
+      });
+      bus.addListener((SpawnPlacementRegisterEvent e) -> {
+         e.register(BLOT.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+         e.register(MOTH.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+         e.register(SCRIBE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+         e.register(CRANE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, (t, l, r, p, k) -> !l.getBlockState(p.below()).isAir(), SpawnPlacementRegisterEvent.Operation.REPLACE);
+      });
    }
 }

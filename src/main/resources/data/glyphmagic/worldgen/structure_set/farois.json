@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "glyphmagic:farol",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 19,
+  "separation": 8,
+  "salt": 81723344
+ }
+}

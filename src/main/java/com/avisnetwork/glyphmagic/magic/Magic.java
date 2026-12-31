@@ -32,6 +32,7 @@ public final class Magic {
    static {
       Basics.register();
       Fusions.register();
+      Novas.register();
    }
 
    public static boolean has(String form) {
@@ -86,6 +87,8 @@ public final class Magic {
          case LUZ -> Fx.sound(c.level, c.eye, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6, 1.2);
          case SOMBRA -> Fx.sound(c.level, c.eye, SoundEvents.SOUL_ESCAPE, 2.0, 0.7);
          case ARCANO -> Fx.sound(c.level, c.eye, SoundEvents.ILLUSIONER_CAST_SPELL, 0.7, 1.3);
+         case METAL -> Fx.sound(c.level, c.eye, SoundEvents.ARMOR_EQUIP_NETHERITE, 1.2, 1.3);
+         case SANGUE -> Fx.sound(c.level, c.eye, SoundEvents.HONEY_BLOCK_SLIDE, 1.4, 0.6);
       }
    }
 
@@ -132,6 +135,7 @@ public final class Magic {
          }
       }
 
+      Boons.tick();
       TimeStop.tick();
       Lasso.tick();
       Possession.tick();
@@ -201,6 +205,7 @@ public final class Magic {
       Echoes.clear();
       Rewind.clear();
       Touch.clear();
+      Boons.clear();
    }
 
    public static double damage() {

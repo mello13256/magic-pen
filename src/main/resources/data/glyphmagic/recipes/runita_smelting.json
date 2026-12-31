@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": [
+  {
+   "item": "glyphmagic:runita_minerio"
+  },
+  {
+   "item": "glyphmagic:runita_minerio_ardosia"
+  }
+ ],
+ "result": "glyphmagic:runita",
+ "experience": 0.7,
+ "cookingtime": 200
+}

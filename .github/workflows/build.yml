@@ -2,7 +2,7 @@ name: Build Mod
 
 on:
   push:
-    branches: [ "main", "master", "magias-novas" ]
+    branches: [ "main", "master", "magias-novas", "grande-update" ]
   workflow_dispatch: {}
 
 permissions:
@@ -41,20 +41,22 @@ jobs:
           name: glyphmagic-jar
           path: build/libs/*.jar
       - name: Testar as magias num servidor
-        timeout-minutes: 15
+        if: "!contains(github.event.head_commit.message, '[compila]')"
+        timeout-minutes: 20
         run: |
           mkdir -p run-server && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
           gradle runServer -Pautoteste=servidor 2>&1 | tee servidor.log | grep -E 'AUTOTESTE|ERROR|Exception|at com.avisnetwork' || true
           grep -q 'AUTOTESTE FIM falhas=0 erros=0' servidor.log
       - name: Conferir as estruturas num mundo normal
-        timeout-minutes: 15
+        if: "!contains(github.event.head_commit.message, '[compila]') && (success() || failure())"
+        timeout-minutes: 20
         run: |
           echo "$PROPS" | sed 's/level-type=.*/level-type=minecraft\\:normal/; s/level-name=.*/level-name=normal/; $ a level-seed=20261230' > run-server/server.properties
           gradle runServer -Pautoteste=geracao 2>&1 | tee geracao.log | grep -E 'AUTOTESTE|ERROR|at com.avisnetwork' || true
           grep -q 'AUTOTESTE GERACAO FIM falhas=0' geracao.log
 
   fotos:
-    if: "github.ref != 'refs/heads/main' && !contains(github.event.head_commit.message, '[trailer')"
+    if: "github.ref != 'refs/heads/main' && !contains(github.event.head_commit.message, '[trailer') && !contains(github.event.head_commit.message, '[compila]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

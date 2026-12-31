@@ -1,0 +1,34 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:nulita_fragmento"
+  },
+  {
+   "item": "glyphmagic:nulita_fragmento"
+  },
+  {
+   "item": "glyphmagic:nulita_fragmento"
+  },
+  {
+   "item": "glyphmagic:nulita_fragmento"
+  },
+  {
+   "item": "glyphmagic:estelita_lingote"
+  },
+  {
+   "item": "glyphmagic:estelita_lingote"
+  },
+  {
+   "item": "glyphmagic:estelita_lingote"
+  },
+  {
+   "item": "glyphmagic:estelita_lingote"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:nulita_lingote",
+  "count": 1
+ }
+}

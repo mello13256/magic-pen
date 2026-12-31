@@ -65,6 +65,15 @@ public final class Cast {
       this.rnd = caster.getRandom();
    }
 
+   /** Toque leve de elemento, para golpes com arma gravada. */
+   public static void mark(LivingEntity who, Formula f, LivingEntity e, double k) {
+      if (who.level() instanceof ServerLevel && !friend(who, e)) {
+         Cast c = new Cast(who, f, who.getLookAngle(), 1.0);
+         Touch.rune(c, f.main(), e, k);
+         c.fx(FxMsg.BURST, center(e)).size(0.45).p(f.main().style).life(14).send(c.level);
+      }
+   }
+
    // ---- mira ----
 
    public static Vec3 center(Entity e) {
@@ -248,6 +257,12 @@ public final class Cast {
    void later(int ticks, Runnable r) {
       Live l = this.live(Math.max(1, ticks), this.eye, null).onEnd(r);
       l.dismissable = true;
+   }
+
+   /** Para quem esta fora do pacote: roda daqui a alguns ticks. */
+   public void delay(int ticks, Runnable r) {
+      Live l = this.live(Math.max(1, ticks), this.eye, null).onEnd(r);
+      l.dismissable = false;
    }
 
    /** O que rodar se a magia for desfeita antes da hora (sem o estouro final). */

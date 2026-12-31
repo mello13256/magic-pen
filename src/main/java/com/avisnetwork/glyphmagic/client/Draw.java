@@ -29,6 +29,8 @@ public final class Draw {
       String title;
       boolean done;
       double age;
+      /** Quando foi reconhecido: dai em diante encolhe e apaga um pouco, para nao tapar a tela. */
+      double calm;
       double gone = -1;
    }
 
@@ -127,6 +129,11 @@ public final class Draw {
    }
 
    /** Verdadeiro quando um toque ligou o desenho e o proximo toque conjura. */
+   /** Riscando agora: a cola das runas quase some. */
+   static boolean busy() {
+      return now != null;
+   }
+
    static boolean tapping() {
       return sticky;
    }
@@ -264,7 +271,7 @@ public final class Draw {
          if (Mine.knows(only)) {
             m.runes = List.of(only);
          } else {
-            say("Você ainda não conquistou a runa de " + only.title);
+            say("A runa de " + only.title + " está riscada: use outra");
          }
       } else if (k.startsWith("p:")) {
          if (have == 0) {
@@ -385,7 +392,8 @@ public final class Draw {
       Shade.on();
       for (Mark m : MARKS) {
          m.age += step;
-         mark(m, t, 1);
+         m.calm = m.done ? Math.min(1, m.calm + step / 10) : 0;
+         mark(m, t, 1 - 0.55 * m.calm);
       }
 
       FADING.removeIf(m -> m.gone > 8);
@@ -408,12 +416,12 @@ public final class Draw {
       int c1 = ok ? m.runes.isEmpty() ? m.program.getInt("cor") : m.runes.get(0).c1 : m.done ? 0x777788 : 0xE43FCB;
       int c2 = ok && !m.runes.isEmpty() ? m.runes.get(0).c2 : 0xFFFFFF;
       Shade.begin(Shade.BOLT, t, 0, 1, fade, c1, c2);
-      double w = 0.055 * (1 + 0.12 * Math.sin(t * 9)) * (m.gone >= 0 ? 1 + m.gone * 0.1 : 1);
+      double w = (Mine.sheet == 1 ? 0.055 : 0.042 - 0.014 * m.calm) * (1 + 0.12 * Math.sin(t * 9)) * (m.gone >= 0 ? 1 + m.gone * 0.1 : 1);
       Shade.ribbon(m.world, w, w, 0, 1);
       Shade.end();
       Shade.begin(Shade.DOT, t, 0, 1, fade, 0, 0);
       Shade.tint(c1, 0.8);
-      Shade.board(m.world.get(0), 0.06);
+      Shade.board(m.world.get(0), 0.05);
       Shade.tint(c2, m.done ? 0.7 : 1);
       Shade.board(m.world.get(m.world.size() - 1), m.done ? 0.06 : 0.12);
       Shade.end();

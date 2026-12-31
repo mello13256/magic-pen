@@ -57,7 +57,7 @@ public final class Fxs {
 
    private static int fadeOut(int kind) {
       return switch (kind) {
-         case FxMsg.ORB, FxMsg.ROCK, FxMsg.SLASH, FxMsg.SWORD, FxMsg.MOON -> 2;
+         case FxMsg.ORB, FxMsg.ROCK, FxMsg.SLASH, FxMsg.SWORD, FxMsg.MOON, FxMsg.DISC -> 2;
          case FxMsg.ROPE, FxMsg.BOLT -> 3;
          case FxMsg.DRAGON -> 16;
          default -> 10;
@@ -136,8 +136,8 @@ public final class Fxs {
 
    /** Brilho em volta de um altar. */
    public static void altar(net.minecraft.core.BlockPos at, int rune) {
-      com.avisnetwork.glyphmagic.core.Rune r = rune == 8 ? null : com.avisnetwork.glyphmagic.core.Rune.ALL[rune];
-      int c1 = r == null ? 0xDADAF0 : r.c1, c2 = r == null ? 0x8A4CFF : r.c2;
+      com.avisnetwork.glyphmagic.core.Rune r = com.avisnetwork.glyphmagic.story.Guardian.runeOf(rune);
+      int c1 = r != null ? r.c1 : rune == 12 ? 0xF6F0E4 : rune == 11 ? 0x4B3AA8 : 0xDADAF0, c2 = r != null ? r.c2 : rune == 12 ? 0xE01A34 : rune == 11 ? 0xE8C27A : 0x8A4CFF;
       Vec3 m = Vec3.atBottomCenterOf(at);
       for (int i = 0; i < 3; i++) {
          double a = Dust.RND.nextDouble() * 6.283;
@@ -158,6 +158,45 @@ public final class Fxs {
          f.c2 = c2;
          f.ticks = 84;
          add(f);
+      }
+   }
+
+   /** Brilhos dos blocos novos: 0-9 runa, 20 mesa, 21 brasa em perigo, 22 ancora. */
+   public static void sparkle(net.minecraft.core.BlockPos at, int kind, double h) {
+      Vec3 m = Vec3.atBottomCenterOf(at).add(0, h, 0);
+      if (kind == 20) {
+         double a = Dust.RND.nextDouble() * 6.283;
+         Dust.puff(4, m.add(Math.cos(a) * 0.45, 0.1, Math.sin(a) * 0.45), new Vec3(0, 0.03, 0), 0.6, 0x6FB8FF, 0xE8D8FF);
+      } else if (kind == 21) {
+         for (int i = 0; i < 4; i++) {
+            Dust.puff(0, m.add(Dust.ball(0.3)), new Vec3(Dust.r(0.03), 0.09, Dust.r(0.03)), 1.3, 0xFF7A1E, 0xFFE28A);
+         }
+      } else if (kind == 22) {
+         for (int i = 0; i < 2; i++) {
+            Vec3 d = Dust.ball(1.6);
+            Dust.P p = Dust.add(1, m.add(d), d.scale(-0.08), 0.03, 14, 0x8A5CFF, 0xE8C27A);
+            p.drag = 1;
+         }
+      } else {
+         com.avisnetwork.glyphmagic.core.Rune r = com.avisnetwork.glyphmagic.core.Rune.ALL[Math.floorMod(kind, 10)];
+         Dust.puff(r.style, m.add(Dust.r(0.3), 0.05, Dust.r(0.3)), new Vec3(0, 0.05, 0), 0.8, r.c1, r.c2);
+      }
+   }
+
+   /** Quem segura uma arma gravada solta o elemento dela aos poucos. */
+   static void held(ClientLevel level) {
+      if ((int)clock % 4 != 0) {
+         return;
+      }
+
+      for (net.minecraft.world.entity.player.Player p : level.players()) {
+         com.avisnetwork.glyphmagic.core.Formula f = com.avisnetwork.glyphmagic.world.Engrave.formula(p.getMainHandItem());
+         boolean mine = p == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+         if (f != null && !p.isInvisible() && !mine) {
+            Vec3 look = Vec3.directionFromRotation(0, p.yBodyRot), s = Shade.side(look);
+            Vec3 at = p.position().add(0, p.getBbHeight() * 0.45, 0).add(s.scale(0.42)).add(look.scale(0.45));
+            Dust.puff(f.main().style, at.add(look.scale(Dust.RND.nextDouble() * 0.6)).add(0, Dust.RND.nextDouble() * 0.6, 0), new Vec3(0, 0.02, 0), 0.45, f.c1(), f.c2());
+         }
       }
    }
 
@@ -291,6 +330,11 @@ public final class Fxs {
                }
             }
          }
+         case FxMsg.DISC -> {
+            for (int i = 0; i < 2; i++) {
+               Dust.puff(m.p == 1 ? 0 : 10, v.pos.subtract(move.scale(Dust.RND.nextDouble())).add(Dust.ball(m.size * 0.6)), move.scale(-0.05).add(Dust.ball(0.05)), 0.8, m.c1, m.c2);
+            }
+         }
          case FxMsg.ROCK -> {
             if (!v.still && move.lengthSqr() > 0.3) {
                Dust.smoke(v.pos.subtract(move), Dust.ball(0.02), m.size * 0.35, 14, 0x9A8E7C, 0.5F);
@@ -406,7 +450,7 @@ public final class Fxs {
       double t = time(pt);
       RenderSystem.depthMask(true);
       for (V v : ALL) {
-         if (v.m.kind == FxMsg.CRYSTAL || v.m.kind == FxMsg.SWORD) {
+         if (v.m.kind == FxMsg.CRYSTAL || v.m.kind == FxMsg.SWORD || v.m.kind == FxMsg.DISC || v.m.kind == FxMsg.CHAIN) {
             solid(v, level, t, pt);
          }
       }
@@ -466,7 +510,7 @@ public final class Fxs {
          case FxMsg.ORB -> {
             boolean sun = m.p == 6;
             double k = m.size * (sun ? 0.12 + 0.88 * ease(age / Math.max(1, m.b.x)) : Math.min(1, 0.3 + age / 5)) * Math.min(1, left / 2);
-            int mode = m.p == 7 || m.p > 6 ? Shade.ARCANE : (int)m.p;
+            int mode = m.p == 6 ? Shade.SUN : Shade.orb((int)m.p);
             Vec3 p = helix(v, at, pt);
             Shade.begin(mode, t, v.seed, 1, 1, m.c1, m.c2);
             Shade.board(p, k * (sun ? 1 : 1.0));
@@ -949,8 +993,55 @@ public final class Fxs {
          return;
       }
 
+      if (m.kind == FxMsg.DISC) { // serra: um cubo fino com dentes, girando
+         Vec3 at = v.old.lerp(v.pos, pt), up = v.b.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : v.b.normalize(), s = Shade.side(up), u = s.cross(up).normalize();
+         double k = m.size * ease(age / 4) * Math.min(1, left / 3), a = t * 26 + v.seed;
+         Shade.begin(Shade.CRYSTAL, t, v.seed, 1, 1, m.c1, m.c2, 1, 0, 0, 0);
+         for (int i = 0; i < 10; i++) {
+            double q = a + i * Math.PI / 5;
+            Vec3 o = s.scale(Math.cos(q)).add(u.scale(Math.sin(q))), g = s.scale(-Math.sin(q)).add(u.scale(Math.cos(q)));
+            gem(at.add(o.scale(k * 0.30)), o.add(g.scale(0.55)).normalize(), g.scale(k * 0.20), up.scale(k * 0.045), k * 0.78, 0.45, 4);
+            if (i % 2 == 0) {
+               gem(at.add(o.scale(k * 0.34)).subtract(g.scale(k * 0.2)), g, o.scale(k * 0.09), up.scale(k * 0.07), k * 0.42, 0.9, 4);
+            }
+         }
+
+         Shade.end();
+         return;
+      }
+
+      if (m.kind == FxMsg.CHAIN) { // corrente: elos alternados
+         Entity ea = m.ea >= 0 ? level.getEntity(m.ea) : null, eb = m.eb >= 0 ? level.getEntity(m.eb) : null;
+         if (m.eb >= 0 && eb == null || m.ea >= 0 && ea == null) {
+            return;
+         }
+
+         Vec3 a = ea != null ? grip(m.ea, now(v, level, pt), level, pt) : v.old.lerp(v.pos, pt), b = eb != null ? mid(eb, pt) : v.b;
+         b = a.lerp(b, ease(age / 5));
+         Vec3 d = b.subtract(a);
+         double len = d.length(), step = 0.30 * Math.max(0.5, m.size);
+         if (len < 0.2) {
+            return;
+         }
+
+         d = d.normalize();
+         Vec3 s = Shade.side(d), u = s.cross(d).normalize();
+         int n = (int)Math.min(90, len / step);
+         Shade.begin(Shade.CRYSTAL, t, v.seed, 1, Math.min(1, left / 4), m.c1, m.c2, 1, 0, 0, 0);
+         for (int i = 0; i < n; i++) {
+            double q = i / (double)n;
+            Vec3 at = a.add(d.scale(len * q)).add(0, -Math.sin(q * Math.PI) * Math.min(0.5, len * 0.03), 0), x = i % 2 == 0 ? s : u, y = i % 2 == 0 ? u : s;
+            for (int w = -1; w <= 1; w += 2) {
+               gem(at.add(x.scale(w * step * 0.28)), d, x.scale(step * 0.13), y.scale(step * 0.13), step * 1.25, 0.9, 4);
+            }
+         }
+
+         Shade.end();
+         return;
+      }
+
       double shrink = Math.min(1, left / 4);
-      double alpha = m.c1 == com.avisnetwork.glyphmagic.core.Rune.TERRA.c1 ? 1 : 0.78;
+      double alpha = m.c1 == com.avisnetwork.glyphmagic.core.Rune.TERRA.c1 || m.c1 == com.avisnetwork.glyphmagic.core.Rune.METAL.c1 ? 1 : 0.78;
       if (m.p >= 200) {
          Vec3 at = v.old.lerp(v.pos, pt), d = dir(v, pt);
          double k = m.size * ease(age / 5);

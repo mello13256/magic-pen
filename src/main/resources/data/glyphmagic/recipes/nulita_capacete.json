@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "glyphmagic:lacre"
+ },
+ "base": {
+  "item": "glyphmagic:estelita_capacete"
+ },
+ "addition": {
+  "item": "glyphmagic:nulita_lingote"
+ },
+ "result": {
+  "item": "glyphmagic:nulita_capacete"
+ }
+}

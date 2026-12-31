@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "glyphmagic:block/po_apagado",
+    "y": 0
+   },
+   {
+    "model": "glyphmagic:block/po_apagado",
+    "y": 90
+   },
+   {
+    "model": "glyphmagic:block/po_apagado",
+    "y": 180
+   },
+   {
+    "model": "glyphmagic:block/po_apagado",
+    "y": 270
+   }
+  ]
+ }
+}

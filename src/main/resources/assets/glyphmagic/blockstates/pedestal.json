@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "aceso=false,runa=0": {
+   "model": "glyphmagic:block/pedestal_fogo_0"
+  },
+  "aceso=true,runa=0": {
+   "model": "glyphmagic:block/pedestal_fogo_1"
+  },
+  "aceso=false,runa=1": {
+   "model": "glyphmagic:block/pedestal_gelo_0"
+  },
+  "aceso=true,runa=1": {
+   "model": "glyphmagic:block/pedestal_gelo_1"
+  },
+  "aceso=false,runa=2": {
+   "model": "glyphmagic:block/pedestal_raio_0"
+  },
+  "aceso=true,runa=2": {
+   "model": "glyphmagic:block/pedestal_raio_1"
+  },
+  "aceso=false,runa=3": {
+   "model": "glyphmagic:block/pedestal_vento_0"
+  },
+  "aceso=true,runa=3": {
+   "model": "glyphmagic:block/pedestal_vento_1"
+  },
+  "aceso=false,runa=4": {
+   "model": "glyphmagic:block/pedestal_terra_0"
+  },
+  "aceso=true,runa=4": {
+   "model": "glyphmagic:block/pedestal_terra_1"
+  },
+  "aceso=false,runa=5": {
+   "model": "glyphmagic:block/pedestal_luz_0"
+  },
+  "aceso=true,runa=5": {
+   "model": "glyphmagic:block/pedestal_luz_1"
+  },
+  "aceso=false,runa=6": {
+   "model": "glyphmagic:block/pedestal_sombra_0"
+  },
+  "aceso=true,runa=6": {
+   "model": "glyphmagic:block/pedestal_sombra_1"
+  },
+  "aceso=false,runa=7": {
+   "model": "glyphmagic:block/pedestal_arcano_0"
+  },
+  "aceso=true,runa=7": {
+   "model": "glyphmagic:block/pedestal_arcano_1"
+  },
+  "aceso=false,runa=8": {
+   "model": "glyphmagic:block/pedestal_metal_0"
+  },
+  "aceso=true,runa=8": {
+   "model": "glyphmagic:block/pedestal_metal_1"
+  },
+  "aceso=false,runa=9": {
+   "model": "glyphmagic:block/pedestal_sangue_0"
+  },
+  "aceso=true,runa=9": {
+   "model": "glyphmagic:block/pedestal_sangue_1"
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MM",
+  "MS",
+  " S"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:estelita_lingote"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:estelita_machado",
+  "count": 1
+ }
+}

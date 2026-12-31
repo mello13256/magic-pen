@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:nulita_bloco"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:nulita_lingote",
+  "count": 9
+ }
+}

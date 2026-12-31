@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "glyphmagic:block/po_apagado",
+  "side": "glyphmagic:block/po_apagado_lado",
+  "bottom": "glyphmagic:block/folhelho"
+ }
+}

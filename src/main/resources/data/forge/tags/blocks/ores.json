@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "glyphmagic:runita_minerio",
+  "glyphmagic:runita_minerio_ardosia",
+  "glyphmagic:estelita_minerio",
+  "glyphmagic:nulita_minerio"
+ ]
+}

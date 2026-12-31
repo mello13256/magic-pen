@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "glyphmagic:block/tronco_tinta"
+  },
+  "axis=x": {
+   "model": "glyphmagic:block/tronco_tinta",
+   "x": 90,
+   "y": 90
+  },
+  "axis=z": {
+   "model": "glyphmagic:block/tronco_tinta",
+   "x": 90
+  }
+ }
+}

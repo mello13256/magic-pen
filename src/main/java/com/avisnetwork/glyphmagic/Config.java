@@ -10,6 +10,8 @@ public final class Config {
    public static final ForgeConfigSpec.BooleanValue PVP;
    public static final ForgeConfigSpec.BooleanValue BREAK;
    public static final ForgeConfigSpec.BooleanValue GIFT;
+   public static final ForgeConfigSpec.BooleanValue SNAP;
+   public static final ForgeConfigSpec.BooleanValue RIFTS;
 
    private Config() {
    }
@@ -22,6 +24,8 @@ public final class Config {
       PVP = b.comment("Magias machucam outros jogadores?").define("machucar_jogadores", true);
       BREAK = b.comment("Magias grandes quebram blocos de verdade?").define("quebrar_blocos", false);
       GIFT = b.comment("Todo jogador novo ganha um Tomo de Magias").define("dar_tomo", true);
+      SNAP = b.comment("Gravar feitico pode quebrar o item? (desligado: no maximo falha)").define("gravura_quebra_item", true);
+      RIFTS = b.comment("Rasgos podem abrir sozinhos perto dos jogadores a noite?").define("rasgos_noturnos", true);
       SPEC = b.build();
    }
 }

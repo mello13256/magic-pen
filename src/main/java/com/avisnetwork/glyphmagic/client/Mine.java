@@ -29,7 +29,10 @@ public final class Mine {
    // vindo do servidor
    public static float mana = 100, maxMana = 120, style;
    public static boolean free = true, story, lasso;
-   public static int runes = 0xFF, chapter;
+   public static int chapter, banned;
+   public static CompoundTag tale = new CompoundTag();
+   /** Cola das runas ao desenhar: 0 discreta, 1 forte, 2 escondida. */
+   public static int sheet;
    public static CompoundTag goal;
    /** Textos de ajuda: ao desenhar, e ao usar magias como o laco. */
    public static boolean tipsDraw = true, tipsSpell = true;
@@ -60,6 +63,7 @@ public final class Mine {
             CompoundTag t = NbtIo.readCompressed(file());
             tipsDraw = !t.contains("dicasDesenho") || t.getBoolean("dicasDesenho");
             tipsSpell = !t.contains("dicasMagia") || t.getBoolean("dicasMagia");
+            sheet = Math.max(0, Math.min(2, t.getInt("cola")));
             CompoundTag d = t.getCompound("desenhos");
             for (String k : d.getAllKeys()) {
                DRAWINGS.put(k, points(d.getList(k, Tag.TAG_DOUBLE)));
@@ -81,6 +85,7 @@ public final class Mine {
          case RAIO -> new double[]{0.68, 0, 0.2, 0.55, 0.8, 0.45, 0.32, 1};
          case VENTO -> new double[]{0.05, 0.85, 0.95, 0.15};
          case TERRA -> new double[]{0.08, 0.08, 0.92, 0.08, 0.92, 0.92, 0.08, 0.92, 0.08, 0.08};
+         case SANGUE -> new double[]{0.5, 0.0, 0.81, 0.95, 0.0, 0.36, 1.0, 0.36, 0.19, 0.95, 0.5, 0.0};
          default -> new double[0];
       };
       for (int i = 0; i + 1 < p.length; i += 2) {
@@ -90,6 +95,7 @@ public final class Mine {
       for (int i = 0; l.size() < 41 && p.length == 0; i++) {
          double q = i / 40.0, a = q * Math.PI * 2;
          l.add(switch (r) {
+            case METAL -> q < 0.2 ? new double[]{0.12, q * 2.6} : q > 0.8 ? new double[]{0.88, (1 - q) * 2.6} : new double[]{0.5 - 0.38 * Math.cos((q - 0.2) / 0.6 * Math.PI), 0.52 + 0.42 * Math.sin((q - 0.2) / 0.6 * Math.PI)};
             case LUZ -> new double[]{0.5 + 0.48 * Math.sin(a), 0.5 - 0.48 * Math.cos(a)};
             case SOMBRA -> new double[]{0.5 + (0.03 + 0.46 * q) * Math.cos(a * 2.3), 0.5 + (0.03 + 0.46 * q) * Math.sin(a * 2.3)};
             default -> new double[]{0.5 + 0.5 * Math.sin(a), 0.5 + 0.27 * Math.sin(a * 2)};
@@ -113,6 +119,7 @@ public final class Mine {
       t.put("desenhos", d);
       t.putBoolean("dicasDesenho", tipsDraw);
       t.putBoolean("dicasMagia", tipsSpell);
+      t.putInt("cola", sheet);
       ListTag l = new ListTag();
       l.addAll(PROGRAMS);
       t.put("criadas", l);
@@ -220,8 +227,8 @@ public final class Mine {
 
    static void server(CompoundTag t) {
       story = t.getBoolean("historia");
-      runes = t.getInt("runas");
-      chapter = t.getInt("capitulo");
+      tale = t.getCompound("conto");
+      chapter = tale.getInt("capitulo");
       goal = t.contains("alvo") ? t.getCompound("alvo") : null;
       found.clear();
       t.getList("achadas", Tag.TAG_STRING).forEach(s -> found.add(s.getAsString()));
@@ -230,6 +237,6 @@ public final class Mine {
    }
 
    public static boolean knows(Rune r) {
-      return !story || (runes >> r.ordinal() & 1) == 1;
+      return (banned >> r.ordinal() & 1) == 0;
    }
 }

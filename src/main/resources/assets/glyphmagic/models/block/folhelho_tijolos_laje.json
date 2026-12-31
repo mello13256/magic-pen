@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "glyphmagic:block/folhelho_tijolos",
+  "top": "glyphmagic:block/folhelho_tijolos",
+  "side": "glyphmagic:block/folhelho_tijolos"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "glyphmagic:block/relva_rascunho",
+    "y": 0
+   },
+   {
+    "model": "glyphmagic:block/relva_rascunho",
+    "y": 90
+   },
+   {
+    "model": "glyphmagic:block/relva_rascunho",
+    "y": 180
+   },
+   {
+    "model": "glyphmagic:block/relva_rascunho",
+    "y": 270
+   }
+  ]
+ }
+}

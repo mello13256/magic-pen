@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "glyphmagic:block/tinta_seca_tijolos",
+  "top": "glyphmagic:block/tinta_seca_tijolos",
+  "side": "glyphmagic:block/tinta_seca_tijolos"
+ }
+}

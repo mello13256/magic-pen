@@ -83,7 +83,7 @@ public final class AutoTest {
    private static void generation(net.minecraft.server.MinecraftServer srv) {
       ServerLevel l = srv.overworld();
       int bad = 0;
-      for (String n : List.of("fogo", "gelo", "raio", "vento", "terra", "luz", "sombra", "arcano", "torre", "cidadela")) {
+      for (String n : List.of("fogo", "gelo", "raio", "vento", "terra", "luz", "sombra", "arcano", "torre", "cidadela", "metal", "sangue")) {
          long t = System.currentTimeMillis();
          net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.locate(l, l.getSharedSpawnPos(), n, 60);
          String s = "nao achei";
@@ -123,7 +123,107 @@ public final class AutoTest {
          GlyphMagic.LOGGER.info("AUTOTESTE {} gera {}: {} ({} ms)", ok ? "ok    " : "FALHOU", n, s, System.currentTimeMillis() - t);
       }
 
+      bad += places(srv);
       GlyphMagic.LOGGER.info("AUTOTESTE GERACAO FIM falhas={}", bad);
+   }
+
+   /** Lugares sem altar, a Margem, os minerios e os biomas novos. */
+   private static int places(net.minecraft.server.MinecraftServer srv) {
+      int bad = 0;
+      ServerLevel m = srv.getLevel(com.avisnetwork.glyphmagic.world.Margin.KEY);
+      if (m == null) {
+         GlyphMagic.LOGGER.info("AUTOTESTE FALHOU a Margem nao existe");
+         return 1;
+      }
+
+      java.util.Map<String, net.minecraft.world.level.block.Block> mark = new java.util.LinkedHashMap<>();
+      mark.put("aldeia", com.avisnetwork.glyphmagic.world.Things.EMBER.get());
+      mark.put("cripta", com.avisnetwork.glyphmagic.world.Things.PEDESTAL.get());
+      mark.put("observatorio", net.minecraft.world.level.block.Blocks.CARTOGRAPHY_TABLE);
+      mark.put("ferraria", com.avisnetwork.glyphmagic.world.Things.TABLE.get());
+      mark.put("farol", com.avisnetwork.glyphmagic.world.Things.ANCHOR.get());
+      mark.put("cela", com.avisnetwork.glyphmagic.world.Things.ALTAR.get());
+      mark.put("escritorio", com.avisnetwork.glyphmagic.world.Things.ALTAR.get());
+      mark.put("biblioteca", com.avisnetwork.glyphmagic.world.Things.ALTAR.get());
+      mark.put("ruina", net.minecraft.world.level.block.Blocks.CHEST);
+      mark.put("ninho", net.minecraft.world.level.block.Blocks.SPAWNER);
+      int k = 0;
+      for (var en : mark.entrySet()) {
+         ServerLevel l = k++ < 4 ? srv.overworld() : m;
+         long t = System.currentTimeMillis();
+         net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.locate(l, l == m ? net.minecraft.core.BlockPos.ZERO : l.getSharedSpawnPos(), en.getKey(), 60);
+         int n = 0, y = 0;
+         if (at != null) {
+            for (int x = -2; x <= 2; x++) {
+               for (int z = -2; z <= 2; z++) {
+                  l.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
+               }
+            }
+
+            for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(at.offset(-20, -20, -20), at.offset(20, 24, 20))) {
+               if (l.getBlockState(q).is(en.getValue())) {
+                  n++;
+                  y = q.getY();
+               }
+            }
+         }
+
+         boolean ok = n > 0;
+         bad += ok ? 0 : 1;
+         GlyphMagic.LOGGER.info("AUTOTESTE {} gera {} em {}: {} marcas, y={} ({} ms)", ok ? "ok    " : "FALHOU", en.getKey(), at == null ? "nada" : at.toShortString(), n, y, System.currentTimeMillis() - t);
+      }
+
+      java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+      int land = 0, ink = 0, top = 0, low = 999;
+      java.util.TreeSet<String> biomes = new java.util.TreeSet<>();
+      for (int cx = -9; cx < 9; cx++) {
+         for (int cz = -9; cz < 9; cz++) {
+            var c = m.getChunk(cx * 3, cz * 3);
+            int bx = c.getPos().getMinBlockX(), bz = c.getPos().getMinBlockZ(), h = m.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx + 8, bz + 8);
+            biomes.add(m.getBiome(new net.minecraft.core.BlockPos(bx + 8, 90, bz + 8)).unwrapKey().map(x -> x.location().getPath()).orElse("?"));
+            if (h > 48) {
+               land++;
+               top = Math.max(top, h);
+               low = Math.min(low, h);
+            } else {
+               ink++;
+            }
+
+            for (int x = 0; x < 16; x++) {
+               for (int z = 0; z < 16; z++) {
+                  for (int y = 1; y < 170; y++) {
+                     var s = c.getBlockState(new net.minecraft.core.BlockPos(bx + x, y, bz + z));
+                     if (s.is(net.minecraftforge.common.Tags.Blocks.ORES) || s.is(com.avisnetwork.glyphmagic.world.Things.LOG.get()) || s.is(com.avisnetwork.glyphmagic.world.Things.SCRIBBLE.get()) || s.is(com.avisnetwork.glyphmagic.world.Things.DRAFT_GRASS.get()) || s.is(com.avisnetwork.glyphmagic.world.Things.INK_GRASS.get()) || s.is(com.avisnetwork.glyphmagic.world.Things.BLANK_DUST.get())) {
+                        found.merge(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(s.getBlock()).getPath(), 1, Integer::sum);
+                     }
+                  }
+               }
+            }
+         }
+      }
+
+      GlyphMagic.LOGGER.info("AUTOTESTE Margem em 324 chunks: terra {} tinta {} altura {}..{} biomas {} blocos {}", land, ink, low, top, biomes, found);
+      boolean ok = land > 90 && ink > 20 && biomes.size() >= 4 && found.getOrDefault("estelita_minerio", 0) > 324 && found.getOrDefault("nulita_minerio", 0) > 40 && found.getOrDefault("tronco_tinta", 0) > 50;
+      GlyphMagic.LOGGER.info("AUTOTESTE {} Margem tem ilhas, tinta, 4 biomas e minerios", ok ? "ok    " : "FALHOU");
+      bad += ok ? 0 : 1;
+      int run = 0;
+      for (int cx = 0; cx < 8; cx++) {
+         for (int cz = 0; cz < 8; cz++) {
+            var c = srv.overworld().getChunk(cx + 40, cz + 40);
+            for (int x = 0; x < 16; x++) {
+               for (int z = 0; z < 16; z++) {
+                  for (int y = -63; y < 70; y++) {
+                     var s = c.getBlockState(new net.minecraft.core.BlockPos(c.getPos().getMinBlockX() + x, y, c.getPos().getMinBlockZ() + z));
+                     run += s.is(com.avisnetwork.glyphmagic.world.Things.RUNITA_ORE.get()) || s.is(com.avisnetwork.glyphmagic.world.Things.DEEP_RUNITA_ORE.get()) ? 1 : 0;
+                  }
+               }
+            }
+         }
+      }
+
+      ok = run > 64 * 8;
+      GlyphMagic.LOGGER.info("AUTOTESTE {} Runita no mundo normal: {} por chunk", ok ? "ok    " : "FALHOU", run / 64.0);
+      return bad + (ok ? 0 : 1);
    }
 
    private static void step(int after, Runnable r) {
@@ -184,7 +284,7 @@ public final class AutoTest {
    }
 
    private static void plan() {
-      List<String> peace = List.of("A", "GL", "VL", "VS", "VA", "RA", "TL", "SSS", "SS", "RL", "L", "LL");
+      List<String> peace = List.of("A", "GL", "VL", "VS", "VA", "RA", "TL", "SSS", "SS", "RL", "L", "LL", "MM", "VH", "AH");
       int[] n = {0};
       for (Formula f : Formula.all()) {
          if (!Magic.has(f.form)) {
@@ -195,7 +295,7 @@ public final class AutoTest {
          }
 
          if (f.infusion == null && !f.form.equals("VA")) {
-            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT").contains(f.form);
+            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "FH").contains(f.form);
             step(3, AutoTest::mobs);
             step(slow ? 150 : 75, () -> {
                if (f.form.equals("VT")) {
@@ -218,7 +318,7 @@ public final class AutoTest {
          }
       }
 
-      // As 112 com carga: so procura erro, uma em cima da outra.
+      // Todas com carga: so procura erro, uma em cima da outra.
       for (Formula f : Formula.all()) {
          if (f.infusion != null) {
             step(5, () -> {
@@ -233,7 +333,7 @@ public final class AutoTest {
 
       step(160, () -> {
       });
-      check("164 magias, 112 com carga", () -> n[0] == 112 && Formula.all().size() == 164);
+      check("285 magias, 210 com carga", () -> n[0] == 210 && Formula.all().size() == 285);
       step(3, AutoTest::mobs);
       step(6, () -> cast("A"));
       check("laco pega a criatura", () -> Lasso.holding(caster) && MOBS.stream().anyMatch(Lasso::held));
@@ -312,8 +412,8 @@ public final class AutoTest {
       });
       step(3, AutoTest::clean);
       step(5, () -> {
-         for (int i = 0; i < 9; i++) {
-            net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.build(level, new net.minecraft.core.BlockPos(i == 8 ? 0 : -40 + i % 4 * 28, 0, i == 8 ? 0 : 40 + i / 4 * 28), i, 0, 0);
+         for (int i = 0; i <= com.avisnetwork.glyphmagic.story.Guardian.LAST; i++) {
+            net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.build(level, new net.minecraft.core.BlockPos(-60 + i % 4 * 50, 0, 60 + i / 4 * 50), i, 0, 0);
             if (at == null || !level.getBlockState(at).is(com.avisnetwork.glyphmagic.world.Things.ALTAR.get())) {
                fails++;
                GlyphMagic.LOGGER.info("AUTOTESTE FALHOU santuario {}", i);
@@ -326,18 +426,20 @@ public final class AutoTest {
          net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
          t.putString("a", "comecar");
          com.avisnetwork.glyphmagic.story.Story.message(caster, t);
-         com.avisnetwork.glyphmagic.story.Story.cast(caster, Formula.of("F"));
-         com.avisnetwork.glyphmagic.story.Story.cast(caster, Formula.of("FF"));
+         com.avisnetwork.glyphmagic.story.Story.cast(caster, Formula.of("F"), false);
+         com.avisnetwork.glyphmagic.story.Story.cast(caster, Formula.of("F"), false);
+         com.avisnetwork.glyphmagic.story.Story.cast(caster, Formula.of("FF"), false);
          GlyphMagic.LOGGER.info("AUTOTESTE historia capitulo {} alvo {}", m.chapter, m.goal);
       });
-      check("historia chega ao capitulo 3 com alvo e so com fogo", () -> Mage.of(caster).chapter == 3 && Mage.of(caster).goal != null && Mage.of(caster).knows(com.avisnetwork.glyphmagic.core.Rune.FOGO) && !Mage.of(caster).knows(com.avisnetwork.glyphmagic.core.Rune.VENTO));
-      step(2, () -> com.avisnetwork.glyphmagic.story.Story.altar(caster, new net.minecraft.core.BlockPos(0, (int)floor + 2, 6), 3));
-      for (int i = 0; i < 164; i += 41) {
+      check("historia conta magias diferentes e as dez runas ja valem", () -> Mage.of(caster).chapter == 1 && Mage.of(caster).tale.getInt("n") == 2 && java.util.Arrays.stream(com.avisnetwork.glyphmagic.core.Rune.ALL).allMatch(r -> Mage.of(caster).knows(r)));
+      Trials.plan(AutoTest::step, AutoTest::check, () -> caster, () -> floor, AutoTest::clean);
+      step(2, () -> com.avisnetwork.glyphmagic.story.Story.altar(caster, new net.minecraft.core.BlockPos(0, (int)floor + 2, 6), 9));
+      for (int i = 0; i < 285; i += 57) {
          int k = i;
-         step(30, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(g -> Formula.all().subList(k, k + 41).forEach(f -> Magic.cast(new Cast(g, f, LOOK, 0.4)))));
+         step(30, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(g -> Formula.all().subList(k, k + 57).forEach(f -> Magic.cast(new Cast(g, f, LOOK, 0.4)))));
       }
 
-      check("guardiao conjura as 164 sem erro", () -> Magic.errors() == 0);
+      check("guardiao conjura as 285 sem erro", () -> Magic.errors() == 0);
       check("guardiao acorda", () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).size() == 1);
       step(20, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(e -> e.hurt(level.damageSources().genericKill(), 1.0E9F)));
       step(5, () -> level.getEntities(com.avisnetwork.glyphmagic.world.Things.GUARDIAN.get(), e -> true).forEach(e -> e.kill()));

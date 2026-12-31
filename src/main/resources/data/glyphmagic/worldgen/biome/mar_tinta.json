@@ -1,0 +1,88 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.7,
+ "downfall": 0.2,
+ "effects": {
+  "sky_color": 3812458,
+  "fog_color": 4864634,
+  "water_color": 1313832,
+  "water_fog_color": 525327,
+  "grass_color": 5518504,
+  "foliage_color": 5518504,
+  "mood_sound": {
+   "sound": "minecraft:ambient.warped_forest.mood",
+   "tick_delay": 6000,
+   "block_search_extent": 8,
+   "offset": 2.0
+  },
+  "particle": {
+   "options": {
+    "type": "minecraft:squid_ink"
+   },
+   "probability": 0.0006
+  }
+ },
+ "spawners": {
+  "monster": [
+   {
+    "type": "glyphmagic:borrao",
+    "weight": 70,
+    "minCount": 2,
+    "maxCount": 4
+   },
+   {
+    "type": "glyphmagic:traca",
+    "weight": 20,
+    "minCount": 1,
+    "maxCount": 2
+   }
+  ],
+  "creature": [
+   {
+    "type": "glyphmagic:dobradura",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 3
+   }
+  ],
+  "ambient": [],
+  "axolotls": [],
+  "underground_water_creature": [],
+  "water_creature": [
+   {
+    "type": "minecraft:glow_squid",
+    "weight": 6,
+    "minCount": 1,
+    "maxCount": 2
+   }
+  ],
+  "water_ambient": [],
+  "misc": []
+ },
+ "spawn_costs": {},
+ "creature_spawn_probability": 0.12,
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [
+   "glyphmagic:pedra_tinta"
+  ],
+  [],
+  [],
+  [],
+  [
+   "glyphmagic:veio_tinta",
+   "glyphmagic:runita_margem",
+   "glyphmagic:estelita",
+   "glyphmagic:nulita"
+  ],
+  [],
+  [],
+  [
+   "glyphmagic:pilha",
+   "glyphmagic:capim"
+  ],
+  []
+ ]
+}

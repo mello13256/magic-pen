@@ -36,6 +36,7 @@ public final class ServerEvents {
       if (e.phase == TickEvent.Phase.END) {
          Magic.tick();
          Story.tick(e.getServer());
+         com.avisnetwork.glyphmagic.story.Siege.tick(e.getServer());
       }
    }
 
@@ -92,12 +93,13 @@ public final class ServerEvents {
    @SubscribeEvent
    public static void stopping(ServerStoppingEvent e) {
       Magic.clear();
+      com.avisnetwork.glyphmagic.story.Siege.clear();
    }
 
    /** Invocados e enfeites nao sobrevivem a recarregar o mundo. */
    @SubscribeEvent
    public static void join(EntityJoinLevelEvent e) {
-      if (!e.getLevel().isClientSide && e.loadedFromDisk() && (e.getEntity().getTags().contains(Summons.TAG) || e.getEntity().getTags().contains("glyphmagic_fx"))) {
+      if (!e.getLevel().isClientSide && e.loadedFromDisk() && (e.getEntity().getTags().contains(Summons.TAG) || e.getEntity().getTags().contains("glyphmagic_fx") || e.getEntity().getTags().contains("glyphmagic_cerco"))) {
          e.setCanceled(true);
       }
    }
@@ -122,7 +124,7 @@ public final class ServerEvents {
       }
 
       LivingEntity owner = e.getSource().getEntity() == null ? null : Summons.ownerOf(e.getSource().getEntity());
-      if (owner == v || TimeStop.stores(v, e.getSource(), e.getAmount()) || Mirrors.attacked(v, e.getSource(), e.getAmount()) || Possession.onAttacked(v, e.getSource(), e.getAmount())) {
+      if (owner == v || TimeStop.stores(v, e.getSource(), e.getAmount()) || Boons.attacked(v, e.getSource(), e.getAmount()) || Mirrors.attacked(v, e.getSource(), e.getAmount()) || Possession.onAttacked(v, e.getSource(), e.getAmount())) {
          e.setCanceled(true);
       }
    }
@@ -131,6 +133,7 @@ public final class ServerEvents {
    public static void damage(LivingDamageEvent e) {
       if (!e.getEntity().level().isClientSide) {
          Links.damaged(e.getEntity(), e.getAmount());
+         Boons.damaged(e.getEntity(), e.getAmount());
          if (e.getSource().getDirectEntity() != null && Summons.isSummon(e.getSource().getDirectEntity())) {
             Summons.struck(e.getSource().getDirectEntity(), e.getEntity());
          }

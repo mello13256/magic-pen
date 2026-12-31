@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "glyphmagic:block/tinta_seca_laje"
+  },
+  "type=top": {
+   "model": "glyphmagic:block/tinta_seca_laje_cima"
+  },
+  "type=double": {
+   "model": "glyphmagic:block/tinta_seca_tijolos"
+  }
+ }
+}

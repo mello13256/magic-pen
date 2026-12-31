@@ -108,7 +108,7 @@ public final class Runner {
                   this.run(b.inside, 0, new At(at, dir, got[0]));
                }
             }, (x, e) -> got[0] = e);
-            l.show(c.fx(FxMsg.ORB, from).p(Math.min(5, r.style)).size(0.7).color(r.c1, r.c2).life(66));
+            l.show(c.fx(FxMsg.ORB, from).p(r.style == 7 || r.style == 6 ? 4 : r.style).size(0.7).color(r.c1, r.c2).life(66));
          }
          case FEIXE -> {
             c.look = this.spread == null ? a.dir : this.spread;
@@ -132,7 +132,7 @@ public final class Runner {
             Vec3 land = this.spread == null ? to : c.floor(to.add(this.spread.x * 4.0, 2.0, this.spread.z * 4.0));
             LivingEntity[] got = {null};
             Live l = Basics.shoot(c, from, land.subtract(from), 0.8 + b.n * 0.5, 0.6, 60, 1, 0.0, at -> this.run(b.inside, 0, new At(at, new Vec3(0.0, -1.0, 0.0), got[0])), (x, e) -> got[0] = e);
-            l.show(c.fx(FxMsg.ORB, from).p(Math.min(5, r.style)).size(1.0).color(r.c1, r.c2).life(66));
+            l.show(c.fx(FxMsg.ORB, from).p(r.style == 7 || r.style == 6 ? 4 : r.style).size(1.0).color(r.c1, r.c2).life(66));
             l.show(c.fx(FxMsg.CIRCLE, land.add(0.0, 0.08, 0.0)).size(1.3).p(4).life(40));
          }
          case MIM -> this.run(b.inside, 0, new At(Cast.center(me), this.root.look, me));

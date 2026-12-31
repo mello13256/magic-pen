@@ -66,8 +66,19 @@ public final class Touch {
       }
 
       e.setDeltaMovement(v);
+      if (ok) {
+         Boons.struck(c, k);
+      }
+
+      if (e instanceof com.avisnetwork.glyphmagic.story.Guardian g) {
+         g.touched(c.f, element);
+      }
+
       if (ok && c.caster instanceof ServerPlayer p) {
          Mage.of(p).style(p, c.f, (float)Math.min(k, 24.0), reaction, was && !e.isAlive());
+         if (was && !e.isAlive()) {
+            com.avisnetwork.glyphmagic.story.Story.killed(p, c.f);
+         }
       }
 
       if (element) {
@@ -135,6 +146,11 @@ public final class Touch {
             if (!(e instanceof Player)) {
                e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, (int)(12 * k), 1, false, false));
             }
+         }
+         case METAL -> e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int)(70 * k), 0, false, false));
+         case SANGUE -> {
+            Boons.bleed(c, e, (int)(45 * k));
+            c.caster.heal((float)(0.5 * k));
          }
       }
    }
@@ -222,6 +238,34 @@ public final class Touch {
             }
 
             c.sound(at, SoundEvents.SOUL_ESCAPE, 3.0, 0.6);
+         }
+         case METAL -> {
+            for (int i = 0; i < 9; i++) {
+               Vec3 d = new Vec3(c.rand(1.0), c.rand(0.6) + 0.35, c.rand(1.0)).normalize();
+               new Fx(FxMsg.CRYSTAL, at).to(d).size(0.7 + c.rnd.nextDouble() * 0.6).p(c.rnd.nextInt(90)).color(Rune.METAL.c1, Rune.METAL.c2).life(12).send(c.level);
+            }
+
+            c.burst(at, 1.2, Rune.METAL);
+            for (LivingEntity e : c.living(at, 3.5)) {
+               c.poke(e, 4.0);
+               Boons.bleed(c, e, 45);
+            }
+
+            c.sound(at, SoundEvents.ANVIL_LAND, 0.35, 1.7);
+         }
+         case SANGUE -> {
+            c.burst(at, 1.6, Rune.SANGUE);
+            int n = 0;
+            for (LivingEntity e : c.living(at, 4.0)) {
+               c.poke(e, 3.0);
+               Boons.bleed(c, e, 75);
+               if (n++ < 4) {
+                  c.caster.heal(0.8F);
+                  new Fx(FxMsg.THREAD, Cast.center(e)).to(c.caster).size(0.1).color(Rune.SANGUE.c1, Rune.SANGUE.c2).life(12).send(c.level);
+               }
+            }
+
+            c.sound(at, SoundEvents.HONEY_BLOCK_BREAK, 1.4, 0.6);
          }
          case ARCANO -> {
             Vec3 mid = at.add(0.0, 1.0, 0.0);

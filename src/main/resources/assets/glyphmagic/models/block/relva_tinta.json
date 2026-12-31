@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "glyphmagic:block/relva_tinta",
+  "side": "glyphmagic:block/relva_tinta_lado",
+  "bottom": "glyphmagic:block/folhelho"
+ }
+}

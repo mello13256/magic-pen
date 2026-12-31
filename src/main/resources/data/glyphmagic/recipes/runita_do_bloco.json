@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:runita_bloco"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:runita",
+  "count": 9
+ }
+}
