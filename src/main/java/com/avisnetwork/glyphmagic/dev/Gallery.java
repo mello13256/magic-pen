@@ -53,7 +53,7 @@ final class Gallery {
             server.accept(() -> {
                java.util.Arrays.fill(me.get().server.tickTimes, 0L);
                com.avisnetwork.glyphmagic.magic.Cast c = new com.avisnetwork.glyphmagic.magic.Cast(me.get(), f, me.get().getLookAngle(), 1.0);
-               c.strokes = List.of(new Vec3[]{new Vec3(-0.3, 0.25, 1), new Vec3(0.3, -0.2, 1)});
+               c.strokes = List.<Vec3[]>of(new Vec3[]{new Vec3(-0.3, 0.25, 1), new Vec3(0.3, -0.2, 1)});
                com.avisnetwork.glyphmagic.magic.Magic.cast(c);
             });
          });
