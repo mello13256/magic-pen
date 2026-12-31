@@ -205,6 +205,12 @@ public final class Fxs {
    // ---- relogio ----
 
    public static void tick() {
+      long begun = System.nanoTime();
+      run();
+      Meter.ticked(System.nanoTime() - begun);
+   }
+
+   private static void run() {
       clock++;
       shake *= 0.86;
       ClientLevel level = Minecraft.getInstance().level;
@@ -432,6 +438,7 @@ public final class Fxs {
          return;
       }
 
+      Meter.frame();
       MultiBufferSource.BufferSource src = Minecraft.getInstance().renderBuffers().bufferSource();
       boolean lens = false;
       for (V v : ALL) {
@@ -473,6 +480,7 @@ public final class Fxs {
 
       RenderSystem.depthMask(true);
       Shade.off();
+      Meter.done(Dust.count(), ALL.size());
    }
 
    static Vec3 across(Vec3 dir, double roll) {

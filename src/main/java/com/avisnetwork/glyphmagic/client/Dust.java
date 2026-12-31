@@ -146,6 +146,10 @@ final class Dust {
       }
    }
 
+   static int count() {
+      return ALL.size();
+   }
+
    static boolean any() {
       return !ALL.isEmpty();
    }

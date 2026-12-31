@@ -38,6 +38,81 @@ final class Gallery {
    private Gallery() {
    }
 
+   /** Quanto pesa cada magia no meio de uma horda, no desenho e no servidor. */
+   private static void measure(BiConsumer<Integer, Runnable> step, Consumer<Runnable> server, Supplier<ServerPlayer> me, DoubleSupplier floor, Shots.Scene scene) {
+      Minecraft mc = Minecraft.getInstance();
+      List<String> slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "FH", "LLL", "VVV", "TTT");
+      for (Formula f : Formula.all()) {
+         if (f.infusion != null) {
+            continue;
+         }
+
+         step.accept(6, () -> server.accept(() -> crowd(me.get(), floor.getAsDouble())));
+         step.accept(slow.contains(f.form) ? 210 : 80, () -> {
+            com.avisnetwork.glyphmagic.client.Meter.start();
+            server.accept(() -> {
+               java.util.Arrays.fill(me.get().server.tickTimes, 0L);
+               com.avisnetwork.glyphmagic.magic.Cast c = new com.avisnetwork.glyphmagic.magic.Cast(me.get(), f, me.get().getLookAngle(), 1.0);
+               c.strokes = List.of(new Vec3[]{new Vec3(-0.3, 0.25, 1), new Vec3(0.3, -0.2, 1)});
+               com.avisnetwork.glyphmagic.magic.Magic.cast(c);
+            });
+         });
+         step.accept(0, () -> {
+            String s = com.avisnetwork.glyphmagic.client.Meter.stop();
+            long[] t = mc.getSingleplayerServer().tickTimes.clone();
+            long sum = 0, top = 0;
+            int n = 0;
+            for (long x : t) {
+               sum += x;
+               n += x > 0 ? 1 : 0;
+               top = Math.max(top, x);
+            }
+
+            GlyphMagic.LOGGER.info("AUTOTESTE medida {} {} servidor={}/{} {}", f.id, f.name, String.format(java.util.Locale.ROOT, "%.1f", sum / 1.0E6 / Math.max(1, n)), String.format(java.util.Locale.ROOT, "%.1f", top / 1.0E6), s);
+         });
+      }
+
+      step.accept(10, () -> server.accept(() -> {
+         long t = System.nanoTime();
+         ServerLevel w = me.get().server.getLevel(Margin.KEY);
+         BlockPos a = Margin.land(w, new BlockPos(5000, 0, 5000), 240);
+         GlyphMagic.LOGGER.info("AUTOTESTE medida-chao Margem {} ms {}", (System.nanoTime() - t) / 1000000L, a);
+         for (String n : List.of("santuarios", "farol", "cela", "escritorio", "biblioteca", "metal", "sangue")) {
+            t = System.nanoTime();
+            Object o = null;
+            try {
+               o = Story.seek(me.get(), com.avisnetwork.glyphmagic.magic.Mage.of(me.get()), n);
+            } catch (RuntimeException x) {
+               o = x;
+            }
+
+            GlyphMagic.LOGGER.info("AUTOTESTE medida-busca {} {} ms {}", n, (System.nanoTime() - t) / 1000000L, o);
+         }
+      }));
+      step.accept(20, () -> server.accept(() -> com.avisnetwork.glyphmagic.magic.Magic.clear()));
+   }
+
+   private static void crowd(ServerPlayer p, double floor) {
+      com.avisnetwork.glyphmagic.magic.Magic.clear();
+      com.avisnetwork.glyphmagic.story.Siege.clear();
+      Minecraft.getInstance().execute(com.avisnetwork.glyphmagic.client.Fxs::clear);
+      ServerLevel l = p.serverLevel();
+      java.util.List<net.minecraft.world.entity.Entity> old = new java.util.ArrayList<>();
+      l.getAllEntities().forEach(old::add);
+      old.stream().filter(e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+      p.removeAllEffects();
+      p.connection.teleport(0.5, floor, 0.5, 0.0F, 6.0F);
+      for (int i = 0; i < 12; i++) {
+         Mob m = EntityType.HUSK.create(l);
+         m.moveTo(0.5 + (i % 4 - 1.5) * 1.8, floor, 7.5 + (i / 4) * 1.8, 180.0F, 0.0F);
+         m.setPersistenceRequired();
+         m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(800.0);
+         m.setHealth(800.0F);
+         m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.02);
+         l.addFreshEntity(m);
+      }
+   }
+
    private static boolean want(String part) {
       String s = System.getenv("NOVO");
       return s != null && (s.isBlank() || s.contains("tudo") || s.contains(part));
@@ -55,6 +130,10 @@ final class Gallery {
 
             scene.at((String)o[0], t);
          }
+      }
+
+      if (System.getenv("NOVO") != null && System.getenv("NOVO").contains("medir")) {
+         measure(step, server, me, floor, scene);
       }
 
       if (want("portal")) {

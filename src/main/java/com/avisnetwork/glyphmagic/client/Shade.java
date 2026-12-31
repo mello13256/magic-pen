@@ -29,6 +29,7 @@ public final class Shade {
 
    static ShaderInstance shader;
    private static BufferBuilder buf;
+   private static int mode;
    private static Matrix4f mat = new Matrix4f();
    static float r = 1, g = 1, b = 1, a = 1;
    private static RenderTarget copy;
@@ -65,6 +66,7 @@ public final class Shade {
    }
 
    static void begin(int mode, double time, double seed, double age, double fade, int c1, int c2, double p0, double p1, double p2, double p3) {
+      Shade.mode = mode;
       f("FxMode", mode);
       f("FxTime", (float)time);
       f("FxSeed", (float)seed);
@@ -86,7 +88,9 @@ public final class Shade {
 
    static void end() {
       RenderSystem.setShader(() -> shader);
+      Meter.draw();
       BufferUploader.drawWithShader(buf.end());
+      Meter.drawn(mode);
    }
 
    static void tint(double x, double y, double z, double w) {

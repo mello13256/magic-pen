@@ -540,7 +540,7 @@ public final class Story {
    }
 
    /** Procura o lugar mais proximo que ainda serve; se estiver longe demais, ergue um por perto. */
-   static CompoundTag seek(ServerPlayer p, Mage m, String place) {
+   public static CompoundTag seek(ServerPlayer p, Mage m, String place) {
       ServerLevel l = world(p.server, place);
       if (l == null) {
          return null;
