@@ -96,6 +96,10 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
          }
 
          String n = GLFW.glfwGetKeyName(key, scan); // pela letra impressa: vale em qualquer teclado
+         if (n == null && key >= GLFW.GLFW_KEY_A && key <= GLFW.GLFW_KEY_Z) {
+            n = String.valueOf((char)key);
+         }
+
          int k = n == null || n.length() != 1 ? -1 : Engrave.KEYS.indexOf(Character.toUpperCase(n.charAt(0)));
          if (k >= 0 && this.ready <= 0) {
             this.press(k);
@@ -110,6 +114,13 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
       }
 
       return super.keyPressed(key, scan, mod);
+   }
+
+   /** So para as fotos dos testes. */
+   void demo(boolean right) {
+      if (this.playing && this.ready <= 0) {
+         this.press(right ? this.order[this.at] : -1);
+      }
    }
 
    private boolean over(int x, int y, int w, int h, double mx, double my) {

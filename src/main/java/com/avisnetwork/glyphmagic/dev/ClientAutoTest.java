@@ -407,6 +407,8 @@ public final class ClientAutoTest {
          long_();
       }
 
+      Gallery.plan(ClientAutoTest::step, ClientAutoTest::shot, ClientAutoTest::server, ClientAutoTest::me, () -> floor, () -> arena(EntityType.HUSK, 0, 4.0F), ClientAutoTest::scene);
+
       step(20, () -> Probe.screen(0));
       shot("t_lousa");
       step(20, () -> Probe.screen(1));
