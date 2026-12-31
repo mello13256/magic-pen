@@ -51,6 +51,10 @@ public class SealItem extends Item {
    /** Quem carrega e o dono: se outra pessoa roubou, agora e dela. */
    @Override
    public void inventoryTick(ItemStack s, Level l, Entity e, int slot, boolean held) {
+      if (s.hasTag() && s.getTag().contains("Quente")) {
+         s.getTag().remove("Quente");
+      }
+
       if (!l.isClientSide && e instanceof Player p && !p.getUUID().equals(owner(s))) {
          boolean stolen = owner(s) != null;
          own(s, p);

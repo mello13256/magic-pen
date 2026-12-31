@@ -43,7 +43,7 @@ public final class Shade {
 
    /** Ligado, toda cor vira verdete: e o Selo de quem conjura. */
    static boolean jade;
-   private static final int[] VERDETE = {0x02120C, 0x075238, 0x12A868, 0x35E79A, 0x9DFFD2, 0xFFFFFF};
+   private static final int[] VERDETE = {0x02140A, 0x06542A, 0x10A44C, 0x2CE272, 0x90FFB4, 0xFFFFFF};
 
    private Shade() {
    }

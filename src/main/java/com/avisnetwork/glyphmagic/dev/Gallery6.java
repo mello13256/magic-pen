@@ -215,7 +215,9 @@ final class Gallery6 {
          shot.accept("s_volta");
       }
 
-      on(40, () -> check("voltou de 30 blocos", find(me.get()) >= 0, ""));
+      on(40, () -> {
+      });
+      on(2, () -> check("voltou de 30 blocos", find(me.get()) >= 0, ""));
       long[] when = {0};
       on(1, () -> {
          far(3000);
@@ -311,7 +313,10 @@ final class Gallery6 {
             p.getInventory().setItem(k++, new ItemStack(o.get()));
          }
 
+         p.setGameMode(GameType.SURVIVAL);
          put(0.5, 0, 0.5, 0, 4);
+      });
+      step.accept(8, () -> {
       });
       step.accept(6, () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)));
       shot.accept("t_inventario");

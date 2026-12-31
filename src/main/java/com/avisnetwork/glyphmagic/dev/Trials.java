@@ -329,10 +329,10 @@ final class Trials {
       step.at(1, () -> call("progress", me.get(), Tale.SCRIBE, 1));
       check.accept("cap 11 -> 12 com a biblioteca", () -> chapter(me) == Tale.EDITOR && Mage.of(me.get()).goal != null);
       step.at(1, () -> call("progress", me.get(), Tale.EDITOR, 1));
-      check.accept("fim da historia com a caneta do Revisor", () -> chapter(me) == Tale.END && me.get().getInventory().hasAnyMatching(s -> Engrave.strength(s) == 30));
+      check.accept("fim do primeiro ato com a caneta do Revisor", () -> chapter(me) == Tale.FORT && me.get().getInventory().hasAnyMatching(s -> Engrave.strength(s) == 30));
       check.accept("a historia sobrevive a salvar e carregar", () -> {
          CompoundTag t = Mage.of(me.get()).write();
-         return t.getCompound("conto").getInt("capitulo") == Tale.END;
+         return t.getCompound("conto").getInt("capitulo") == Tale.FORT;
       });
       // ---- contrato ----
       step.at(1, () -> {

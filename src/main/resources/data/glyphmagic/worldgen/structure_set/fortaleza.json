@@ -2,13 +2,17 @@
  "structures": [
   {
    "structure": "glyphmagic:fortaleza",
-   "weight": 1
+   "weight": 3
+  },
+  {
+   "structure": "glyphmagic:castelo",
+   "weight": 2
   }
  ],
  "placement": {
   "type": "minecraft:random_spread",
-  "spacing": 34,
-  "separation": 16,
+  "spacing": 30,
+  "separation": 14,
   "salt": 60218841
  }
 }

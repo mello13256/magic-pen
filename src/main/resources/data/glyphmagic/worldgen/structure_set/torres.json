@@ -9,6 +9,10 @@
   "type": "minecraft:random_spread",
   "spacing": 30,
   "separation": 14,
-  "salt": 55190237
+  "salt": 55190237,
+  "exclusion_zone": {
+   "other_set": "glyphmagic:fortaleza",
+   "chunk_count": 5
+  }
  }
 }

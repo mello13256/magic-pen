@@ -690,6 +690,11 @@ public final class Fxs {
             Shade.begin(Shade.HOLE, t, v.seed, 1, 1, m.c1, m.c2, n.dot(Shade.right), n.dot(Shade.up), n.dot(fwd), Math.min(0.2, 0.13 * half / dist));
             Shade.board(at.add(Shade.cam.subtract(at).normalize().scale(Math.min(half * 0.32, dist * 0.6))), half);
             Shade.end();
+            if (m.jade > 0) { // o Selo so assina: um anel de runas em volta
+               Shade.begin(Shade.CIRCLE, t, v.seed, 1, 0.55, com.avisnetwork.glyphmagic.magic.Regalia.GREEN, com.avisnetwork.glyphmagic.magic.Regalia.PALE, 7, 0, 0, 0);
+               Shade.plane(at, v.b.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : v.b.normalize(), half * 0.98);
+               Shade.end();
+            }
          }
          case FxMsg.SHOCK -> {
             double p = age / v.life;

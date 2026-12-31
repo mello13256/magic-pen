@@ -435,7 +435,7 @@ def arena(i):
     s.disc(0, 7, lambda x, z, d: ED if d > 6 else FL(), cz=68); [s.disc(-k, 7 - k * .7, UN, cz=68) for k in range(1, 7)]; [s.disc(y, 7, 'air', cz=68) for y in range(1, 10)]
     s.box(-3, 1, 73, 3, 7, 73, PI); s.door(-1, 1, 73, 1, 5, 73, i, True); s.box(-4, 1, 74, 4, 8, 74, PI); [s.box(q * 4, 1, 73, q * 4, 9, 74, ED) for q in (-1, 1)]; s.box(-4, 9, 73, 4, 9, 74, ED); s.go = (0, 1, 66); return s
 
-ONDE = dict(fortaleza=('chao', 34, 16, 60218841), castelo=('chao', 50, 26, 71190233), galeao=('mar', 26, 11, 18827361), nau=('ceu', 32, 15, 44901278), catedral=('ceu', 40, 20, 93317705))
+ONDE = dict(fortaleza=('chao', 30, 14, 60218841), castelo=('chao', 0, 0, 0), galeao=('mar', 26, 11, 18827361), nau=('ceu', 32, 15, 44901278), catedral=('ceu', 40, 20, 93317705))
 def gravar(n, s):
     if n.startswith('arena'): s.b = {k: v for k, v in s.b.items() if k[2] >= -30 and abs(k[0]) <= 30}; lo = [-30, -12, -30]; hi = [30, max(k[1] for k in s.b), max(k[2] for k in s.b)]
     else: ks = list(s.b); lo = [min(k[i] for k in ks) for i in range(3)]; hi = [max(k[i] for k in ks) for i in range(3)]
@@ -452,9 +452,12 @@ def gravar(n, s):
     if n in ONDE:
         m, a, b, salt = ONDE[n]
         j(D + f'worldgen/structure/{n}.json', {'type': 'glyphmagic:gigante', 'biomes': '#glyphmagic:masmorra_' + m, 'step': 'surface_structures', 'spawn_overrides': {}, 'terrain_adaptation': 'none', 'molde': f'glyphmagic:{n}', 'lugar': m, 'origem': [-lo[0], -lo[1], -lo[2]]})
-        j(D + f'worldgen/structure_set/{n}.json', {'structures': [{'structure': f'glyphmagic:{n}', 'weight': 1}], 'placement': {'type': 'minecraft:random_spread', 'spacing': a, 'separation': b, 'salt': salt}})
+        if a: j(D + f'worldgen/structure_set/{n}.json', {'structures': [{'structure': f'glyphmagic:{n}', 'weight': 3}] + ([{'structure': 'glyphmagic:castelo', 'weight': 2}] if n == 'fortaleza' else []), 'placement': {'type': 'minecraft:random_spread', 'spacing': a, 'separation': b, 'salt': salt}})
     return os.path.getsize(D + f'structures/{n}.nbt') // 1024
 def biomas():
+    import json
+    for n in ('santuarios', 'torres', 'cidadela', 'lugares'):
+        p = D + f'worldgen/structure_set/{n}.json'; o = json.load(open(p)); o['placement']['exclusion_zone'] = {'other_set': 'glyphmagic:fortaleza', 'chunk_count': 5}; j(p, o)
     mc = lambda *n: ['minecraft:' + x for x in n]
     chao = mc('plains', 'sunflower_plains', 'desert', 'savanna', 'snowy_plains', 'forest', 'flower_forest', 'birch_forest', 'dark_forest', 'taiga', 'snowy_taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'meadow', 'cherry_grove', 'swamp', 'badlands')
     j(D + 'tags/worldgen/biome/masmorra_chao.json', {'replace': False, 'values': chao}); j(D + 'tags/worldgen/biome/masmorra_mar.json', {'replace': False, 'values': ['#minecraft:is_ocean']}); j(D + 'tags/worldgen/biome/masmorra_ceu.json', {'replace': False, 'values': ['#minecraft:is_overworld']})

@@ -33,7 +33,7 @@ import net.minecraftforge.network.PacketDistributor;
 
 /** O Selo de Verdete: a armadura que se veste pelo amuleto, a forca que ela da e a maldicao que traz o amuleto de volta. */
 public final class Regalia {
-   public static final int GREEN = 0x1FD487, PALE = 0xC9FFE4, DEEP = 0x0B5A3E;
+   public static final int GREEN = 0x22DB70, PALE = 0xC6FFDA, DEEP = 0x0B5A34;
    /** Quanto dura vestir na primeira vez, vestir depois, e tirar. */
    public static final int FIRST = 100, QUICK = 30, OFF = 24;
    public static final double POWER = 1.4, MANA = 1.35;
