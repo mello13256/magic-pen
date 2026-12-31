@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:alabastro_tijolos"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:alabastro_laje",
+  "count": 6
+ }
+}

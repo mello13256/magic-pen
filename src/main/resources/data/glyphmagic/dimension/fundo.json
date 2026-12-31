@@ -1,0 +1,11 @@
+{
+ "type": "glyphmagic:fundo",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "glyphmagic:fundo",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "glyphmagic:fundo"
+  }
+ }
+}

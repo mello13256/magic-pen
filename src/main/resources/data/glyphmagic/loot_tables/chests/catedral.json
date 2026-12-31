@@ -1,0 +1,347 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:ampulheta"
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 5,
+    "max": 7
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_block",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:emerald",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:runita",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_apple",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:enchanted_golden_apple",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:lacre",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:estelita_lingote",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:netherite_scrap",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 3,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"AAA\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"LLL\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"SSS\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"LAM\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:magic_orb",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Magia:\"SAH\"}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:runita_espada",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"FF\",Forca:20}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.5,
+        "max": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:estelita_espada",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"RR\",Forca:22}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.5,
+        "max": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:runita_machado",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"TT\",Forca:20}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.5,
+        "max": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "glyphmagic:estelita_peitoral",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Gravura:{Magia:\"GL\",Forca:18}}"
+      },
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.5,
+        "max": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_sword",
+     "weight": 3,
+     "functions": [
+      {
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "type": "minecraft:uniform",
+        "min": 25,
+        "max": 39
+       },
+       "treasure": true
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_chestplate",
+     "weight": 3,
+     "functions": [
+      {
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "type": "minecraft:uniform",
+        "min": 25,
+        "max": 39
+       },
+       "treasure": true
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bow",
+     "weight": 3,
+     "functions": [
+      {
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "type": "minecraft:uniform",
+        "min": 25,
+        "max": 39
+       },
+       "treasure": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

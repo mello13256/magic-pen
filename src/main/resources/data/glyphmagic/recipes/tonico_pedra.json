@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:frasco_tinta"
+  },
+  {
+   "item": "glyphmagic:escoria_viva"
+  },
+  {
+   "item": "minecraft:iron_block"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:tonico_pedra",
+  "count": 2
+ }
+}

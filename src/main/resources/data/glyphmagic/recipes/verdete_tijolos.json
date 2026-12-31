@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BCB",
+  "CBC",
+  "BCB"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:stone_bricks"
+  },
+  "C": {
+   "item": "minecraft:oxidized_copper"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:verdete_tijolos",
+  "count": 8
+ }
+}

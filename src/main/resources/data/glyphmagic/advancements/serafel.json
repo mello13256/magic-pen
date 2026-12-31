@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:vidro_zenite"
+  },
+  "title": "Sempre sobra peça",
+  "description": "Vença Serafel no Zênite",
+  "frame": "challenge",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:nacar"
+}

@@ -70,6 +70,13 @@ public final class Fxs {
          return;
       }
 
+      Shade.jade = jade(m);
+      put(m);
+      Shade.jade = false;
+   }
+
+   private static void put(FxMsg m) {
+
       if (m.kind == FxMsg.SHAKE) {
          double d = m.a.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
          shake = Math.min(1.6, Math.max(shake, m.size * Math.max(0, 1 - d / 48)));
@@ -230,14 +237,18 @@ public final class Fxs {
 
          if (v.age >= v.life || v.kill == 0) {
             if (v.m.kind == FxMsg.CRYSTAL && v.m.p < 200) {
+               Shade.jade = jade(v.m);
                crack(v);
+               Shade.jade = false;
             }
 
             ALL.remove(i);
             continue;
          }
 
+         Shade.jade = jade(v.m);
          emit(v, level);
+         Shade.jade = false;
       }
    }
 
@@ -425,6 +436,24 @@ public final class Fxs {
       return (clock % 72000 + pt) / 20.0;
    }
 
+   /** Relogio dos efeitos, em ticks. */
+   static double ticks(float pt) {
+      return clock + pt;
+   }
+
+   /** Esta peca do efeito sai em verde? Pedra, lua, gelo e buraco negro ficam como sao. */
+   private static boolean jade(FxMsg m) {
+      if (m.jade == 0) {
+         return false;
+      }
+
+      return m.jade == 2 ? m.kind == FxMsg.CIRCLE || m.kind == FxMsg.BURST && m.id % 2 == 0 : switch (m.kind) {
+         case FxMsg.HOLE, FxMsg.ROCK, FxMsg.MOON, FxMsg.FIST -> false;
+         case FxMsg.CRYSTAL -> m.c1 != com.avisnetwork.glyphmagic.core.Rune.GELO.c1;
+         default -> true;
+      };
+   }
+
    static void setup(Camera c, PoseStack pose) {
       Shade.cam = c.getPosition();
       Vector3f l = c.getLeftVector(), u = c.getUpVector();
@@ -445,7 +474,7 @@ public final class Fxs {
          Shade.warm();
       }
 
-      if (!busy()) {
+      if (!busy() && !Regal.lit()) {
          return;
       }
 
@@ -469,7 +498,9 @@ public final class Fxs {
       RenderSystem.depthMask(true);
       for (V v : ALL) {
          if (v.m.kind == FxMsg.CRYSTAL || v.m.kind == FxMsg.SWORD || v.m.kind == FxMsg.DISC || v.m.kind == FxMsg.CHAIN) {
+            Shade.jade = jade(v.m);
             solid(v, level, t, pt);
+            Shade.jade = false;
          }
       }
 
@@ -505,6 +536,7 @@ public final class Fxs {
          Dust.draw(t, pt);
       }
 
+      Regal.light(t, pt);
       if (lens) {
          Shade.copyScreen();
          for (V v : ALL) {
@@ -552,6 +584,12 @@ public final class Fxs {
    }
 
    private static void glow(V v, ClientLevel level, double t, float pt, boolean lens) {
+      Shade.jade = jade(v.m);
+      shine(v, level, t, pt, lens);
+      Shade.jade = false;
+   }
+
+   private static void shine(V v, ClientLevel level, double t, float pt, boolean lens) {
       FxMsg m = v.m;
       if (lens != (m.kind == FxMsg.HOLE || m.kind == FxMsg.SHOCK)) {
          return;

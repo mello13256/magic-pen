@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:escoria_viva"
+  },
+  "title": "Bom dia, Morvane",
+  "description": "Vença Morvane na Caldeira",
+  "frame": "challenge",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:raiz"
+}

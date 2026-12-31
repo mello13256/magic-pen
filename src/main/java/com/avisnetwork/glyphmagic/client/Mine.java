@@ -24,7 +24,7 @@ public final class Mine {
    private static final Map<String, List<double[]>> DRAWINGS = new HashMap<>();
    public static final List<CompoundTag> PROGRAMS = new ArrayList<>();
    private static final Map<Rune, List<double[]>> DEFAULTS = new HashMap<>();
-   private static PointCloudRecognizer rec;
+   private static PointCloudRecognizer rec, sealed;
    private static boolean loaded;
    // vindo do servidor
    public static float mana = 100, maxMana = 120, style;
@@ -106,7 +106,7 @@ public final class Mine {
    }
 
    public static void save() {
-      rec = null;
+      rec = sealed = null;
       CompoundTag t = new CompoundTag(), d = new CompoundTag();
       DRAWINGS.forEach((k, v) -> {
          ListTag l = new ListTag();
@@ -193,6 +193,16 @@ public final class Mine {
       }
 
       return RuneShapes.recognize(rec, pts, !changed("V"));
+   }
+
+   /** O mesmo, mas com as duas runas do Selo valendo. */
+   static String recognizeSealed(List<double[]> pts) {
+      load();
+      if (sealed == null) {
+         sealed = RuneShapes.sealed(DRAWINGS);
+      }
+
+      return RuneShapes.recognize(sealed, pts, !changed("V"));
    }
 
    /** Parecido demais com outro desenho? Devolve o nome do outro. */

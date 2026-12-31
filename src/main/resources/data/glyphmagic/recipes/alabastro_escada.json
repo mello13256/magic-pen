@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M  ",
+  "MM ",
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:alabastro_tijolos"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:alabastro_escada",
+  "count": 4
+ }
+}

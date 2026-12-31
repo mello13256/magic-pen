@@ -48,7 +48,7 @@ public final class Possession {
    }
 
    static boolean enter(Cast c, LivingEntity target, int duration) {
-      if (!(target instanceof Mob mob) || mob instanceof EnderDragon || mob instanceof WitherBoss || mob instanceof Warden || mob instanceof com.avisnetwork.glyphmagic.story.Guardian || mob.isVehicle()) {
+      if (!(target instanceof Mob mob) || mob instanceof EnderDragon || mob instanceof WitherBoss || mob instanceof Warden || mob instanceof com.avisnetwork.glyphmagic.story.Guardian || mob instanceof com.avisnetwork.glyphmagic.story.Titan || mob.isVehicle()) {
          return false;
       }
 

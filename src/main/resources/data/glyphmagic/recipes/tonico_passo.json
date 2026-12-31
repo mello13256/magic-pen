@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:frasco_tinta"
+  },
+  {
+   "item": "minecraft:phantom_membrane"
+  },
+  {
+   "item": "minecraft:sugar"
+  },
+  {
+   "item": "minecraft:rabbit_foot"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:tonico_passo",
+  "count": 2
+ }
+}

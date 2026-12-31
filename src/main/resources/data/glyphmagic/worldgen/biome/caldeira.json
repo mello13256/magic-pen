@@ -1,0 +1,65 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "sky_color": 3805706,
+  "fog_color": 5906960,
+  "water_color": 2787984,
+  "water_fog_color": 666160,
+  "mood_sound": {
+   "sound": "minecraft:ambient.nether_wastes.mood",
+   "tick_delay": 6000,
+   "block_search_extent": 8,
+   "offset": 2.0
+  },
+  "particle": {
+   "options": {
+    "type": "minecraft:ash"
+   },
+   "probability": 0.02
+  }
+ },
+ "spawners": {
+  "monster": [
+   {
+    "type": "glyphmagic:fagulha",
+    "weight": 70,
+    "minCount": 2,
+    "maxCount": 4
+   },
+   {
+    "type": "glyphmagic:sentinela",
+    "weight": 12,
+    "minCount": 1,
+    "maxCount": 1
+   }
+  ],
+  "creature": [],
+  "ambient": [],
+  "axolotls": [],
+  "underground_water_creature": [],
+  "water_creature": [],
+  "water_ambient": [],
+  "misc": []
+ },
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "glyphmagic:veio_escoria"
+  ],
+  [],
+  [],
+  [
+   "glyphmagic:agulha_escoria"
+  ],
+  []
+ ]
+}

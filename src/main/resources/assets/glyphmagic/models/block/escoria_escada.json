@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "glyphmagic:block/escoria_tijolos",
+  "top": "glyphmagic:block/escoria_tijolos",
+  "side": "glyphmagic:block/escoria_tijolos"
+ }
+}

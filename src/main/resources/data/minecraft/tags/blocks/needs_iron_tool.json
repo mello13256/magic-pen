@@ -3,6 +3,10 @@
  "values": [
   "glyphmagic:runita_minerio",
   "glyphmagic:runita_minerio_ardosia",
-  "glyphmagic:runita_bloco"
+  "glyphmagic:runita_bloco",
+  "glyphmagic:escoria_veio",
+  "glyphmagic:nacar_veio",
+  "glyphmagic:alabastro_veio",
+  "glyphmagic:verdete_bloco"
  ]
 }

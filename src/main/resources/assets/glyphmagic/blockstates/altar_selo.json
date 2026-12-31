@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "chefe=0": {
+   "model": "glyphmagic:block/altar_selo_0"
+  },
+  "chefe=1": {
+   "model": "glyphmagic:block/altar_selo_1"
+  },
+  "chefe=2": {
+   "model": "glyphmagic:block/altar_selo_2"
+  },
+  "chefe=3": {
+   "model": "glyphmagic:block/altar_selo_3"
+  }
+ }
+}

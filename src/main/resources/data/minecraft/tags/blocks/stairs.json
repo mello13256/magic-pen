@@ -2,6 +2,9 @@
  "replace": false,
  "values": [
   "glyphmagic:folhelho_tijolos_escada",
-  "glyphmagic:tinta_seca_escada"
+  "glyphmagic:tinta_seca_escada",
+  "glyphmagic:escoria_escada",
+  "glyphmagic:nacar_escada",
+  "glyphmagic:alabastro_escada"
  ]
 }

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:escoria_tijolos"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:escoria_laje",
+  "count": 6
+ }
+}

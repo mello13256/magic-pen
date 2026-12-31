@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:frasco_tinta"
+  },
+  {
+   "item": "glyphmagic:vidro_zenite"
+  },
+  {
+   "item": "minecraft:amethyst_shard"
+  },
+  {
+   "item": "minecraft:amethyst_shard"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:tonico_eco",
+  "count": 2
+ }
+}

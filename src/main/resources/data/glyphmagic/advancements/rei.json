@@ -1,0 +1,17 @@
+{
+ "display": {
+  "icon": {
+   "item": "glyphmagic:verdete_bloco"
+  },
+  "title": "Só mais uma correção",
+  "description": "Vença o Rei Azinhavre",
+  "frame": "challenge",
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "feito": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "glyphmagic:serafel"
+}

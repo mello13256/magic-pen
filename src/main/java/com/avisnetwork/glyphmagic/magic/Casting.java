@@ -48,6 +48,7 @@ public final class Casting {
             say(p, n == 0 ? "§7Nenhuma magia sua por aqui" : all ? "§dTodas as suas magias se desfizeram" : "§dMagia desfeita");
          }
          case "portal" -> PortalEntity.choose(p, d);
+         case "selo" -> Regalia.rune(p, d.getBoolean("tudo"));
          case "historia" -> com.avisnetwork.glyphmagic.story.Story.message(p, d);
          default -> {
          }
@@ -81,6 +82,10 @@ public final class Casting {
          return;
       }
 
+      if (Regalia.busy(p)) {
+         return;
+      }
+
       LAST.put(p.getUUID(), now);
       boolean store = d.getBoolean("guardar");
       Mage m = Mage.of(p);
@@ -96,7 +101,7 @@ public final class Casting {
          } else if (store) {
             give(p, OrbItem.program(pr.write()), pr.color);
          } else {
-            pr.run(new Cast(p, pr.look(), p.getLookAngle(), pr.power));
+            pr.run(new Cast(p, pr.look(), p.getLookAngle(), pr.power * Regalia.power(p)));
          }
 
          return;
@@ -194,7 +199,7 @@ public final class Casting {
 
       Program pr = Program.read(s.getTagElement("Programa"));
       if (pr != null) {
-         pr.run(new Cast(p, pr.look(), p.getLookAngle(), pr.power));
+         pr.run(new Cast(p, pr.look(), p.getLookAngle(), pr.power * Regalia.power(p)));
          return true;
       }
 

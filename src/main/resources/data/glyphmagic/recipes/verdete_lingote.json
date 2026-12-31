@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:escoria_viva"
+  },
+  {
+   "item": "glyphmagic:nacar_negro"
+  },
+  {
+   "item": "glyphmagic:vidro_zenite"
+  },
+  {
+   "item": "glyphmagic:nulita_lingote"
+  },
+  {
+   "item": "minecraft:copper_ingot"
+  },
+  {
+   "item": "minecraft:copper_ingot"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:verdete_lingote",
+  "count": 2
+ }
+}

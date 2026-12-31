@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M  ",
+  "MM ",
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:escoria_tijolos"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:escoria_escada",
+  "count": 4
+ }
+}

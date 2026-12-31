@@ -92,7 +92,7 @@ public final class Lasso {
          }
       }
 
-      if (prey == null || prey instanceof com.avisnetwork.glyphmagic.story.Guardian || prey instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+      if (prey == null || prey instanceof com.avisnetwork.glyphmagic.story.Guardian || prey instanceof com.avisnetwork.glyphmagic.story.Titan || prey instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
          c.failed = "Mire numa criatura";
          return;
       }

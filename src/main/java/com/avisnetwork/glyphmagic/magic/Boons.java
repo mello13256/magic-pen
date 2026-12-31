@@ -47,7 +47,7 @@ public final class Boons {
    public static double power(LivingEntity who, Formula f) {
       double k = PACT.containsKey(who.getUUID()) ? 1.5 : 1.0;
       if (who instanceof ServerPlayer p) {
-         k *= Mage.of(p).strength() * com.avisnetwork.glyphmagic.world.RelicItem.power(p, f) * com.avisnetwork.glyphmagic.world.Gear.power(p);
+         k *= Mage.of(p).strength() * com.avisnetwork.glyphmagic.world.RelicItem.power(p, f) * com.avisnetwork.glyphmagic.world.Gear.power(p) * Regalia.power(p);
       }
 
       return k;

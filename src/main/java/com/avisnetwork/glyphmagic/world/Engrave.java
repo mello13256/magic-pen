@@ -84,7 +84,7 @@ public final class Engrave {
    /** De 0 a 1: a qualidade do material da composicao; negativo = nao serve. */
    public static double material(ItemStack s) {
       Item i = s.getItem();
-      return i == Things.NULITA.get() ? 1.0 : i == Things.ESTELITA.get() ? 0.68 : i == Things.UNSTABLE.get() ? 0.45 : i == Items.ECHO_SHARD ? 0.5 : i == Things.RUNITA.get() ? 0.36 : i == Things.DUST.get() ? 0.18 : i == Items.AMETHYST_SHARD ? 0.10 : -1.0;
+      return i == Things.VERDETE.get() ? 1.25 : i == Things.NULITA.get() ? 1.0 : i == Things.ESTELITA.get() ? 0.68 : i == Things.UNSTABLE.get() ? 0.45 : i == Items.ECHO_SHARD ? 0.5 : i == Things.RUNITA.get() ? 0.36 : i == Things.DUST.get() ? 0.18 : i == Items.AMETHYST_SHARD ? 0.10 : -1.0;
    }
 
    /** Quantos do material a magia pede. */

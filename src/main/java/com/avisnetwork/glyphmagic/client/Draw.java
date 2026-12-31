@@ -236,7 +236,7 @@ public final class Draw {
 
       m.b = d;
       Vec3 p = eye.add(d.scale(2.4));
-      Dust.P q = Dust.add(0, p, Dust.ball(0.012), 0.02 + Dust.RND.nextDouble() * 0.02, 14, 0xFFFFFF, 0xFFC0F4);
+      Dust.P q = Dust.add(0, p, Dust.ball(0.012), 0.02 + Dust.RND.nextDouble() * 0.02, 14, 0xFFFFFF, Regal.mine() ? 0xA8FFD8 : 0xFFC0F4);
       q.grav = 0.002;
    }
 
@@ -262,7 +262,19 @@ public final class Draw {
    }
 
    static void read(Mark m) {
-      String k = Mine.recognize(m.flat);
+      String k = Regal.mine() ? Mine.recognizeSealed(m.flat) : Mine.recognize(m.flat);
+      if (k != null && k.startsWith("!")) { // runa do Selo: age na hora, nao vira magia
+         MARKS.remove(m);
+         m.gone = 0;
+         FADING.add(m);
+         for (Vec3 p : m.world) {
+            Dust.puff(7, p, Dust.ball(0.03), 0.4, com.avisnetwork.glyphmagic.magic.Regalia.GREEN, com.avisnetwork.glyphmagic.magic.Regalia.PALE);
+         }
+
+         Regal.rune(k);
+         return;
+      }
+
       int have = runes().size();
       Rune only = k != null && k.length() == 1 ? Rune.of(k.charAt(0)) : null;
       if (k == null) {
@@ -294,9 +306,12 @@ public final class Draw {
          sound(SoundEvents.FIRE_EXTINGUISH, 1.4F, 0.3F);
       } else {
          Rune r = m.runes.isEmpty() ? Rune.ARCANO : m.runes.get(0);
+         Shade.jade = Regal.mine();
          for (Vec3 p : m.world) {
             Dust.puff(r.style, p, Dust.ball(0.02), 0.25, r.c1, r.c2);
          }
+
+         Shade.jade = false;
 
          sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F + 0.25F * runes().size(), 1.0F);
          noteAge = 99;
@@ -367,6 +382,7 @@ public final class Draw {
       // Os riscos correm para o centro da mira e viram a magia (ou a esfera).
       Minecraft mc = Minecraft.getInstance();
       Vec3 to = mc.gameRenderer.getMainCamera().getPosition().add(mc.player.getLookAngle().scale(store ? 1.2 : 2.6));
+      Shade.jade = Regal.mine();
       for (Mark m : MARKS) {
          Rune r = m.runes.isEmpty() ? Rune.ARCANO : m.runes.get(0);
          for (int i = 0; i < m.world.size(); i += 2) {
@@ -376,6 +392,7 @@ public final class Draw {
          }
       }
 
+      Shade.jade = false;
       fade();
    }
 
@@ -415,6 +432,10 @@ public final class Draw {
       boolean ok = !m.runes.isEmpty() || m.program != null;
       int c1 = ok ? m.runes.isEmpty() ? m.program.getInt("cor") : m.runes.get(0).c1 : m.done ? 0x777788 : 0xE43FCB;
       int c2 = ok && !m.runes.isEmpty() ? m.runes.get(0).c2 : 0xFFFFFF;
+      Shade.jade = Regal.mine();
+      c1 = Shade.verde(c1);
+      c2 = Shade.verde(c2);
+      Shade.jade = false;
       Shade.begin(Shade.BOLT, t, 0, 1, fade, c1, c2);
       double w = (Mine.sheet == 1 ? 0.055 : 0.042 - 0.014 * m.calm) * (1 + 0.12 * Math.sin(t * 9)) * (m.gone >= 0 ? 1 + m.gone * 0.1 : 1);
       Shade.ribbon(m.world, w, w, 0, 1);

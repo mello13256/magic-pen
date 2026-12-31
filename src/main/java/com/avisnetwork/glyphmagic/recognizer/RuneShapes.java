@@ -49,6 +49,32 @@ public final class RuneShapes {
       }
    }
 
+   /** As duas runas do Selo: so existem para quem esta vestindo. O laco desata tudo; a coroa mexe no elmo. */
+   public static final double[] LACO = {0, 1, 0.2, 0.75, 0.5, 0.45, 0.68, 0.2, 0.62, 0.03, 0.5, 0, 0.38, 0.03, 0.32, 0.2, 0.5, 0.45, 0.8, 0.75, 1, 1},
+      COROA = {0, 1, 0, 0, 0.27, 0.55, 0.5, 0, 0.73, 0.55, 1, 0, 1, 1, 0, 1};
+
+   public static PointCloudRecognizer sealed(Map<String, List<double[]>> custom) {
+      PointCloudRecognizer r = build(custom);
+      for (int k = 0; k < 2; k++) {
+         for (double t : new double[]{-16, -8, 0, 8, 16}) {
+            for (double[] s : new double[][]{{1, 1}, {1, 0.65}, {0.65, 1}}) {
+               r.addTemplate(k == 0 ? "!laco" : "!coroa", turn(k == 0 ? LACO : COROA, t, s[0], s[1]));
+            }
+         }
+      }
+
+      return r;
+   }
+
+   public static List<double[]> points(double[] p) {
+      List<double[]> l = new ArrayList<>();
+      for (int i = 0; i + 1 < p.length; i += 2) {
+         l.add(new double[]{p[i], p[i + 1]});
+      }
+
+      return l;
+   }
+
    /** custom: desenhos do jogador; uma runa com desenho proprio perde os modelos de fabrica. */
    public static PointCloudRecognizer build(Map<String, List<double[]>> custom) {
       PointCloudRecognizer r = new PointCloudRecognizer();

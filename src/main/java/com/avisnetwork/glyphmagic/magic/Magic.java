@@ -54,9 +54,12 @@ public final class Magic {
          return false;
       }
 
+      int old = Fx.now;
+      Fx.now = c.jade;
       try {
          if (c.repeat == 0) {
             flourish(c);
+            Regalia.pulse(c.caster);
          }
 
          f.accept(c);
@@ -69,6 +72,8 @@ public final class Magic {
          }
       } catch (RuntimeException e) {
          error(c, e);
+      } finally {
+         Fx.now = old;
       }
 
       return false;
@@ -106,6 +111,7 @@ public final class Magic {
       LIVE.addAll(FRESH);
       FRESH.clear();
       for (Live l : new ArrayList<>(LIVE)) {
+         Fx.now = l.cast.jade;
          if (!l.dead && (l.cast.caster.isRemoved() || l.cast.caster.level() != l.cast.level)) {
             l.dead = true;
          }
@@ -135,6 +141,7 @@ public final class Magic {
          }
       }
 
+      Fx.now = 0;
       Boons.tick();
       TimeStop.tick();
       Lasso.tick();
@@ -206,6 +213,8 @@ public final class Magic {
       Rewind.clear();
       Touch.clear();
       Boons.clear();
+      Regalia.clear();
+      Marks.clear();
    }
 
    public static double damage() {

@@ -1,0 +1,11 @@
+{
+ "type": "glyphmagic:zenite",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "glyphmagic:zenite",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "glyphmagic:zenite"
+  }
+ }
+}

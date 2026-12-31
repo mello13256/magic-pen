@@ -72,6 +72,8 @@ public final class Touch {
 
       if (e instanceof com.avisnetwork.glyphmagic.story.Guardian g) {
          g.touched(c.f, element);
+      } else if (e instanceof com.avisnetwork.glyphmagic.story.Titan t) {
+         t.touched(c.f);
       }
 
       if (ok && c.caster instanceof ServerPlayer p) {

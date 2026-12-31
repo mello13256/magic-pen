@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MM",
+  "MM"
+ ],
+ "key": {
+  "M": {
+   "item": "glyphmagic:nacar"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:nacar_tijolos",
+  "count": 4
+ }
+}

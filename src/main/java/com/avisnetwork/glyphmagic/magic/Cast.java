@@ -35,6 +35,8 @@ public final class Cast {
    public final Rune inf;
    public final double power;
    public final int serial = serials++;
+   /** Cor do Selo de Verdete: ver Regalia.jade. */
+   final int jade;
    public Vec3 look;
    public Vec3 eye;
    /** Riscos desenhados: pares (comeco, fim) como direcoes no mundo. */
@@ -63,6 +65,7 @@ public final class Cast {
       this.c1 = f.c1();
       this.c2 = f.c2();
       this.rnd = caster.getRandom();
+      this.jade = Regalia.jade(caster, f);
    }
 
    /** Toque leve de elemento, para golpes com arma gravada. */
@@ -273,15 +276,15 @@ public final class Cast {
    // ---- enfeites ----
 
    Fx fx(int kind, Vec3 at) {
-      return new Fx(kind, at).color(this.c1, this.c2);
+      return new Fx(kind, at).jade(this.jade).color(this.c1, this.c2);
    }
 
    Fx fx(int kind, Entity e) {
-      return new Fx(kind, e).color(this.c1, this.c2);
+      return new Fx(kind, e).jade(this.jade).color(this.c1, this.c2);
    }
 
    void burst(Vec3 at, double size, Rune r) {
-      new Fx(FxMsg.BURST, at).size(size).p(r.style).color(r.c1, r.c2).life(30).send(this.level);
+      new Fx(FxMsg.BURST, at).jade(this.jade).size(size).p(r.style).color(r.c1, r.c2).life(30).send(this.level);
    }
 
    void burst(Vec3 at, double size) {

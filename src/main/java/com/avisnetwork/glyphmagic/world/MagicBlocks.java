@@ -232,7 +232,7 @@ public final class MagicBlocks {
    }
 
    public static boolean ground(BlockState s) {
-      return s.is(BlockTags.DIRT) || s.is(Things.DRAFT_GRASS.get()) || s.is(Things.INK_GRASS.get()) || s.is(Things.BLANK_DUST.get());
+      return s.is(BlockTags.DIRT) || s.is(Things.DRAFT_GRASS.get()) || s.is(Things.INK_GRASS.get()) || s.is(Things.BLANK_DUST.get()) || s.is(Things.SILT.get());
    }
 
    /** Muda da arvore de tinta. */

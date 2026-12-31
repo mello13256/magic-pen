@@ -35,6 +35,7 @@ public final class ServerEvents {
    public static void tick(TickEvent.ServerTickEvent e) {
       if (e.phase == TickEvent.Phase.END) {
          Magic.tick();
+         Regalia.tick(e.getServer());
          com.avisnetwork.glyphmagic.world.PortalEntity.tickOpening(e.getServer());
          Story.tick(e.getServer());
          com.avisnetwork.glyphmagic.story.Siege.tick(e.getServer());
@@ -56,6 +57,7 @@ public final class ServerEvents {
          }
 
          Mage.of(p).sync(p);
+         Regalia.login(p);
          p.awardRecipes(p.server.getRecipeManager().getRecipes().stream().filter(r -> r.getId().getNamespace().equals(GlyphMagic.MODID)).toList());
          if (Config.GIFT.get() && !p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG).getBoolean("glyphmagic_tomo")) {
             net.minecraft.nbt.CompoundTag t = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
@@ -73,6 +75,7 @@ public final class ServerEvents {
    public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
       if (e.getEntity() instanceof ServerPlayer p) {
          Magic.dismiss(p, true);
+         Regalia.logout(p);
          Mage.forget(p);
       }
    }

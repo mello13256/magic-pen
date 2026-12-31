@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GVG",
+  "VGV",
+  "GVG"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "V": {
+   "item": "glyphmagic:vidro_zenite"
+  }
+ },
+ "result": {
+  "item": "glyphmagic:vitral",
+  "count": 8
+ }
+}

@@ -40,7 +40,7 @@ public final class TimeStop {
          return;
       }
 
-      if (e instanceof com.avisnetwork.glyphmagic.story.Guardian) {
+      if (e instanceof com.avisnetwork.glyphmagic.story.Guardian || e instanceof com.avisnetwork.glyphmagic.story.Titan) {
          ticks = Math.min(ticks, 24);
       }
 

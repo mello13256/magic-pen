@@ -34,6 +34,8 @@ public final class Mage {
    public final List<CompoundTag> places = new ArrayList<>();
    /** Para onde a historia manda ir agora, ou null. */
    public CompoundTag goal;
+   /** O Selo vestido: o amuleto guardado e se o elmo esta fechado; null quando nao veste. */
+   public CompoundTag seal;
    private double style;
    private double shown = -1.0;
    private int free;
@@ -77,6 +79,7 @@ public final class Mage {
          }
 
          m.goal = t.contains("conto") && t.contains("alvo") ? t.getCompound("alvo") : null;
+         m.seal = t.contains("selo") ? t.getCompound("selo") : null;
          t.getList("achadas", Tag.TAG_STRING).forEach(s -> m.found.add(s.getAsString()));
          t.getList("lugares", Tag.TAG_COMPOUND).forEach(s -> m.places.add((CompoundTag)s));
       }
@@ -92,6 +95,10 @@ public final class Mage {
       t.put("conto", this.tale.copy());
       if (this.goal != null) {
          t.put("alvo", this.goal);
+      }
+
+      if (this.seal != null) {
+         t.put("selo", this.seal);
       }
 
       ListTag l = new ListTag();
@@ -148,7 +155,8 @@ public final class Mage {
    }
 
    public int max(ServerPlayer p) {
-      return 120 + 5 * this.done() + com.avisnetwork.glyphmagic.world.Gear.mana(p) + (com.avisnetwork.glyphmagic.world.RelicItem.has(p, Rune.ARCANO) ? 30 : 0);
+      int n = 120 + 5 * this.done() + com.avisnetwork.glyphmagic.world.Gear.mana(p) + (com.avisnetwork.glyphmagic.world.RelicItem.has(p, Rune.ARCANO) ? 30 : 0);
+      return this.seal != null ? (int)Math.round(n * Regalia.MANA) : n;
    }
 
    /** Forca das magias que vem da historia. */
@@ -206,6 +214,7 @@ public final class Mage {
    }
 
    public void tick(ServerPlayer p) {
+      Regalia.tick(p);
       this.free = Math.max(0, this.free - 1);
       this.style = Math.max(0.0, this.style - 0.35 - this.style * 0.004);
       if (this.clock % 10 == 0) {

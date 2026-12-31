@@ -160,7 +160,7 @@ public final class Hud {
       }
    }
 
-   /** O Tome falando: letra por letra, sem travar o jogo. */
+   /** O Velino falando: letra por letra, sem travar o jogo. */
    private static void speech(GuiGraphics g, Font font, int w, int h, double step) {
       String s = SPEECH.peek();
       if (s == null) {
@@ -211,7 +211,7 @@ public final class Hud {
    private static void mana(GuiGraphics g, Font font, int w, int h) {
       double x = w / 2.0 + 112, y = h - 12;
       double q = Mine.free ? 1 : Math.max(0, Math.min(1, mana / Math.max(1, Mine.maxMana)));
-      int c = Mine.free ? 0xFFCB4F : 0x8A5CFF;
+      int c = Mine.free ? 0xFFCB4F : Regal.mine() ? com.avisnetwork.glyphmagic.magic.Regalia.GREEN : 0x8A5CFF;
       int bx = (int)x + 13, by = (int)y - 3;
       int a = (int)(show * 255);
       g.fill(bx - 1, by - 1, bx + 61, by + 6, (int)(a * 0.65) << 24 | 0x0C0616);
@@ -292,6 +292,14 @@ public final class Hud {
             boolean ok = Mine.knows(r);
             Ui.glyph(g, Mine.drawing(String.valueOf(r.letter)), x + (cell - size) / 2.0, y0, size, ok ? r.c1 : 0x444455, ok ? r.c2 : 0x777788, sheet, 1);
             Ui.center(g, ok ? r.title : "riscada", x + cell / 2.0, y0 + size + 3, Math.max(8, (int)(255 * sheet)) << 24 | Dust.mix(ok ? r.c1 : 0xE01A34, 0xFFFFFF, 0.5), strong ? 0.62F : 0.5F);
+         }
+
+         if (Regal.mine()) { // as duas runas do Selo, em cima da cola
+            for (int i = 0; i < 2; i++) {
+               int x = w / 2 + (i == 0 ? -46 : 10), y1 = y0 - size - 16;
+               Ui.glyph(g, com.avisnetwork.glyphmagic.recognizer.RuneShapes.points(i == 0 ? com.avisnetwork.glyphmagic.recognizer.RuneShapes.COROA : com.avisnetwork.glyphmagic.recognizer.RuneShapes.LACO), x + 13 - size / 2.0, y1, size, com.avisnetwork.glyphmagic.magic.Regalia.GREEN, com.avisnetwork.glyphmagic.magic.Regalia.PALE, sheet, 1);
+               Ui.center(g, i == 0 ? "tirar ou pôr o elmo" : "tirar a armadura", x + 13, y1 + size + 3, Math.max(8, (int)(255 * sheet)) << 24 | 0x9FF5CC, strong ? 0.62F : 0.5F);
+            }
          }
 
          return;

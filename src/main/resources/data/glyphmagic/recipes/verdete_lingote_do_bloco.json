@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:verdete_bloco"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:verdete_lingote",
+  "count": 9
+ }
+}

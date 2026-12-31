@@ -1,0 +1,66 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "sky_color": 402990,
+  "fog_color": 670274,
+  "water_color": 2787984,
+  "water_fog_color": 666160,
+  "mood_sound": {
+   "sound": "minecraft:ambient.warped_forest.mood",
+   "tick_delay": 6000,
+   "block_search_extent": 8,
+   "offset": 2.0
+  },
+  "particle": {
+   "options": {
+    "type": "minecraft:warped_spore"
+   },
+   "probability": 0.006
+  }
+ },
+ "spawners": {
+  "monster": [
+   {
+    "type": "glyphmagic:lanterna",
+    "weight": 70,
+    "minCount": 1,
+    "maxCount": 3
+   },
+   {
+    "type": "glyphmagic:sentinela",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 1
+   }
+  ],
+  "creature": [],
+  "ambient": [],
+  "axolotls": [],
+  "underground_water_creature": [],
+  "water_creature": [],
+  "water_ambient": [],
+  "misc": []
+ },
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "glyphmagic:veio_nacar"
+  ],
+  [],
+  [],
+  [
+   "glyphmagic:corais",
+   "glyphmagic:costela"
+  ],
+  []
+ ]
+}

@@ -19,6 +19,23 @@
   "glyphmagic:tinta_seca",
   "glyphmagic:tinta_seca_tijolos",
   "glyphmagic:tinta_seca_escada",
-  "glyphmagic:tinta_seca_laje"
+  "glyphmagic:tinta_seca_laje",
+  "glyphmagic:escoria",
+  "glyphmagic:escoria_tijolos",
+  "glyphmagic:escoria_veio",
+  "glyphmagic:nacar",
+  "glyphmagic:nacar_tijolos",
+  "glyphmagic:nacar_veio",
+  "glyphmagic:alabastro",
+  "glyphmagic:alabastro_tijolos",
+  "glyphmagic:alabastro_veio",
+  "glyphmagic:verdete_bloco",
+  "glyphmagic:verdete_tijolos",
+  "glyphmagic:escoria_escada",
+  "glyphmagic:escoria_laje",
+  "glyphmagic:nacar_escada",
+  "glyphmagic:nacar_laje",
+  "glyphmagic:alabastro_escada",
+  "glyphmagic:alabastro_laje"
  ]
 }

@@ -41,7 +41,24 @@ public final class Shade {
    /** Onde esta a camera e para onde aponta, para virar os quadrados de frente. */
    static Vec3 cam = Vec3.ZERO, right = new Vec3(1, 0, 0), up = new Vec3(0, 1, 0);
 
+   /** Ligado, toda cor vira verdete: e o Selo de quem conjura. */
+   static boolean jade;
+   private static final int[] VERDETE = {0x02120C, 0x075238, 0x12A868, 0x35E79A, 0x9DFFD2, 0xFFFFFF};
+
    private Shade() {
+   }
+
+   /** Mesma luz, outra cor. O que ja era cinza ou branco quase nao muda. */
+   static int verde(int c) {
+      if (!jade) {
+         return c;
+      }
+
+      double x = (c >> 16 & 255) / 255.0, y = (c >> 8 & 255) / 255.0, z = (c & 255) / 255.0;
+      double hi = Math.max(x, Math.max(y, z)), lo = Math.min(x, Math.min(y, z)), sat = hi <= 0 ? 0 : (hi - lo) / hi;
+      double q = Math.min(0.999, 0.55 * hi + 0.30 * lo + 0.15 * (x * 0.3 + y * 0.6 + z * 0.1)) * (VERDETE.length - 1);
+      int g = Dust.mix(VERDETE[(int)q], VERDETE[(int)q + 1], q - (int)q);
+      return Dust.mix(c, g, Math.min(1, sat * 2.4));
    }
 
    static boolean ready() {
@@ -112,6 +129,8 @@ public final class Shade {
    }
 
    static void begin(int mode, double time, double seed, double age, double fade, int c1, int c2, double p0, double p1, double p2, double p3) {
+      c1 = verde(c1);
+      c2 = verde(c2);
       Shade.mode = mode;
       shader = family(mode);
       RenderSystem.setShaderTexture(3, noise());

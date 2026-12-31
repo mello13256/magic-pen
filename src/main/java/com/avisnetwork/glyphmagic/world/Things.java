@@ -4,6 +4,8 @@ import com.avisnetwork.glyphmagic.GlyphMagic;
 import com.avisnetwork.glyphmagic.core.Rune;
 import com.avisnetwork.glyphmagic.story.Critters;
 import com.avisnetwork.glyphmagic.story.Guardian;
+import com.avisnetwork.glyphmagic.story.Titan;
+import com.avisnetwork.glyphmagic.story.Wardens;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -121,6 +123,57 @@ public final class Things {
    public static final RegistryObject<EntityType<Critters.Scribe>> SCRIBE = ENTITIES.register("copista", () -> EntityType.Builder.<Critters.Scribe>of(Critters.Scribe::new, MobCategory.MONSTER).sized(0.7F, 2.1F).clientTrackingRange(9).build("copista"));
    public static final RegistryObject<EntityType<Critters.Crane>> CRANE = ENTITIES.register("dobradura", () -> EntityType.Builder.<Critters.Crane>of(Critters.Crane::new, MobCategory.CREATURE).sized(0.8F, 0.7F).clientTrackingRange(9).build("dobradura"));
 
+   // ---- os selos ----
+   public static final RegistryObject<Item> SLAG_CORE = item("escoria_viva", "Brasa que não apaga. Vem da Caldeira");
+   public static final RegistryObject<Item> PEARL = item("nacar_negro", "Lasca de concha funda. Vem do Fundo");
+   public static final RegistryObject<Item> PRISM = item("vidro_zenite", "Caco que guarda luz. Vem do Zênite");
+   public static final RegistryObject<Item> VERDETE = item("verdete_lingote", "Metal que nunca seca. O melhor material para gravar que existe");
+   public static final RegistryObject<Item> KEY_CALDEIRA = item("chave_caldeira", "Abre a porta do selo na fortaleza");
+   public static final RegistryObject<Item> KEY_FUNDO = item("chave_fundo", "Abre a porta do selo no galeão");
+   public static final RegistryObject<Item> KEY_ZENITE = item("chave_zenite", "Abre a porta do selo na nau voadora");
+   public static final RegistryObject<Item> PART_CALDEIRA = item("fragmento_caldeira", "Um terço do selo do Rei", "Leve os três ao trono do castelo");
+   public static final RegistryObject<Item> PART_FUNDO = item("fragmento_fundo", "Um terço do selo do Rei", "Leve os três ao trono do castelo");
+   public static final RegistryObject<Item> PART_ZENITE = item("fragmento_zenite", "Um terço do selo do Rei", "Leve os três ao trono do castelo");
+   public static final RegistryObject<Item> TONIC_MANA = show(ITEMS.register("tonico_mana", () -> new InkItems.Tonic(0, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON), "Enche a mana e regenera por 8 segundos")));
+   public static final RegistryObject<Item> TONIC_STONE = show(ITEMS.register("tonico_pedra", () -> new InkItems.Tonic(1, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON), "Resistência e vida extra por 45 segundos")));
+   public static final RegistryObject<Item> TONIC_FREE = show(ITEMS.register("tonico_eco", () -> new InkItems.Tonic(2, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON), "Magias de graça por 15 segundos")));
+   public static final RegistryObject<Item> TONIC_WIND = show(ITEMS.register("tonico_passo", () -> new InkItems.Tonic(3, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON), "Corre, pula alto e cai devagar por 90 segundos")));
+   public static final RegistryObject<Item> MAP = show(ITEMS.register("carta", () -> new InkItems.Chart(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON))));
+   public static final RegistryObject<Item> BELL = show(ITEMS.register("sino_retorno", () -> new InkItems.Bell(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))));
+   public static final RegistryObject<Item> AMULET = show(ITEMS.register("selo", () -> new SealItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC))));
+   public static final RegistryObject<Item> HAMMER = show(ITEMS.register("malho", () -> new Mythic(0, 15, 0.95, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC), "Botão direito: salta e afunda o chão")));
+   public static final RegistryObject<Item> HARPOON = show(ITEMS.register("fisga", () -> new Mythic(1, 11, 1.5, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC), "Botão direito: puxa o inimigo, ou puxa você até a parede", "Alcança dois blocos a mais")));
+   public static final RegistryObject<Item> BOW = show(ITEMS.register("arco", () -> new Mythic(2, 0, 4, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC), "Segure e solte. Não gasta flecha", "Carga cheia atravessa e solta cacos que procuram alvos")));
+   public static final RegistryObject<Item> HOURGLASS = show(ITEMS.register("ampulheta", () -> new Mythic(3, 0, 4, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC), "Botão direito: para o tempo em volta por 3 segundos", "Também deixa os outros três prontos de novo")));
+   public static final RegistryObject<Block> SEAL_DOOR = block("porta_selo", () -> new SealBlocks.Door(tough(MapColor.COLOR_LIGHT_GREEN).lightLevel(s -> 11)));
+   public static final RegistryObject<Block> THRONE = block("altar_selo", () -> new SealBlocks.Throne(tough(MapColor.COLOR_GREEN).lightLevel(s -> 12)));
+   public static final RegistryObject<Block> SLAG = block("escoria", () -> new Block(hard(MapColor.COLOR_BLACK, SoundType.BASALT, 0)));
+   public static final RegistryObject<Block> SLAG_BRICKS = block("escoria_tijolos", () -> new Block(hard(MapColor.COLOR_BLACK, SoundType.NETHER_BRICKS, 0)));
+   public static final RegistryObject<Block> SLAG_STAIRS = block("escoria_escada", () -> new StairBlock(() -> SLAG_BRICKS.get().defaultBlockState(), hard(MapColor.COLOR_BLACK, SoundType.NETHER_BRICKS, 0)));
+   public static final RegistryObject<Block> SLAG_SLAB = block("escoria_laje", () -> new SlabBlock(hard(MapColor.COLOR_BLACK, SoundType.NETHER_BRICKS, 0)));
+   public static final RegistryObject<Block> SLAG_VEIN = block("escoria_veio", () -> new DropExperienceBlock(hard(MapColor.FIRE, SoundType.BASALT, 11), UniformInt.of(3, 6)));
+   public static final RegistryObject<Block> SILT = block("lodo_seco", () -> new Block(turf(MapColor.TERRACOTTA_CYAN, SoundType.PACKED_MUD)));
+   public static final RegistryObject<Block> NACRE = block("nacar", () -> new Block(hard(MapColor.WARPED_WART_BLOCK, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> NACRE_BRICKS = block("nacar_tijolos", () -> new Block(hard(MapColor.WARPED_WART_BLOCK, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> NACRE_STAIRS = block("nacar_escada", () -> new StairBlock(() -> NACRE_BRICKS.get().defaultBlockState(), hard(MapColor.WARPED_WART_BLOCK, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> NACRE_SLAB = block("nacar_laje", () -> new SlabBlock(hard(MapColor.WARPED_WART_BLOCK, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> NACRE_VEIN = block("nacar_veio", () -> new DropExperienceBlock(hard(MapColor.WARPED_WART_BLOCK, SoundType.CALCITE, 7), UniformInt.of(3, 6)));
+   public static final RegistryObject<Block> CORAL = block("coral_lume", () -> new MagicBlocks.Weed(plant().lightLevel(s -> 12)));
+   public static final RegistryObject<Block> ALABASTER = block("alabastro", () -> new Block(hard(MapColor.QUARTZ, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> ALABASTER_BRICKS = block("alabastro_tijolos", () -> new Block(hard(MapColor.QUARTZ, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> ALABASTER_STAIRS = block("alabastro_escada", () -> new StairBlock(() -> ALABASTER_BRICKS.get().defaultBlockState(), hard(MapColor.QUARTZ, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> ALABASTER_SLAB = block("alabastro_laje", () -> new SlabBlock(hard(MapColor.QUARTZ, SoundType.CALCITE, 0)));
+   public static final RegistryObject<Block> ALABASTER_VEIN = block("alabastro_veio", () -> new DropExperienceBlock(hard(MapColor.GOLD, SoundType.CALCITE, 9), UniformInt.of(3, 6)));
+   public static final RegistryObject<Block> STAINED = block("vitral", () -> new net.minecraft.world.level.block.GlassBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.6F).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 8).isValidSpawn((s, g, p, e) -> false).isRedstoneConductor((s, g, p) -> false).isSuffocating((s, g, p) -> false).isViewBlocking((s, g, p) -> false)));
+   public static final RegistryObject<Block> VERDETE_BLOCK = block("verdete_bloco", () -> new Block(hard(MapColor.WARPED_NYLIUM, SoundType.COPPER, 6)));
+   public static final RegistryObject<Block> VERDETE_BRICKS = block("verdete_tijolos", () -> new Block(hard(MapColor.WARPED_NYLIUM, SoundType.COPPER, 0)));
+
+   public static final RegistryObject<EntityType<Titan>> MORVANE = titan("morvane", 3.2F, 6.0F), NACAR = titan("nacar", 2.6F, 2.4F), SERAFEL = titan("serafel", 1.8F, 4.4F), REI = titan("rei", 0.9F, 2.5F);
+   public static final RegistryObject<EntityType<Wardens.Sentry>> SENTINELA = ENTITIES.register("sentinela", () -> EntityType.Builder.<Wardens.Sentry>of(Wardens.Sentry::new, MobCategory.MONSTER).sized(0.8F, 2.2F).clientTrackingRange(9).build("sentinela"));
+   public static final RegistryObject<EntityType<Wardens.Spark>> FAGULHA = ENTITIES.register("fagulha", () -> EntityType.Builder.<Wardens.Spark>of(Wardens.Spark::new, MobCategory.MONSTER).sized(0.9F, 0.7F).fireImmune().clientTrackingRange(8).build("fagulha"));
+   public static final RegistryObject<EntityType<Wardens.Lantern>> LANTERNA = ENTITIES.register("lanterna", () -> EntityType.Builder.<Wardens.Lantern>of(Wardens.Lantern::new, MobCategory.MONSTER).sized(0.9F, 1.4F).clientTrackingRange(9).build("lanterna"));
+   public static final RegistryObject<EntityType<Wardens.Splinter>> ESTILHACO = ENTITIES.register("estilhaco", () -> EntityType.Builder.<Wardens.Splinter>of(Wardens.Splinter::new, MobCategory.MONSTER).sized(0.8F, 0.9F).clientTrackingRange(9).build("estilhaco"));
+
    // ---- equipamento ----
    public static final Map<Gear, List<RegistryObject<Item>>> KIT = new EnumMap<>(Gear.class);
    public static final Map<Rune, RegistryObject<Item>> RELICS = new EnumMap<>(Rune.class);
@@ -144,6 +197,10 @@ public final class Things {
          RELICS.put(r, show(ITEMS.register("reliquia_" + r.name().toLowerCase(java.util.Locale.ROOT), () -> new RelicItem(r, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)))));
       }
 
+      show(ITEMS.register("ovo_sentinela", () -> new ForgeSpawnEggItem(SENTINELA, 0x24443C, 0x1FD487, new Item.Properties())));
+      show(ITEMS.register("ovo_fagulha", () -> new ForgeSpawnEggItem(FAGULHA, 0x1C1512, 0xFF7A1E, new Item.Properties())));
+      show(ITEMS.register("ovo_lanterna", () -> new ForgeSpawnEggItem(LANTERNA, 0x123A40, 0x9CFFF0, new Item.Properties())));
+      show(ITEMS.register("ovo_estilhaco", () -> new ForgeSpawnEggItem(ESTILHACO, 0xF2B8FF, 0xFFE9A0, new Item.Properties())));
       show(ITEMS.register("ovo_borrao", () -> new ForgeSpawnEggItem(BLOT, 0x17102A, 0x8A5CFF, new Item.Properties())));
       show(ITEMS.register("ovo_traca", () -> new ForgeSpawnEggItem(MOTH, 0xE8DFC8, 0x9A5CFF, new Item.Properties())));
       show(ITEMS.register("ovo_copista", () -> new ForgeSpawnEggItem(SCRIBE, 0x2A2140, 0xE8C27A, new Item.Properties())));
@@ -155,6 +212,14 @@ public final class Things {
       SHOWN.forEach(i -> o.accept(i.get()));
       for (int i = 0; i <= Guardian.LAST; i++) {
          o.accept(state(ALTAR_ITEM.get(), "runa", i));
+      }
+
+      for (int i = 1; i < 3; i++) {
+         o.accept(state(SEAL_DOOR.get().asItem(), "selo", i));
+      }
+
+      for (int i = 0; i < 3; i++) {
+         o.accept(state(THRONE.get().asItem(), "chefe", i));
       }
 
       for (int i = 1; i < 10; i++) {
@@ -182,6 +247,14 @@ public final class Things {
 
    private static BlockBehaviour.Properties rock(MapColor c) {
       return BlockBehaviour.Properties.of().mapColor(c).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(c == MapColor.SAND ? SoundType.CALCITE : SoundType.DEEPSLATE);
+   }
+
+   private static BlockBehaviour.Properties hard(MapColor c, SoundType s, int light) {
+      return BlockBehaviour.Properties.of().mapColor(c).strength(2.5F, 9.0F).requiresCorrectToolForDrops().sound(s).lightLevel(x -> light);
+   }
+
+   private static RegistryObject<EntityType<Titan>> titan(String id, float w, float h) {
+      return ENTITIES.register(id, () -> EntityType.Builder.<Titan>of(Titan::new, MobCategory.MONSTER).sized(w, h).fireImmune().clientTrackingRange(12).updateInterval(1).build(id));
    }
 
    private static BlockBehaviour.Properties turf(MapColor c, SoundType s) {
@@ -223,8 +296,20 @@ public final class Things {
          e.put(MOTH.get(), Critters.Moth.attributes().build());
          e.put(SCRIBE.get(), Critters.Scribe.attributes().build());
          e.put(CRANE.get(), Critters.Crane.attributes().build());
+         for (RegistryObject<EntityType<Titan>> t : List.of(MORVANE, NACAR, SERAFEL, REI)) {
+            e.put(t.get(), Titan.attributes().build());
+         }
+
+         e.put(SENTINELA.get(), Wardens.Sentry.attributes().build());
+         e.put(FAGULHA.get(), Wardens.Spark.attributes().build());
+         e.put(LANTERNA.get(), Wardens.Lantern.attributes().build());
+         e.put(ESTILHACO.get(), Wardens.Splinter.attributes().build());
       });
       bus.addListener((SpawnPlacementRegisterEvent e) -> {
+         e.register(SENTINELA.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+         e.register(FAGULHA.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+         e.register(LANTERNA.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+         e.register(ESTILHACO.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
          e.register(BLOT.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
          e.register(MOTH.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
          e.register(SCRIBE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);

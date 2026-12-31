@@ -88,7 +88,7 @@ public final class Guide {
          p("Rasgos", "", "De noite, a céu aberto, o ar pode rasgar perto de você. Vença as ondas e ele fecha e paga.\n\nSó começa depois que você já conjurou doze magias diferentes. Dá para desligar no arquivo de configuração do mod."),
          p("Brasa e âncora", "i:brasa_viva,ancora", "Brasa Viva: toque nela para começar. São quatro ondas, e nenhum inimigo pode ficar encostado nela.\n\nÂncora: tocar chama duas ondas, sempre com Copistas. Vença e ela se quebra.")),
       t("Contratos", "minecraft:paper",
-         p("Serviço rápido", "", "Na aba História, com ou sem história começada, o Tomé oferece tarefas: conjurar com uma runa, vencer inimigos com magia, gravar um item, fechar um rasgo.\n\nCada um paga de 2 a 4 Runitas e uma esfera.\n\nA cada três, vem um Lacre. A cada cinco, dois diamantes, ou dois lingotes de Estelita depois que você atravessar na história.\n\nNão gostou? Clique em Trocar."))
+         p("Serviço rápido", "", "Na aba História, com ou sem história começada, o Velino oferece tarefas: conjurar com uma runa, vencer inimigos com magia, gravar um item, fechar um rasgo.\n\nCada um paga de 2 a 4 Runitas e uma esfera.\n\nA cada três, vem um Lacre. A cada cinco, dois diamantes, ou dois lingotes de Estelita depois que você atravessar na história.\n\nNão gostou? Clique em Trocar."))
    );
 
    /** O assunto que explica um item do mod, ou -1. */

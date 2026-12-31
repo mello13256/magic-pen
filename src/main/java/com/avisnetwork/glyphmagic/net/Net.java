@@ -14,7 +14,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Net {
-   private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(GlyphMagic.id("main"), () -> "6", "6"::equals, "6"::equals);
+   private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(GlyphMagic.id("main"), () -> "7", "7"::equals, "7"::equals);
    /** Preenchidos so no cliente. */
    public static Consumer<FxMsg> onFx = m -> {};
    public static Consumer<FxMsg.Move> onMove = m -> {};
@@ -59,6 +59,10 @@ public final class Net {
 
    public static void near(ServerLevel level, Vec3 at, Object m) {
       CH.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(at.x, at.y, at.z, 160.0, level.dimension())), m);
+   }
+
+   public static void near(ServerLevel level, Vec3 at, String type, CompoundTag data) {
+      near(level, at, new Tag(type, data));
    }
 
    public static void toPlayer(ServerPlayer p, String type, CompoundTag data) {

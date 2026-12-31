@@ -112,13 +112,31 @@ public final class Story {
 
       if (c == Tale.CRYPT) {
          award(p, "selos");
-      } else if (c == Tale.END) {
+      } else if (c == Tale.FORT) {
          award(p, "fim");
+      }
+
+      // quem ja venceu o chefe por conta propria (ou ja vestiu o Selo) nao repete
+      if (c >= Tale.FORT && c <= Tale.KING && (m.tale.getInt("titas") >> c - Tale.FORT & 1) == 1 || c == Tale.WEAR && m.seal != null) {
+         chapter(p, c + 1);
+         return;
       }
 
       aim(p, m);
       m.sync(p);
       Fx.sound(p.serverLevel(), p.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.6, 1.2);
+   }
+
+   /** Um chefe de selo caiu perto deste jogador. */
+   static void sealed(ServerPlayer p, int boss) {
+      if (!progress(p, Tale.FORT + boss, 1)) {
+         Mage.of(p).sync(p);
+      }
+   }
+
+   public static void worn(ServerPlayer p) {
+      award(p, "selo");
+      progress(p, Tale.WEAR, 1);
    }
 
    private static void aim(ServerPlayer p, Mage m) {
@@ -143,8 +161,11 @@ public final class Story {
             ItemStack pen = new ItemStack(Things.KIT.get(Gear.NULITA).get(0).get());
             pen.setHoverName(Component.literal("Caneta do Revisor").withStyle(s -> s.withColor(0xFF5A6A).withItalic(false)));
             Engrave.write(pen, Formula.of("MMM"), 30);
-            yield List.of(pen, new ItemStack(Things.NULITA.get(), 4));
+            yield List.of(pen, new ItemStack(Things.NULITA.get(), 4), new ItemStack(Things.MAP.get()));
          }
+         case Tale.FORT, Tale.SHIP -> List.of(new ItemStack(Things.TONIC_FREE.get(), 2), Siege.orb(r, 3), Siege.orb(r, 3));
+         case Tale.SKY -> List.of(new ItemStack(Things.TONIC_STONE.get(), 2), new ItemStack(Things.TONIC_MANA.get(), 2), new ItemStack(Items.GOLDEN_APPLE, 4));
+         case Tale.KING -> List.of(new ItemStack(Things.VERDETE.get(), 4), new ItemStack(Things.BELL.get()));
          default -> List.of();
       };
    }
@@ -177,7 +198,7 @@ public final class Story {
                int nulo = m.tale.getInt("nulo");
                CompoundTag old = m.tale;
                m.tale = new CompoundTag();
-               for (String k : List.of("reliquias", "volta", "margem", "contrato")) {
+               for (String k : List.of("reliquias", "volta", "margem", "contrato", "titas", "selo_visto", "selo_de_onde", "selo_volta")) {
                   if (old.contains(k)) {
                      m.tale.put(k, old.get(k));
                   }
@@ -429,7 +450,7 @@ public final class Story {
 
       p.giveExperiencePoints(40);
       hint(p, "Contrato cumprido", 0x7FE8C0);
-      say(p, "Contrato " + done + " cumprido. Olha o bolso. No tomo tem outro, se quiser.");
+      say(p, "Contrato " + done + " cumprido. Olha o bolso. Aqui dentro tem outro, se quiser.");
       if (done >= 10) {
          award(p, "contratos");
       }
@@ -441,6 +462,7 @@ public final class Story {
 
    public static void tick(MinecraftServer s) {
       clock++;
+      Seals.tick(s);
       for (ServerPlayer p : s.getPlayerList().getPlayers()) {
          Mage m = Mage.of(p);
          if (!m.story) {

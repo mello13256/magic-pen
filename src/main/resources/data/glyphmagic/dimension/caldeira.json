@@ -1,0 +1,11 @@
+{
+ "type": "glyphmagic:caldeira",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "glyphmagic:caldeira",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "glyphmagic:caldeira"
+  }
+ }
+}

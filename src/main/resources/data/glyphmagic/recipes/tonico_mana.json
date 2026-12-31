@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "glyphmagic:frasco_tinta"
+  },
+  {
+   "item": "glyphmagic:frasco_tinta"
+  },
+  {
+   "item": "glyphmagic:nacar_negro"
+  },
+  {
+   "item": "minecraft:ghast_tear"
+  }
+ ],
+ "result": {
+  "item": "glyphmagic:tonico_mana",
+  "count": 2
+ }
+}

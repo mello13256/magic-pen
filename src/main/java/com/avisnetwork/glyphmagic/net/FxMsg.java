@@ -19,10 +19,12 @@ public final class FxMsg {
    public int c1;
    public int c2;
    public int ticks = 20;
+   /** 0: cor normal; 1: tudo em verdete; 2: so os detalhes. */
+   public int jade;
 
    public void encode(FriendlyByteBuf o) {
       o.writeVarInt(this.id);
-      o.writeByte(this.kind);
+      o.writeByte(this.kind | this.jade << 6);
       o.writeInt(this.ea);
       o.writeInt(this.eb);
       vec(o, this.a);
@@ -37,7 +39,9 @@ public final class FxMsg {
    public static FxMsg decode(FriendlyByteBuf i) {
       FxMsg m = new FxMsg();
       m.id = i.readVarInt();
-      m.kind = i.readByte();
+      int k = i.readUnsignedByte();
+      m.kind = k & 63;
+      m.jade = k >> 6;
       m.ea = i.readInt();
       m.eb = i.readInt();
       m.a = vec(i);

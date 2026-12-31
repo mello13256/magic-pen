@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "glyphmagic:block/escoria_laje"
+  },
+  "type=top": {
+   "model": "glyphmagic:block/escoria_laje_cima"
+  },
+  "type=double": {
+   "model": "glyphmagic:block/escoria_tijolos"
+  }
+ }
+}

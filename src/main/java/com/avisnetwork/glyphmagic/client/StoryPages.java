@@ -31,10 +31,10 @@ final class StoryPages {
       Net.toServer("historia", t);
    }
 
-   /** Contrato do Tome: vale com ou sem historia. */
+   /** Contrato do Velino: vale com ou sem historia. */
    private static void work(TomeScreen t, double x, double y, double w) {
       CompoundTag c = Mine.tale.getCompound("contrato");
-      t.text(x, y, w, "Contratos do Tomé" + (Mine.tale.getInt("contratos") > 0 ? " (" + Mine.tale.getInt("contratos") + " cumpridos)" : ""), TomeScreen.GOLD, 0.85F);
+      t.text(x, y, w, "Contratos do Velino" + (Mine.tale.getInt("contratos") > 0 ? " (" + Mine.tale.getInt("contratos") + " cumpridos)" : ""), TomeScreen.GOLD, 0.85F);
       if (c.isEmpty()) {
          t.text(x, y + 11, w, "Um serviço rápido em troca de Runita e esferas.", TomeScreen.SOFT, 0.8F);
          t.button(x, y + 31, w, "Pegar um contrato", 0x5FE0B4, () -> contract(false));
@@ -58,13 +58,13 @@ final class StoryPages {
       if (!Mine.story) {
          boolean mid = Mine.chapter > 0 && Mine.chapter < Tale.END;
          t.title(x, y + 2, "Modo História", TomeScreen.GOLD);
-         t.text(x, y + 24, w, "Alguém está apagando o mundo, página por página, e o Tomé quer saber quem.\n\nSão doze capítulos: rasgos, uma aldeia para defender, uma cripta para decifrar, guardiões à sua escolha, uma dimensão inteira e uma decisão que muda o final.\n\nSuas dez runas funcionam desde já, com ou sem história.", TomeScreen.INK, 0.9F);
+         t.text(x, y + 24, w, "Alguém está apagando o mundo, página por página, e o Velino quer saber quem.\n\nSão dezessete capítulos: rasgos, uma aldeia, uma cripta, guardiões, a Margem, uma decisão que muda o final. Depois, um rei que não devia ter voltado: três selos, quatro chefes e a armadura dele.\n\nSuas dez runas funcionam desde já, com ou sem história.", TomeScreen.INK, 0.9F);
          t.button(x, t.bottom() - 16, w, mid ? "Continuar do capítulo " + Mine.chapter : Mine.chapter >= Tale.END ? "Jogar de novo" : "Começar a história", 0x9A5CFF, () -> {
             TomeScreen.server("comecar");
             net.minecraft.client.Minecraft.getInstance().setScreen(null);
          });
          face(t, r + w / 2, y + w * 0.32, w * 0.17);
-         t.text(r + 8, y + w * 0.66, w - 16, "\"Finalmente alguém abriu na página certa. Prazer, Tomé.\"", TomeScreen.INK, 0.95F);
+         t.text(r + 8, y + w * 0.66, w - 16, "\"Finalmente alguém abriu na página certa. Prazer, Velino.\"", TomeScreen.INK, 0.95F);
          work(t, r, t.bottom() - 48, w);
          return;
       }

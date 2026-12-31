@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "aberta=false,selo=0": {
+   "model": "glyphmagic:block/porta_selo_0"
+  },
+  "aberta=true,selo=0": {
+   "model": "glyphmagic:block/porta_selo_0_aberta"
+  },
+  "aberta=false,selo=1": {
+   "model": "glyphmagic:block/porta_selo_1"
+  },
+  "aberta=true,selo=1": {
+   "model": "glyphmagic:block/porta_selo_1_aberta"
+  },
+  "aberta=false,selo=2": {
+   "model": "glyphmagic:block/porta_selo_2"
+  },
+  "aberta=true,selo=2": {
+   "model": "glyphmagic:block/porta_selo_2_aberta"
+  }
+ }
+}

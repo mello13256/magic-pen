@@ -79,6 +79,7 @@ public final class ClientSide {
          e.registerEntityRenderer(Things.PORTAL.get(), PortalRenderer::new);
          e.registerEntityRenderer(Things.GUARDIAN.get(), GuardianRenderer::new);
          Models.renderers(e);
+         Beasts.renderers(e);
       }
 
       @SubscribeEvent
@@ -89,6 +90,9 @@ public final class ClientSide {
       @SubscribeEvent
       public static void sky(net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent e) {
          e.register(GlyphMagic.id("margem"), new MarginSky());
+         for (int i = 0; i < 3; i++) {
+            e.register(GlyphMagic.id(com.avisnetwork.glyphmagic.story.Seals.IDS[i]), new SealSky(i));
+         }
       }
 
       /** Um pinguinho da cor da magia no canto de todo item gravado. */
@@ -125,6 +129,8 @@ public final class ClientSide {
    static void message(String type, CompoundTag t) {
       switch (type) {
          case "mago" -> Mine.server(t);
+         case "selo" -> Regal.message(t);
+         case "pulso" -> Regal.pulse(t);
          case "lasso" -> Mine.lasso = t.getBoolean("on");
          case "destinos" -> Minecraft.getInstance().setScreen(new PortalScreen(t));
          case "vista" -> PortalView.receive(t);
@@ -173,6 +179,7 @@ public final class ClientSide {
          Passage.tick();
          Fxs.tick();
          Fxs.held(mc.level);
+         Regal.tick();
          if (DRAW.getKey().getType() == InputConstants.Type.MOUSE && DRAW.getKey().getValue() < 2) { // o esquerdo risca e o direito guarda: nao podem ser a tecla de desenhar
             mc.options.setKey(DRAW, DRAW.getDefaultKey());
             KeyMapping.resetMapping();
@@ -311,6 +318,7 @@ public final class ClientSide {
          Passage.stop();
          Mine.lasso = false;
          Mine.banned = 0;
+         Regal.clear();
       }
    }
 

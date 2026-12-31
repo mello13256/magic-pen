@@ -23,7 +23,7 @@ public final class Config {
       MANA = b.comment("Magias gastam mana?").define("usar_mana", true);
       PVP = b.comment("Magias machucam outros jogadores?").define("machucar_jogadores", true);
       BREAK = b.comment("Magias grandes quebram blocos de verdade?").define("quebrar_blocos", false);
-      GIFT = b.comment("Todo jogador novo ganha um Tomo de Magias").define("dar_tomo", true);
+      GIFT = b.comment("Todo jogador novo ganha o Grimório Velino").define("dar_tomo", true);
       SNAP = b.comment("Gravar feitico pode quebrar o item? (desligado: no maximo falha)").define("gravura_quebra_item", true);
       RIFTS = b.comment("Rasgos podem abrir sozinhos perto dos jogadores a noite?").define("rasgos_noturnos", true);
       SPEC = b.build();

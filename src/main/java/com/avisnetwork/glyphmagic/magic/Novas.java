@@ -600,7 +600,7 @@ final class Novas {
       Vec3 at = c.ground(36.0);
       List<Mob> all = new ArrayList<>();
       for (LivingEntity e : c.nearest(at, 10.0)) {
-         if (e instanceof Mob m && !(e instanceof com.avisnetwork.glyphmagic.story.Guardian) && !(e instanceof net.minecraft.world.entity.boss.wither.WitherBoss) && !(e instanceof net.minecraft.world.entity.monster.warden.Warden) && all.size() < 6) {
+         if (e instanceof Mob m && !(e instanceof com.avisnetwork.glyphmagic.story.Guardian) && !(e instanceof com.avisnetwork.glyphmagic.story.Titan) && !(e instanceof net.minecraft.world.entity.boss.wither.WitherBoss) && !(e instanceof net.minecraft.world.entity.monster.warden.Warden) && all.size() < 6) {
             all.add(m);
          }
       }

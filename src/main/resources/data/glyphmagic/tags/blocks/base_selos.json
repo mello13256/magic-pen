@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "glyphmagic:escoria",
+  "glyphmagic:lodo_seco",
+  "glyphmagic:nacar",
+  "glyphmagic:alabastro"
+ ]
+}

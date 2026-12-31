@@ -16,9 +16,12 @@ import net.minecraft.world.phys.Vec3;
 public final class Fx {
    private static final AtomicInteger IDS = new AtomicInteger(1);
    private final FxMsg m = new FxMsg();
+   /** Enquanto a magia de quem veste o Selo roda, todo efeito sai marcado. */
+   static int now;
 
    public Fx(int kind, Vec3 at) {
       this.m.kind = kind;
+      this.m.jade = now;
       this.m.a = at;
       this.m.b = new Vec3(0.0, 1.0, 0.0);
    }
@@ -26,6 +29,11 @@ public final class Fx {
    public Fx(int kind, Entity e) {
       this(kind, e.position());
       this.m.ea = e.getId();
+   }
+
+   Fx jade(int j) {
+      this.m.jade = Math.max(this.m.jade, j);
+      return this;
    }
 
    public Fx to(Vec3 b) {

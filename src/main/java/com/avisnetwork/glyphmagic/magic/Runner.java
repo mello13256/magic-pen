@@ -37,7 +37,7 @@ public final class Runner {
 
    private Cast with(String rune, At a) {
       Formula f = rune.isEmpty() ? null : Formula.of(rune);
-      Cast c = new Cast(this.root.caster, f == null ? this.root.f : f, a.dir, this.program.power);
+      Cast c = new Cast(this.root.caster, f == null ? this.root.f : f, a.dir, this.program.power * Regalia.power(this.root.caster));
       c.eye = a.pos;
       c.repeat = 1;
       return c;
@@ -223,7 +223,7 @@ public final class Runner {
          case MAGIA -> {
             Formula f = Formula.of(b.choice);
             if (f != null) {
-               Cast m = new Cast(me, f, this.spread == null ? a.dir : this.spread, this.program.power);
+               Cast m = new Cast(me, f, this.spread == null ? a.dir : this.spread, this.program.power * Regalia.power(me));
                m.repeat = 1;
                m.eye = a.who == me ? me.getEyePosition() : a.pos.equals(this.root.eye) ? a.pos : a.pos.subtract(a.dir.scale(1.2));
                m.prey = a.who == me ? null : a.who;

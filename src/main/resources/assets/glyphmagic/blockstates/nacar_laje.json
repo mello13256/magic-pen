@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "glyphmagic:block/nacar_laje"
+  },
+  "type=top": {
+   "model": "glyphmagic:block/nacar_laje_cima"
+  },
+  "type=double": {
+   "model": "glyphmagic:block/nacar_tijolos"
+  }
+ }
+}

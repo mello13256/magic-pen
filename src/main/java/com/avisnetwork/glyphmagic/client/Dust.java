@@ -43,8 +43,8 @@ final class Dust {
       p.v = v;
       p.size = size;
       p.life = life;
-      p.c1 = c1;
-      p.c2 = c2;
+      p.c1 = Shade.verde(c1);
+      p.c2 = Shade.verde(c2);
       p.drag = 0.94;
       if (ALL.size() < MAX) {
          ALL.add(p);
@@ -84,7 +84,7 @@ final class Dust {
             p = add(RND.nextInt(2) == 0 ? 3 : 0, at, v, (0.10 + RND.nextDouble() * 0.12) * k, life + 8, c1, c2);
             if (p.kind == 3) {
                p.size *= 3.4;
-               p.c1 = p.c2 = 0x1A0A2C;
+               p.c1 = p.c2 = Shade.verde(0x1A0A2C);
                p.alpha = 0.75F;
                p.grow = 0.015;
             }

@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "glyphmagic:block/nacar_tijolos",
+  "top": "glyphmagic:block/nacar_tijolos",
+  "side": "glyphmagic:block/nacar_tijolos"
+ }
+}
