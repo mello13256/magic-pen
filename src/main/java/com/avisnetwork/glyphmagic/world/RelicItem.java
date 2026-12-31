@@ -114,6 +114,11 @@ public class RelicItem extends Item {
          return;
       }
 
+      if (p.tickCount % 20 == 0 && count(p) > MAX) { // guardou ligada num bau e ligou outras: nao vale
+         s.getTag().putBoolean("Ligada", false);
+         return;
+      }
+
       if (this.rune == Rune.METAL) {
          if (p.tickCount % 2 == 0 && !p.isShiftKeyDown()) {
             for (ItemEntity i : l.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6.0), i -> !i.hasPickUpDelay())) {

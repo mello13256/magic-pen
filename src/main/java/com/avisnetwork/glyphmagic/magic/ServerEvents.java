@@ -143,7 +143,7 @@ public final class ServerEvents {
 
    @SubscribeEvent
    public static void fall(LivingFallEvent e) {
-      if (Lasso.held(e.getEntity())) {
+      if (Lasso.held(e.getEntity()) || e.getEntity() instanceof ServerPlayer p && com.avisnetwork.glyphmagic.world.RelicItem.has(p, com.avisnetwork.glyphmagic.core.Rune.VENTO)) {
          e.setCanceled(true);
       }
    }

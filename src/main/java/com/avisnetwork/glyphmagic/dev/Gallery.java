@@ -309,6 +309,10 @@ final class Gallery {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400.0);
             p.setHealth(400.0F);
+            for (int i = 14; i < 30; i++) {
+               p.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY); // lugar para o premio
+            }
+
             com.avisnetwork.glyphmagic.story.Siege.rift(p, 2);
          }));
          shot.accept("c_rasgo_1");

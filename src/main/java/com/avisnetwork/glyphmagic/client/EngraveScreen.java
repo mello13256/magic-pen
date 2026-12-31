@@ -17,7 +17,7 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
    private static final int GOOD = 0xFF5FE0A0, WEAK = 0xFFE8B84A, BAD = 0xFFE0405A;
    private static final String[] HINT = {"Item", "Esfera", "Material", "Lacre (opcional)"};
    private int[] order = new int[0];
-   private int at, sentKeys, sentCracks;
+   private int at, sentKeys, sentCracks, held = -1;
    private boolean playing;
    private double left = 1, limit = 1, pop, hurt, ready;
    private String result = "";
@@ -80,7 +80,22 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
    }
 
    @Override
+   public boolean keyReleased(int key, int scan, int mod) {
+      if (key == this.held) {
+         this.held = -1;
+      }
+
+      return super.keyReleased(key, scan, mod);
+   }
+
+   @Override
    public boolean keyPressed(int key, int scan, int mod) {
+      boolean again = key == this.held; // tecla segurada repete sozinha: isso nao pode contar como erro
+      this.held = key;
+      if (again && key != GLFW.GLFW_KEY_ESCAPE) {
+         return true;
+      }
+
       if (this.playing) {
          if (key == GLFW.GLFW_KEY_ESCAPE) {
             return super.keyPressed(key, scan, mod);
@@ -106,6 +121,10 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
          }
 
          return true; // E nao fecha, Q nao joga item fora
+      }
+
+      if (key != GLFW.GLFW_KEY_ESCAPE && (this.menu.phase() == EngraveMenu.PLAY || this.resultAge < 16)) {
+         return true; // o dedo ainda esta no ritmo: E nao pode fechar a mesa logo depois do fim
       }
 
       if (key == GLFW.GLFW_KEY_ENTER && this.menu.missing() == null) {
@@ -275,7 +294,7 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
          String s = this.playing ? "Verde grava, amarelo falha, vermelho quebra" : "";
          g.pose().pushPose();
          g.pose().translate(8, 97, 0);
-         g.pose().scale(0.72F, 0.72F, 1);
+         g.pose().scale(0.68F, 0.68F, 1);
          g.drawString(this.font, s, 0, 0, 0xFFA89CCB, false);
          g.pose().popPose();
       }

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** As oito magias simples e as evolucoes delas (II e III). */
+/** As primeiras oito magias simples e as evolucoes delas (II e III). */
 final class Basics {
    private Basics() {
    }

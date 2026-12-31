@@ -8,7 +8,7 @@ version="5.0.0"
 displayName="Glyph Magic"
 authors="Meln"
 logoFile="logo.png"
-description='''Segure V, risque o ar e solte: a magia sai. Oito runas simples, 164 magias. Aperte K para abrir o Tomo.'''
+description='''Segure V, risque o ar e solte: a magia sai. Dez runas, 285 magias, feitiços gravados em itens, uma dimensão nova e uma história em doze capítulos. Aperte K para abrir o Tomo.'''
 
 [[dependencies.glyphmagic]]
 modId="forge"

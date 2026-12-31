@@ -140,7 +140,7 @@ public final class Probe {
       return o;
    }
 
-   /** Oito runas, trinta desenhos tremidos de cada: quantos o mod entende? */
+   /** Dez runas, trinta desenhos tremidos de cada: quantos o mod entende? */
    public static String accuracy() {
       Random r = new Random(7);
       StringBuilder s = new StringBuilder();
