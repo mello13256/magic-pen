@@ -113,7 +113,7 @@ final class Models {
 
       @Override
       public void setupAnim(Critters.Blot e, float walk, float speed, float age, float yaw, float pitch) {
-         this.body.yRot = yaw * Mth.DEG_TO_RAD * 0.3F;
+         this.body.yRot = Mth.wrapDegrees(yaw) * Mth.DEG_TO_RAD * 0.3F; // o angulo pode vir com uma volta a mais
          this.body.zRot = Mth.cos(walk * 0.7F) * 0.14F * speed;
          float up = e.isAggressive() || this.attackTime > 0 ? -1.7F + Mth.sin(this.attackTime * Mth.PI) * 1.4F : 0;
          this.r.xRot = up + Mth.cos(walk * 0.7F) * 0.9F * speed;
