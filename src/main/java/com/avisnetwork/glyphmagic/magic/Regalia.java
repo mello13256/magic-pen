@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -234,6 +235,17 @@ public final class Regalia {
          CompoundTag t = new CompoundTag();
          t.putUUID("u", e.getUUID());
          Net.near((ServerLevel)e.level(), e.position(), "pulso", t);
+      }
+   }
+
+   /** Fogo de quem veste o Selo queima verde. */
+   static void burn(Entity e, int seconds) {
+      e.setSecondsOnFire(seconds);
+      if (Fx.now != 0 && e.level() instanceof ServerLevel l) {
+         CompoundTag t = new CompoundTag();
+         t.putInt("e", e.getId());
+         t.putInt("t", seconds * 20);
+         Net.near(l, e.position(), "brasa", t);
       }
    }
 

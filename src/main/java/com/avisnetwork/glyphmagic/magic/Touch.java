@@ -107,7 +107,7 @@ public final class Touch {
       }
 
       switch (r) {
-         case FOGO -> e.setSecondsOnFire((int)(2 + 2 * k));
+         case FOGO -> Regalia.burn(e, (int)(2 + 2 * k));
          case GELO -> {
             e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze() + 60, e.getTicksFrozen() + (int)(70 * k)));
             slow(e, 50, 1);
@@ -137,7 +137,7 @@ public final class Touch {
             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
             c.caster.heal((float)(0.6 * k));
             if (e.getMobType() == MobType.UNDEAD) {
-               e.setSecondsOnFire(3);
+               Regalia.burn(e, 3);
             }
          }
          case SOMBRA -> {

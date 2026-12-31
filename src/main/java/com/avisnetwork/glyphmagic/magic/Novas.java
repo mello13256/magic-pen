@@ -397,7 +397,7 @@ final class Novas {
             Vec3 dir = c.look.add(c.rand(0.05), 0.08 + c.rand(0.04), c.rand(0.05));
             Live g = Basics.shoot(c, from, dir, 1.05, 0.45, 40, 1, 0.035, at -> puddle(c, c.floor(at)), (y, e) -> {
                c.hit(e, 2.8);
-               e.setSecondsOnFire(5);
+               Regalia.burn(e, 5);
                Touch.slow(e, 60, 2);
             });
             g.show(new Fx(FxMsg.ORB, from).p(11).size(0.42).color(0xFF7A1E, 0xFFE9A0).life(44));
@@ -415,7 +415,7 @@ final class Novas {
          if (x.age % 10 == 0) {
             for (LivingEntity e : c.living(at, 1.7)) {
                c.poke(e, 1.2);
-               e.setSecondsOnFire(3);
+               Regalia.burn(e, 3);
             }
          }
       });
@@ -699,7 +699,7 @@ final class Novas {
 
          if (x.age % 10 == 0) {
             c.poke(e, 2.0 + x.age * 0.02);
-            e.setSecondsOnFire(2);
+            Regalia.burn(e, 2);
          }
       });
       l.show(c.fx(FxMsg.AURA, e).p(11).size(1.0).life(100));

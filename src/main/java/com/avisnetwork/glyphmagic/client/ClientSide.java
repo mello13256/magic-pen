@@ -131,6 +131,7 @@ public final class ClientSide {
          case "mago" -> Mine.server(t);
          case "selo" -> Regal.message(t);
          case "pulso" -> Regal.pulse(t);
+         case "brasa" -> Ember.lit(t);
          case "lasso" -> Mine.lasso = t.getBoolean("on");
          case "destinos" -> Minecraft.getInstance().setScreen(new PortalScreen(t));
          case "vista" -> PortalView.receive(t);
@@ -281,9 +282,18 @@ public final class ClientSide {
       }
 
       @SubscribeEvent
+      public static void flame(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> e) {
+         Ember.draw(e.getEntity(), e.getPoseStack(), e.getMultiBufferSource());
+      }
+
+      @SubscribeEvent
       public static void world(RenderLevelStageEvent e) {
          if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             Passage.veil(e.getCamera().getPosition(), e.getPartialTick());
+         }
+
+         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            Ember.restore();
          }
 
          if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {

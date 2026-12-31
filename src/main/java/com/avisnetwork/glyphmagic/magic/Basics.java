@@ -574,7 +574,7 @@ final class Basics {
          } else if (x.age % 10 == 0) {
             for (LivingEntity e : c.living(floor.add(0.0, 2.0, 0.0), 10.0)) {
                c.poke(e, 1.6);
-               e.setSecondsOnFire(4);
+               Regalia.burn(e, 4);
                new Fx(FxMsg.BEAM, x.pos).to(Cast.center(e)).size(0.25).color(Rune.FOGO.c1, Rune.FOGO.c2).life(9).send(c.level);
             }
 

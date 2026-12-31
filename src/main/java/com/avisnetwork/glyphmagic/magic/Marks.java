@@ -151,7 +151,7 @@ public final class Marks {
             Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE, 0.9, 0.7);
             for (LivingEntity e : c.living(at, 5.5)) {
                c.poke(e, 13);
-               e.setSecondsOnFire(5);
+               Regalia.burn(e, 5);
                c.push(e, Cast.center(e).subtract(at).multiply(1, 0, 1).normalize().scale(0.5).add(0, 0.55, 0));
                write(p, e, BRASA);
             }

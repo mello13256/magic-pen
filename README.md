@@ -1,4 +1,4 @@
-# Glyph Magic 5.0
+# Glyph Magic 6.0
 
 Mod de magia para Minecraft 1.20.1 (Forge 47.2+). Você risca o ar com a mira e a magia sai.
 
@@ -12,7 +12,7 @@ Criado por Meln.
 | **Botão direito** (desenhando) | Guarda a magia numa esfera no inventário |
 | **Z** | Apaga os riscos |
 | **G** | Desfaz a magia que você está olhando. Segurar: desfaz todas |
-| **K** | Abre o tomo, com o **Guia** de tudo: crafts, minérios, criaturas e lugares |
+| **K** | Abre o **Grimório Velino**, com o **Guia** de tudo: crafts, minérios, criaturas e lugares |
 | **Agachar + botão direito** | Solta a magia gravada no item que você segura |
 
 Dez runas, um risco cada, **todas suas desde o começo**: Fogo (triângulo), Gelo (ponta), Raio (zigue-zague), Vento (risco reto), Terra (quadrado), Luz (círculo), Sombra (caracol), Arcano (oito deitado), Metal (U, um ímã) e Sangue (estrela).
@@ -39,13 +39,37 @@ Lá ficam a **Estelita** e a **Nulita**, com ferramentas e armaduras próprias.
 
 ## Modo História
 
-Refeito do zero, em doze capítulos: rasgos para fechar, uma aldeia para defender, uma cripta com enigma, três guardiões à sua escolha, a Margem, uma decisão que muda as últimas lutas e dois chefes novos. Contratos do Tomé dão tarefas rápidas com prêmio, com ou sem história.
+Refeito do zero, em doze capítulos: rasgos para fechar, uma aldeia para defender, uma cripta com enigma, três guardiões à sua escolha, a Margem, uma decisão que muda as últimas lutas e dois chefes novos. Contratos do Velino dão tarefas rápidas com prêmio, com ou sem história.
+
+Depois do Revisor a história continua por mais cinco capítulos: três selos e um rei que não se lembra de quem era. No Grimório, a aba **Crônicas** guarda doze textos com a história do mundo, que vão se abrindo conforme você joga.
+
+## Masmorras
+
+Cinco construções gigantes, com andares, baús e guardas: **fortaleza** e **castelo** no chão, **galeão** no mar, **nau voadora** e **catedral** numa ilha no céu. A **Carta das Masmorras** aponta a mais próxima. Só nascem em terreno que ninguém visitou ainda.
+
+## Os três selos
+
+Fortaleza, galeão e nau escondem uma porta e a chave dela. Cada porta leva a uma dimensão com uma arena e um chefe:
+
+| Selo | Chefe | Deixa |
+|---|---|---|
+| Caldeira | Morvane, a Fornalha que Anda | Malho do Primeiro Ferreiro |
+| Fundo | Nácar, a Maré sem Mar | Fisga do Mar que Falta |
+| Zênite | Serafel, o Vitral Partido | Arco de Serafel |
+
+A **Ampulheta da Última Hora** fica no altar da catedral. Os quatro itens deixam palavras no inimigo; juntas, elas explodem. Com os três fragmentos, o trono do castelo acorda o **Rei Azinhavre**, que deixa o amuleto.
+
+## O Selo de Verdete
+
+Um amuleto que veste uma armadura inteira: magias 40% mais fortes, 35% mais mana, mais vida e defesa. As magias ficam verdes. Ele é amaldiçoado: se cair, volta voando, e só passa a ser de outra pessoa se ela o pegar. A armadura só sai com uma runa desenhada no ar: a **Coroa** tira ou põe o elmo e o **Laço** tira tudo. O desenho das duas está no Guia.
 
 ## O que mais tem
 
 - **Relíquias**: cada guardião deixa uma. Até três ligadas ao mesmo tempo.
-- **Tomo 3D**, **oficina** para criar magias com blocos, **portal** de qualquer distância.
+- **Grimório 3D**, **oficina** para criar magias com blocos, **portal** de qualquer distância.
 - Mana, reações entre elementos e medidor de estilo que devolve mana.
+
+Funciona junto do **VulkanMod** (port de Forge 0.8 para 1.20.1).
 
 Ajustes em `config/glyphmagic.toml`: dano, mana, quebrar blocos, PvP, item quebrar na gravação e rasgos noturnos.
 
@@ -55,8 +79,8 @@ Ajustes em `config/glyphmagic.toml`: dano, mana, quebrar blocos, PvP, item quebr
 - `resources/glyphmagic/magias.txt`: nomes, textos e receitas das 285
 - `world/Engrave.java`: chances e efeitos da gravação
 - `story/`: capítulos, cercos, chefes e criaturas
-- `client/Fxs.java` e `shaders/core/magia.fsh`: a aparência
-- `ferramentas/estruturas.py` e depois `ferramentas/recursos.py`: geram estruturas, texturas, receitas e a dimensão
+- `client/Fxs.java` e `ferramentas/shaders/`: a aparência (depois de mexer no shader, rode `ferramentas/shaders.py`)
+- `ferramentas/estruturas.py` e depois `ferramentas/recursos.py`: geram estruturas, texturas, receitas e a dimensão; `recursos6.py` e `masmorras.py grava` fazem o mesmo para a 6.0, nessa ordem
 - `dev/`: testes automáticos que rodam no GitHub (não vão para o .jar)
 
 Licença MIT.
