@@ -257,6 +257,13 @@ public final class ClientSide {
       }
 
       @SubscribeEvent
+      public static void hand(net.minecraftforge.client.event.RenderHandEvent e) {
+         if (Passage.dark()) {
+            e.setCanceled(true);
+         }
+      }
+
+      @SubscribeEvent
       public static void body(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
          if (Minecraft.getInstance().level != null && Passage.behind(e.getEntity(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), e.getPartialTick())) {
             e.setCanceled(true);

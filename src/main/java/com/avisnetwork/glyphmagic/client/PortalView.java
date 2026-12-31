@@ -433,6 +433,52 @@ final class PortalView {
       return s != null && !s.parts.isEmpty();
    }
 
+   private static net.minecraft.client.renderer.texture.DynamicTexture light;
+
+   /** A tabela de luz do jogo, refeita para a dimensao de la: sem isto a Margem vista da noite sairia azulada. */
+   private static boolean glow(String dim) {
+      Minecraft mc = Minecraft.getInstance();
+      var type = mc.level.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).get(new ResourceLocation(dim));
+      if (type == null) {
+         return false;
+      }
+
+      if (light == null) {
+         light = new net.minecraft.client.renderer.texture.DynamicTexture(16, 16, false);
+         light.setFilter(true, false);
+      }
+
+      float day = 1.0F - Mth.clamp(1.0F - (Mth.cos(type.timeOfDay(mc.level.getDayTime()) * Mth.TWO_PI) * 2.0F + 0.2F), 0.0F, 1.0F);
+      day = day * 0.8F + 0.2F;
+      float gamma = Math.max(0.0F, mc.options.gamma().get().floatValue()), up = day * 0.95F + 0.05F;
+      boolean bright = dim.equals("minecraft:the_end");
+      org.joml.Vector3f moon = new org.joml.Vector3f(day, day, 1.0F).lerp(new org.joml.Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+      for (int s = 0; s < 16; s++) {
+         for (int b = 0; b < 16; b++) {
+            float x = net.minecraft.client.renderer.LightTexture.getBrightness(type, s) * up, y = net.minecraft.client.renderer.LightTexture.getBrightness(type, b) * 1.5F;
+            org.joml.Vector3f c = new org.joml.Vector3f(y, y * ((y * 0.6F + 0.4F) * 0.6F + 0.4F), y * (y * y * 0.6F + 0.4F));
+            if (bright) {
+               c.lerp(new org.joml.Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
+            } else {
+               c.add(new org.joml.Vector3f(moon).mul(x)).lerp(new org.joml.Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
+            }
+
+            int rgb = 0;
+            for (int k = 0; k < 3; k++) {
+               float v = Mth.clamp(c.get(k), 0.0F, 1.0F), q = 1.0F - v;
+               v = Mth.lerp(gamma, v, 1.0F - q * q * q * q);
+               v = Mth.clamp(Mth.lerp(0.04F, v, 0.75F), 0.0F, 1.0F);
+               rgb |= (int)(v * 255.0F) << k * 8; // a imagem guarda azul, verde, vermelho
+            }
+
+            light.getPixels().setPixelRGBA(b, s, 0xFF000000 | rgb);
+         }
+      }
+
+      light.upload();
+      return true;
+   }
+
    private static Vec3 color(int c) {
       return new Vec3((c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0);
    }
@@ -516,8 +562,13 @@ final class PortalView {
       RenderSystem.setShaderFogColor((float)sky.x, (float)sky.y, (float)sky.z, 1);
       RenderSystem.enableDepthTest();
       RenderSystem.depthMask(true);
+      boolean lit = (!same || Passage.active()) && glow(s.dim);
       s.parts.forEach((r, v) -> {
          r.setupRenderState();
+         if (lit) {
+            RenderSystem.setShaderTexture(2, light.getId());
+         }
+
          target.bindWrite(false);
          v.bind();
          v.drawWithShader(p.last().pose(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());

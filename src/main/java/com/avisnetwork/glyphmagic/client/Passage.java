@@ -264,6 +264,11 @@ final class Passage {
       return e.within(at.lerp(new Vec3(cam.x, at.y, cam.z), a / (a - b)), 0.4);
    }
 
+   /** Sem o chao carregado a luz da mao e zero: melhor ela subir de novo do que aparecer preta. */
+   static boolean dark() {
+      return arriving && landed == 0;
+   }
+
    static boolean blocks(Screen s) {
       return active() && (s instanceof ProgressScreen || s instanceof ReceivingLevelScreen);
    }
