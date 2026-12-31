@@ -1,0 +1,763 @@
+package com.avisnetwork.glyphmagic.dev;
+
+import com.avisnetwork.glyphmagic.GlyphMagic;
+import com.avisnetwork.glyphmagic.client.Peek;
+import com.avisnetwork.glyphmagic.client.Probe;
+import com.avisnetwork.glyphmagic.client.TomeScreen;
+import com.avisnetwork.glyphmagic.dev.Director.Clip;
+import com.avisnetwork.glyphmagic.magic.Fx;
+import com.avisnetwork.glyphmagic.magic.Mage;
+import com.avisnetwork.glyphmagic.magic.Marks;
+import com.avisnetwork.glyphmagic.magic.Regalia;
+import com.avisnetwork.glyphmagic.net.FxMsg;
+import com.avisnetwork.glyphmagic.story.Seals;
+import com.avisnetwork.glyphmagic.story.Titan;
+import com.avisnetwork.glyphmagic.world.Mythic;
+import com.avisnetwork.glyphmagic.world.PortalEntity;
+import com.avisnetwork.glyphmagic.world.SealItem;
+import com.avisnetwork.glyphmagic.world.Things;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
+import net.minecraft.world.phys.Vec3;
+
+/** Roteiro do trailer da 6.0. Nas masmorras, d(x, y, z) sao as coordenadas do desenho dela (ferramentas/masmorras.py), com o portao em +z. */
+final class Script6 {
+   private static Titan boss;
+
+   private Script6() {
+   }
+
+   // ---- lugares ----
+
+   private static final Map<String, Integer> BASE = Map.of("fortaleza", 22, "galeao", 10, "nau", 11, "catedral", 36, "castelo", 4);
+
+   static void places(ServerLevel l) {
+      String mode = System.getenv("TRAILER");
+      if (!mode.contains("6")) {
+         return;
+      }
+
+      BASE.forEach((n, up) -> {
+         try {
+            var h = l.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, GlyphMagic.id(n)));
+            var r = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(h), l.getSharedSpawnPos(), 100, false);
+            var start = l.getChunk(r.getFirst().getX() >> 4, r.getFirst().getZ() >> 4, net.minecraft.world.level.chunk.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(h.value());
+            TemplateStructurePiece p = (TemplateStructurePiece)start.getPieces().get(0);
+            BlockPos at = p.templatePosition().offset(p.placeSettings().getRotationPivot().getX(), up, p.placeSettings().getRotationPivot().getZ());
+            Rotation t = p.placeSettings().getRotation();
+            Director.PLACES.put(n, at);
+            Director.YAW.put(n, t == Rotation.CLOCKWISE_90 ? 90F : t == Rotation.CLOCKWISE_180 ? 180F : t == Rotation.COUNTERCLOCKWISE_90 ? 270F : 0F);
+            GlyphMagic.LOGGER.info("TRAILER masmorra {} {} giro {}", n, at.toShortString(), t);
+         } catch (RuntimeException x) {
+            GlyphMagic.LOGGER.error("TRAILER nao achou " + n, x);
+         }
+      });
+   }
+
+   /** Veste ou tira a armadura do Selo entre as cenas. */
+   static void dress(ServerPlayer p, boolean on) {
+      Mage m = Mage.of(p);
+      m.tale.putBoolean("selo_visto", true);
+      if (on && m.seal == null) {
+         Regalia.wear(p, new ItemStack(Things.AMULET.get()));
+      } else if (!on && m.seal != null) {
+         Regalia.rune(p, true);
+      }
+
+      if (on && m.seal != null && !m.seal.getBoolean("elmo") && !Regalia.busy(p)) {
+         Regalia.rune(p, false);
+      }
+
+      p.getInventory().clearContent();
+   }
+
+   // ---- pecas ----
+
+   private static Clip giant(List<Clip> l, String name, String place, double sec, long time, int view) {
+      Clip c = new Clip();
+      c.name = name;
+      c.frames = (int)(sec * 30);
+      c.time = time;
+      c.at = Director.PLACES.getOrDefault(place, BlockPos.ZERO);
+      c.heading = Director.YAW.getOrDefault(place, 0F) + 180;
+      c.fixed = true;
+      c.view = view;
+      if (Director.PLACES.containsKey(place)) {
+         l.add(c);
+      }
+
+      return c;
+   }
+
+   /** Arena de um selo: o chefe fica na frente (z positivo) e a chegada atras. */
+   private static Clip arena(List<Clip> l, String name, int seal, double sec) {
+      Clip c = new Clip();
+      c.name = name;
+      c.frames = (int)(sec * 30);
+      c.at = new BlockPos(0, Seals.FLOOR[seal] + 1, 0);
+      c.heading = 180;
+      c.dim = Seals.KEYS[seal];
+      c.fixed = true;
+      c.view = 9;
+      c.land = () -> {
+         Seals.raise(Director.me().serverLevel());
+      };
+      l.add(c);
+      return c;
+   }
+
+   /** Campo aberto com o castelo ao fundo. */
+   private static Clip yard(List<Clip> l, String name, double sec, long time) {
+      Clip c = giant(l, name, "castelo", sec, time, 11);
+      c.fixed = false;
+      BlockPos o = c.at;
+      Vec3 p = c.w(0, 0, -112);
+      c.at = new BlockPos((int)Math.floor(p.x), o.getY(), (int)Math.floor(p.z));
+      c.land = () -> c.at = Script.plain(c.at, "patio6");
+      return c;
+   }
+
+   /** Camera em coordenadas do desenho da masmorra. */
+   private static Director.Cam fly(Clip c, double dur, double x, double y, double z, double lx, double ly, double lz, double X, double Y, double Z, double LX, double LY, double LZ, double f, double F) {
+      return Script.move(c, dur, x, y, -z, lx, ly, -lz, X, Y, -Z, LX, LY, -LZ, f, F);
+   }
+
+   private static Director.Cam orbit(Clip c, double dur, double r, double R, double y, double Y, double a, double A, double ly, double lz, double f) {
+      return (t, s) -> {
+         double k = t / dur, q = Math.toRadians(a + (A - a) * k), n = r + (R - r) * k;
+         Script.set(c, s, Math.sin(q) * n, y + (Y - y) * k, -Math.cos(q) * n - lz, 0, ly, -lz, f);
+      };
+   }
+
+   private static void foes(Clip c, List<EntityType<? extends Mob>> kinds, double[][] at) {
+      Runnable before = c.setup;
+      c.setup = () -> {
+         before.run();
+         Script.FOES.clear();
+         for (int i = 0; i < at.length; i++) {
+            Mob m = kinds.get(i % kinds.size()).create(Director.me().serverLevel());
+            Script.put(c, m, at[i][0], at[i][1]);
+            m.setPersistenceRequired();
+            m.setTarget(Director.me());
+            Script.FOES.add(m);
+         }
+      };
+   }
+
+   private static void titan(Clip c, int kind, double life, double bx, double by, double bz) {
+      Runnable before = c.setup;
+      c.mortal = true;
+      c.pre = life < 1 ? 118 : 60;
+      c.setup = () -> {
+         before.run();
+         ServerLevel l = Director.me().serverLevel();
+         Vec3 h = c.w(0, kind == Titan.REI && c.dim != Seals.KEYS[0] ? 0 : 0, 0);
+         boss = Seals.summon(l, BlockPos.containing(h), kind);
+         boss.setHealth((float)(boss.getMaxHealth() * life));
+         Vec3 b = c.w(bx, by, bz);
+         boss.moveTo(b.x, b.y, b.z, c.yaw() + 180, 0);
+      };
+   }
+
+   private static void act(Clip c, double sec, int a, double bx, double by, double bz) {
+      c.cue(sec, () -> Director.server(() -> {
+         Vec3 b = c.w(bx, by, bz);
+         boss.teleportTo(b.x, b.y, b.z);
+         act(a);
+      }));
+   }
+
+   private static void act(int a) {
+      try {
+         var g = Titan.class.getDeclaredMethod("begin", int.class);
+         g.setAccessible(true);
+         g.invoke(boss, a);
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+
+   /** Empurrao no proprio corpo do mago, para ele andar, pular e desviar. */
+   private static void push(Clip c, double sec, double x, double y, double z) {
+      c.cue(sec, () -> {
+         LocalPlayer p = Minecraft.getInstance().player;
+         Vec3 d = c.w(x, 0, z).subtract(c.w(0, 0, 0));
+         p.setDeltaMovement(d.x, y == 0 ? p.getDeltaMovement().y : y, d.z);
+      });
+   }
+
+   private static void walk(Clip c, double from, double to, double speed, double dir) {
+      for (double s = from; s < to; s += 0.1) {
+         push(c, s, Math.sin(Math.toRadians(dir)) * speed, 0, Math.cos(Math.toRadians(dir)) * speed);
+      }
+   }
+
+   /** O servidor acompanha o corpo que o cliente moveu. */
+   private static void loose(Clip c) {
+      Runnable each = c.each;
+      c.each = () -> {
+         each.run();
+         Vec3 at = Minecraft.getInstance().player.position();
+         Director.server(() -> Director.me().setPos(at.x, at.y, at.z));
+      };
+   }
+
+   private static void hold(Clip c, Item i) {
+      Runnable before = c.setup;
+      c.setup = () -> {
+         before.run();
+         Director.me().setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i));
+      };
+   }
+
+   private static void shard(Clip c, double x, double y, double z) { // tira o altar do caminho da camera
+   }
+
+   // ---- cenas ----
+
+   static void write(List<Clip> l) {
+      scout(l);
+      if (System.getenv("TRAILER").contains("6")) {
+         prologue(l);
+         dungeons(l);
+         seals(l);
+         amulet(l);
+         duel(l);
+         coda(l);
+      }
+   }
+
+   private static void still(List<Clip> l, String place, int k, long time, double x, double y, double z, double lx, double ly, double lz, double f) {
+      Clip c = giant(l, "6loc_" + place + "_" + k, place, 0.04, time, 14);
+      c.frames = 1;
+      c.cam = fly(c, 1, x, y, z, lx, ly, lz, x, y, z, lx, ly, lz, f, f);
+   }
+
+   private static void scout(List<Clip> l) {
+      double[][] around = {{80, 45, 80}, {-80, 45, 80}, {-80, 45, -80}, {80, 45, -80}, {0, 14, 100}, {100, 14, 0}, {-100, 14, 0}, {0, 14, -100}};
+      for (String n : List.of("fortaleza", "castelo", "galeao", "nau", "catedral")) {
+         for (int i = 0; i < around.length; i++) {
+            double[] a = around[i];
+            still(l, n, i, i % 2 == 0 ? 12300 : 23400, a[0], a[1], a[2], 0, 12, 0, 70);
+         }
+      }
+   }
+
+   private static void prologue(List<Clip> l) {
+      Clip r = Script.field(l, "6a_runa", 7, 14200);
+      Script.mage(r, 0, 0, t -> new double[]{0, 2});
+      Script.strokes(r, "H", 0.8, 2.6, 0, 15);
+      r.cam = Script.move(r, 7, 1.6, 1.5, -4.4, 0, 2.0, 6, 0.9, 1.6, -3.0, 0, 2.1, 6, 58, 52);
+
+      Clip r2 = Script.field(l, "6a_runas", 6, 14200);
+      Script.mage(r2, 0, 0, t -> new double[]{0, 2});
+      Script.strokes(r2, "S", 0.2, 0.9, -24, 11);
+      Script.strokes(r2, "L", 0.9, 0.9, 0, 11);
+      Script.strokes(r2, "A", 1.6, 0.9, 24, 11);
+      r2.cam = Script.move(r2, 6, 0, 1.9, 5.4, 0, 1.7, 0, 0, 1.8, 4.2, 0, 1.7, 0, 62, 60);
+
+      Clip c = giant(l, "6a_castelo", "castelo", 8, 13250, 15);
+      c.rain = true;
+      c.cam = fly(c, 8, -46, 20, 132, 0, 26, 0, -20, 24, 96, 0, 34, -10, 62, 56);
+
+      Clip n = giant(l, "6a_nave", "castelo", 8, 13800, 7);
+      statue(n);
+      n.cam = fly(n, 8, 0, 3.0, 8, 0, 6.5, -28, 0, 4.4, -12, 0, 7.2, -28, 62, 54);
+
+      Clip k = giant(l, "6a_rei", "castelo", 6, 13800, 6);
+      statue(k);
+      k.cue(3.2, () -> Director.server(() -> act(Titan.ROAR)));
+      k.cam = fly(k, 6, 1.5, 6.4, -23.2, 0.05, 6.75, -27.5, 0.5, 6.6, -24.4, 0.05, 6.85, -27.5, 44, 38);
+
+      Clip p0 = giant(l, "6a_porta0", "fortaleza", 4, 13800, 6);
+      p0.cam = fly(p0, 4, 1.8, -18.4, -1, 0, -16.4, -12, 0.6, -17.4, -4.5, 0, -16.2, -12, 60, 56);
+      Clip p1 = giant(l, "6a_porta1", "galeao", 4, 13800, 6);
+      p1.cam = fly(p1, 4, -1.4, -3.4, -21, 0, -2.6, -30, -0.4, -2.9, -24.4, 0, -2.6, -30, 60, 56);
+      Clip p2 = giant(l, "6a_porta2", "nau", 4, 500, 6);
+      p2.cam = fly(p2, 4, 1.4, 8.4, 20, 0, 9.4, 32, 0.4, 9.0, 24.5, 0, 9.4, 32, 60, 56);
+
+      Clip h = giant(l, "6a_chave", "fortaleza", 6, 13800, 6);
+      h.base = -14;
+      Script.mage(h, 0, 5.2, t -> new double[]{0, -4});
+      hold(h, Things.KEY_CALDEIRA.get());
+      h.cue(2.2, () -> {
+         Minecraft.getInstance().player.swing(InteractionHand.MAIN_HAND);
+         Director.server(() -> {
+            BlockPos q = BlockPos.containing(h.w(0, -17, 12));
+            BlockState s = Director.me().serverLevel().getBlockState(q);
+            if (s.is(Things.SEAL_DOOR.get())) {
+               Seals.knock(Director.me(), q, s);
+            } else {
+               GlyphMagic.LOGGER.info("TRAILER sem porta em {}: {}", q, s);
+            }
+         });
+      });
+      h.cam = fly(h, 6, 2.2, -18.0, -0.4, 0, -17.0, -12, 1.5, -18.0, -2.6, 0, -16.6, -12, 62, 56);
+
+      Clip g = giant(l, "6a_passagem", "fortaleza", 6, 13800, 7);
+      g.base = -14;
+      Script.mage(g, 0, 1, t -> new double[]{0, 0});
+      Runnable set = g.setup;
+      g.setup = () -> {
+         set.run();
+         ServerPlayer m = Director.me();
+         BlockPos q = BlockPos.containing(g.w(0, -17, 12));
+         BlockState s = m.serverLevel().getBlockState(q);
+         if (s.is(Things.SEAL_DOOR.get())) {
+            Seals.knock(m, q, s);
+         }
+      };
+      g.pre = 100;
+      g.ready = () -> gate() != null && gate().tickCount > 90;
+      g.cue(0, () -> GlyphMagic.LOGGER.info("TRAILER passagem em {} dono {}", gate() == null ? null : gate().position().subtract(g.w(0, 0, 0)), g.w(0, 0, 0)));
+      g.cam = (t, s) -> {
+         PortalEntity e = gate();
+         Vec3 to = e == null ? g.w(0, -18, 6) : e.position().add(0, 1.65, 0), from = g.w(1.6, -18.2, -5.0);
+         double q = Math.min(1, t / 5.0);
+         q = q * q * (1.6 - 0.6 * q);
+         Vec3 d = to.subtract(from);
+         s.self = false;
+         s.pos = from.add(d.scale(Math.min(0.985, q)));
+         s.look = to.add(d.normalize().scale(4)).add(0, -0.1, 0);
+         s.fov = 66 - 6 * q;
+         s.roll = 0;
+      };
+   }
+
+   private static PortalEntity gate() {
+      for (var e : Minecraft.getInstance().level.entitiesForRendering()) {
+         if (e instanceof PortalEntity p) {
+            return p;
+         }
+      }
+
+      return null;
+   }
+
+   /** O Rei parado diante do trono, sem ninguem dentro. */
+   private static void statue(Clip c) {
+      Runnable before = c.setup;
+      c.pre = 60;
+      c.setup = () -> {
+         before.run();
+         Vec3 t = c.w(0, 4.02, 25.4);
+         boss = Seals.summon(Director.me().serverLevel(), BlockPos.containing(t), Titan.REI);
+         boss.setNoAi(true);
+         boss.moveTo(t.x, t.y, t.z, c.yaw() + 180, 0);
+         boss.setYBodyRot(c.yaw() + 180);
+         boss.setYHeadRot(c.yaw() + 180);
+         act(0);
+      };
+   }
+
+   private static void dungeons(List<Clip> l) {
+      Clip a = giant(l, "6b_forte", "fortaleza", 6, 12250, 14);
+      a.cam = orbit(a, 6, 104, 88, 22, 40, 28, 52, 18, 0, 62);
+      Clip a2 = giant(l, "6b_forte_portao", "fortaleza", 5, 12600, 9);
+      a2.cam = fly(a2, 5, 0, 3.0, 50, 0, 10, 0, 0, 2.6, 26, 0, 12, 0, 70, 74);
+      Clip a3 = giant(l, "6b_forte_luta", "fortaleza", 5, 12800, 7);
+      a3.mortal = true;
+      Script.mage(a3, 0, -9, t -> Script.aimAt(a3, 0, 1.2, 9));
+      foes(a3, List.of(Things.SENTINELA.get(), Things.FAGULHA.get()), new double[][]{{-3.4, 4}, {3.4, 3}, {-1.2, 6}, {2.0, 7}, {4.6, 6}, {-5, 7}});
+      a3.pre = 26;
+      a3.cue(0.4, () -> Script.cast(a3, Director.me(), "RR", 0, 1.0, 5));
+      a3.cue(2.2, () -> Script.cast(a3, Director.me(), "VV", 0, 1.2, 3));
+      a3.cam = Script.move(a3, 5, 3.8, 2.3, -11.4, -0.5, 1.6, 2, 3.0, 2.2, -10.6, -0.3, 1.7, 4, 70, 70);
+
+      Clip b = giant(l, "6b_galeao", "galeao", 6, 23250, 14);
+      b.cam = orbit(b, 6, 82, 70, 4, 12, 140, 162, 14, -4, 60);
+      Clip b2 = giant(l, "6b_galeao_luta", "galeao", 5, 13100, 10);
+      b2.base = 12;
+      b2.mortal = true;
+      b2.rain = true;
+      Script.mage(b2, 0, 4, t -> Script.aimAt(b2, 0, 1.0, 9));
+      foes(b2, List.of(Things.SENTINELA.get(), Things.LANTERNA.get()), new double[][]{{-2, 14}, {2, 13}, {0, 16}, {3.2, 16}, {-3.4, 17}});
+      b2.pre = 24;
+      b2.cue(0.4, () -> Script.cast(b2, Director.me(), "RA", 0, 1.0, 10));
+      b2.cam = Script.move(b2, 5, 2.6, 12.0, 0.6, -0.4, 10.6, 14, 2.0, 12.2, 1.6, -0.2, 10.8, 14, 72, 72);
+
+      Clip d = giant(l, "6b_nau", "nau", 6, 23600, 14);
+      d.cam = orbit(d, 6, 92, 76, 34, 10, 128, 158, 16, 0, 60);
+      Clip d2 = giant(l, "6b_nau_conves", "nau", 5, 500, 12);
+      d2.base = 11;
+      Script.mage(d2, 0, 26, t -> new double[]{0, 6});
+      d2.cam = Script.move(d2, 5, 2.2, 9.6, 20, 0, 8.6, 34, 1.0, 10.0, 22.6, 0, 8.4, 34, 74, 70);
+
+      Clip e = giant(l, "6b_catedral", "catedral", 6, 23800, 15);
+      e.cam = orbit(e, 6, 116, 92, -6, 30, 24, 48, 18, 0, 62);
+      Clip e2 = giant(l, "6b_catedral_nave", "catedral", 6, 1000, 8);
+      e2.cam = fly(e2, 6, 0, 2.4, 19, 0, 8, -24, 0, 6.5, -6, 0, 9.5, -24, 72, 66);
+
+      Clip g = giant(l, "6b_castelo_patio", "castelo", 5, 13500, 11);
+      g.cam = fly(g, 5, 0, 3.0, 40, 0, 16, 0, 0, 7.0, 31, 0, 24, 0, 74, 70);
+   }
+
+   private static void seals(List<Clip> l) {
+      String[] w = {"6c_caldeira", "6c_fundo", "6c_zenite"};
+      for (int i = 0; i < 3; i++) {
+         Clip c = arena(l, w[i], i, 6);
+         c.view = 12;
+         c.cam = Script.move(c, 6, 0, 1.7, -64, 0, 5.5, 0, 0, 4.2, -40, 0, 8.5, 0, 68, 64);
+         Clip v = arena(l, w[i] + "_alto", i, 5);
+         v.view = 13;
+         int k = i;
+         v.cam = orbit(v, 5, 74, 62, k == 2 ? 6 : 26, k == 2 ? 24 : 18, -50, -28, 6, 0, 66);
+      }
+
+      // Morvane
+      Clip a = arena(l, "6c_mor_rugido", 0, 5);
+      Script.mage(a, 0, -12, t -> Script.aimAt(a, 0, 4, 16));
+      titan(a, 0, 1, 0, 0, 5);
+      a.pre = 48;
+      act(a, 0.5, Titan.ROAR, 0, 0, 5);
+      a.cam = Script.move(a, 5, -2.8, 0.8, -3.4, 0, 3.7, 5, -2.0, 0.9, -1.6, 0, 4.2, 5, 66, 60);
+      Clip a2 = arena(l, "6c_mor_sopro", 0, 5);
+      Script.mage(a2, 0, -9, t -> Script.aimAt(a2, 0, 3, 14));
+      titan(a2, 0, 1, 0, 0, 5);
+      act(a2, 0.1, 3, 0, 0, 5);
+      a2.cam = Script.move(a2, 5, 3.4, 2.6, -13.4, -0.6, 2.4, 2, 2.6, 2.4, -12.6, -0.4, 2.6, 2, 70, 68);
+      Clip a3 = arena(l, "6c_mor_investida", 0, 4);
+      Script.mage(a3, 0, -10, t -> Script.aimAt(a3, 0, 3, 14));
+      loose(a3);
+      titan(a3, 0, 1, 0, 0, 8);
+      act(a3, 0.1, 6, 0, 0, 8);
+      push(a3, 1.25, 0.95, 0.36, 0);
+      a3.cam = Script.move(a3, 4, -5.6, 1.4, -14.5, 0, 2.4, 0, -5.2, 1.4, -14.0, 0, 2.2, -4, 74, 76);
+      Clip a4 = arena(l, "6c_mor_chuva", 0, 5);
+      Script.mage(a4, 0, -9, t -> Script.aimAt(a4, 0, 3, 14));
+      titan(a4, 0, 1, 0, 0, 6);
+      act(a4, 0.1, 4, 0, 0, 6);
+      a4.cam = Script.move(a4, 5, -12, 2.0, -12, 0, 4.4, -2, -10, 3.0, -14, 0, 4.4, -2, 74, 74);
+      Clip a5 = arena(l, "6c_mor_gelo", 0, 5);
+      Script.mage(a5, 0, -10, t -> Script.aimAt(a5, 0, 3, 13));
+      titan(a5, 0, 1, 0, 0, 4);
+      act(a5, 0.1, Titan.OPEN, 0, 0, 4);
+      a5.cue(0.5, () -> Script.cast(a5, Director.me(), "GGG", 0, 3, 4));
+      a5.cam = Script.move(a5, 5, 5.5, 1.6, -11, 0, 3.4, 4, 4.4, 1.6, -9, 0, 3.6, 4, 70, 70);
+
+      // Nacar
+      Clip b = arena(l, "6c_nac_rugido", 1, 5);
+      Script.mage(b, 0, -12, t -> Script.aimAt(b, 0, 7, 16));
+      titan(b, 1, 1, -14, 8, 10);
+      b.pre = 48;
+      act(b, 0.4, Titan.ROAR, 0, 5, 3);
+      b.cam = Script.move(b, 5, 2.6, 1.0, -8.5, 0, 5.4, 3, 1.8, 1.2, -6.4, 0, 5.8, 3, 70, 62);
+      Clip b2 = arena(l, "6c_nac_espiral", 1, 6);
+      Script.mage(b2, 0, -2, t -> new double[]{t * 60, -6});
+      titan(b2, 1, 1, 13, 3, -2);
+      act(b2, 0, 2, 13, 2, -2);
+      b2.cam = Script.move(b2, 6, 0, 11, -21, 0, 1.6, -2, 0, 8, -18.5, 0, 1.6, -2, 72, 72);
+      Clip b3 = arena(l, "6c_nac_mergulho", 1, 5);
+      Script.mage(b3, 0, -4, t -> new double[]{0, t < 2.9 ? 24 : -40});
+      loose(b3);
+      titan(b3, 1, 1, 0, 6, 6);
+      act(b3, 0, 5, 0, 4, 6);
+      push(b3, 2.45, -0.7, 0.42, -0.7);
+      b3.cam = Script.move(b3, 5, 8.5, 1.4, -11.5, 0, 3.0, -4, 7.8, 1.4, -10.5, 0, 6.0, -4, 74, 76);
+      Clip b4 = arena(l, "6c_nac_jato", 1, 5);
+      Script.mage(b4, 0, -9, t -> Script.aimAt(b4, 0, 5, 12));
+      titan(b4, 1, 0.6, 0, 6, 4);
+      act(b4, 0.1, 4, 0, 5, 4);
+      b4.cam = Script.move(b4, 5, -4.4, 2.0, -13.0, 0, 3.6, 2, -3.4, 2.2, -12.4, 0, 3.8, 2, 72, 70);
+
+      // Serafel
+      Clip d = arena(l, "6c_ser_rugido", 2, 5);
+      Script.mage(d, 0, -12, t -> Script.aimAt(d, 0, 6, 16));
+      titan(d, 2, 1, 0, 4, 5);
+      d.pre = 48;
+      act(d, 0.5, Titan.ROAR, 0, 3.4, 4);
+      d.cam = Script.move(d, 5, -1.6, 1.4, -5.6, 0, 6.0, 4, -1.0, 1.8, -3.8, 0, 6.2, 4, 66, 58);
+      Clip d2 = arena(l, "6c_ser_raios", 2, 6);
+      Script.mage(d2, 0, -12, t -> Script.aimAt(d2, 0, 4, 12));
+      loose(d2);
+      titan(d2, 2, 0.6, 0, 4, 2);
+      act(d2, 0, 2, 0, 4, 0);
+      for (double s = 1.8; s < 5.4; s += 1.15) {
+         push(d2, s, 0.16, 0.44, 0.0);
+      }
+
+      d2.cam = Script.move(d2, 6, 15, 9, -21, 0, 2.2, -2, 11, 7, -20, 0, 2.2, -2, 72, 72);
+      Clip d3 = arena(l, "6c_ser_vitral", 2, 5);
+      Script.mage(d3, 0, -8, t -> new double[]{0, 10});
+      titan(d3, 2, 1, 0, 6, 0);
+      act(d3, 0, 4, 0, 6, 0);
+      d3.cam = Script.move(d3, 5, 0, 24, -26, 0, 0, -3, 0, 20, -24, 0, 1, -3, 70, 70);
+      Clip d4 = arena(l, "6c_ser_mergulho", 2, 4);
+      Script.mage(d4, 0, -6, t -> new double[]{0, -30 + 30 * Math.min(1, t / 1.5)});
+      loose(d4);
+      titan(d4, 2, 0.6, 0, 10, -4);
+      act(d4, 0, 5, 0, 10, -4);
+      push(d4, 1.3, 1.0, 0.4, -0.3);
+      d4.cam = Script.move(d4, 4, -6.4, 1.2, -12.5, 0, 4.2, -5, -5.6, 1.2, -11.5, 0, 2.2, -5, 74, 74);
+      Clip d5 = arena(l, "6c_ser_lancas", 2, 5);
+      Script.mage(d5, 0, -9, t -> Script.aimAt(d5, 0, 5, 12));
+      loose(d5);
+      titan(d5, 2, 0.6, 0, 5, 3);
+      act(d5, 0, 1, 0, 5, 3);
+      walk(d5, 0.2, 3.6, 0.22, 90);
+      d5.cam = Script.move(d5, 5, -4, 2.2, -17, 2, 3.0, -4, 4, 2.4, -17, 7, 3.0, -4, 74, 74);
+   }
+
+   private static void amulet(List<Clip> l) {
+      for (int i = 0; i < 3; i++) {
+         int k = i;
+         Clip c = yard(l, "6d_rito" + i, 8, 13900);
+         Script.mage(c, 0, 0, t -> new double[]{180, 0});
+         Runnable set = c.setup;
+         c.setup = () -> {
+            set.run();
+            ServerPlayer p = Director.me();
+            for (EquipmentSlot s : EquipmentSlot.values()) {
+               p.setItemSlot(s, ItemStack.EMPTY);
+            }
+
+            p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Things.AMULET.get()));
+            Mage.of(p).tale.putBoolean("selo_visto", false);
+         };
+         c.cue(1.0, () -> Director.server(() -> Regalia.wear(Director.me(), Director.me().getMainHandItem())));
+         c.cam = (t, s) -> {
+            double q = Script.ease(t / 8), up = Math.max(0, Minecraft.getInstance().player.getY() - c.at.getY());
+            if (k == 0) { // de frente, subindo junto
+               double a = Math.toRadians(-26 + 40 * q);
+               Script.set(c, s, Math.sin(a) * (4.6 - q * 0.6), 1.2 + up * 0.7, -Math.cos(a) * (4.6 - q * 0.6), 0, 1.15 + up, 0, 60);
+            } else if (k == 1) { // perto do peito
+               double a = Math.toRadians(16 - 26 * q);
+               Script.set(c, s, Math.sin(a) * 1.9, 1.35 + up, -Math.cos(a) * 1.9, 0, 1.25 + up, 0, 56);
+            } else { // de longe e de baixo, com o castelo atras
+               Script.set(c, s, 2.6 - q * 1.2, 0.5, -7.6 + q, 0, 2.6 + up * 0.5, 4, 70);
+            }
+         };
+      }
+
+      Clip w = yard(l, "6d_anda", 6, 13900);
+      w.armor = true;
+      Script.mage(w, 0, 6, t -> new double[]{180, 0});
+      loose(w);
+      walk(w, 0, 6, 0.13, 180);
+      w.cam = Script.move(w, 6, -1.0, 0.7, -4.6, 0, 1.6, 6, -0.8, 0.8, -6.0, 0, 1.7, 2, 58, 54);
+
+      Object[][] g = {
+         {"FF", 5.0, 5, 10.0, 16.0, 16.0}, {"FFF", 8.0, 12, 16.0, 28.0, 24.0}, {"FA", 7.0, 9, 12.0, 24.0, 18.0}, {"LLL", 6.0, 10, 12.0, 24.0, 18.0}, {"VVV", 5.0, 10, 9.0, 18.0, 14.0},
+         {"HHH", 6.0, 8, 8.0, 16.0, 12.0}, {"AA", 6.0, 8, 9.0, 18.0, 14.0}, {"SA", 7.0, 10, 12.0, 20.0, 16.0}, {"FV", 6.0, 9, 8.0, 24.0, 16.0}, {"AAA", 8.0, 10, 13.0, 26.0, 20.0}, {"RR", 4.0, 9, 10.0, 20.0, 16.0}, {"GG", 4.0, 7, 9.0, 20.0, 18.0}
+      };
+      for (int i = 0; i < g.length; i++) {
+         Object[] o = g[i];
+         String id = (String)o[0];
+         double z0 = (Double)o[3], z1 = (Double)o[4], az = (Double)o[5];
+         Clip c = yard(l, "6d_v_" + id, (Double)o[1], 13700);
+         c.armor = true;
+         Script.mage(c, 0, 0, t -> Script.aimAt(c, 0, 1.0, az));
+         Script.foes(c, (Integer)o[2], z0, z1, 7);
+         c.cue(0.3, () -> Script.cast(c, Director.me(), id, 0, 0.9, az));
+         double side = i % 2 == 0 ? 1 : -1;
+         boolean big = id.length() == 3 || id.equals("SA") || id.equals("FA");
+         c.cam = (t, s) -> {
+            double q = Script.ease(t / 5);
+            if (big) {
+               Script.set(c, s, side * (3.6 + 4 * q), 1.5 + q, -4.5 - 4.5 * q, 0, 3.4 + 4.2 * q, 12, 72 + 8 * q);
+            } else {
+               Script.set(c, s, side * (2.2 + 0.8 * q), 1.8, -3.2 - q, -side * 0.6, 1.7, 9, 70);
+            }
+         };
+      }
+
+      Clip e = yard(l, "6d_elmo", 5, 13700);
+      e.armor = true;
+      Script.mage(e, 0, 0, t -> new double[]{180, 0});
+      Script.strokes(e, "coroa", 0.4, 1.3, 180, 13);
+      Script.release(e, 2.1);
+      e.cam = Script.move(e, 5, -1.7, 1.5, -3.9, 0.1, 1.55, 0, -1.0, 1.6, -3.0, 0.05, 1.6, 0, 54, 48);
+
+      // os quatro que se completam, no mesmo inimigo
+      Clip m = yard(l, "6e_quatro", 13, 13400);
+      Script.mage(m, 0, 0, t -> Script.aimAt(m, 0, 1.2, 9));
+      m.pre = 24;
+      Runnable set = m.setup;
+      m.setup = () -> {
+         set.run();
+         Mob r = EntityType.RAVAGER.create(Director.me().serverLevel());
+         Script.put(m, r, 0, 10);
+         Script.calm(r, 900);
+         r.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.4);
+         for (int i = 0; i < 4; i++) {
+            Mob v = EntityType.PILLAGER.create(Director.me().serverLevel());
+            Script.put(m, v, i * 2.4 - 3.6, 13);
+            Script.calm(v, 300);
+         }
+
+         give(Things.BOW.get());
+      };
+      m.cue(0.8, () -> Director.server(() -> Marks.shoot(Director.me(), 1.0)));
+      m.cue(2.2, () -> Director.server(() -> give(Things.HARPOON.get())));
+      m.cue(3.0, () -> swing(() -> Marks.hook(Director.me(), (Mythic)Things.HARPOON.get())));
+      m.cue(4.6, () -> Director.server(() -> give(Things.HAMMER.get())));
+      m.cue(5.2, () -> swing(() -> Marks.slam(Director.me(), (Mythic)Things.HAMMER.get())));
+      m.cue(7.2, () -> Director.server(() -> give(Things.HOURGLASS.get())));
+      m.cue(8.0, () -> swing(() -> Marks.turn(Director.me(), (Mythic)Things.HOURGLASS.get())));
+      m.cam = (t, s) -> {
+         Vec3 p = Minecraft.getInstance().player.position();
+         Script.set(m, s, 0, 0, 0, 0, 0, 0, 70);
+         double q = Script.ease((t - 7) / 4);
+         s.pos = p.add(m.w(3.4 + q * 3, 2.0 + q * 1.4, -3.8 - q * 3).subtract(m.w(0, 0, 0)));
+         s.look = p.add(m.w(-0.4, 1.4 + q, 7).subtract(m.w(0, 0, 0)));
+      };
+   }
+
+   private static void give(Item i) {
+      Director.me().setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i));
+   }
+
+   private static void swing(Runnable r) {
+      Minecraft.getInstance().player.swing(InteractionHand.MAIN_HAND);
+      Director.server(r);
+   }
+
+   // ---- o duelo na nave do trono ----
+
+   private static Clip hall(List<Clip> l, String name, double sec, double mz, double life, double bz) {
+      Clip c = giant(l, name, "castelo", sec, 13800, 7);
+      BlockPos o = c.at;
+      Vec3 p = c.w(0, 1, 9);
+      c.at = BlockPos.containing(p);
+      c.armor = true;
+      Script.mage(c, 0, mz, t -> Script.aimAt(c, 0, 1.4, bz - mz));
+      titan(c, Titan.REI, life, 0, 0, bz);
+      Runnable set = c.setup;
+      c.setup = () -> {
+         set.run();
+         if (Mage.of(Director.me()).seal.getBoolean("elmo")) {
+            Regalia.rune(Director.me(), false);
+         }
+      };
+      return c;
+   }
+
+   private static void duel(List<Clip> l) {
+      Clip a = hall(l, "6f_encara", 5, -5, 1, 5);
+      a.pre = 66;
+      act(a, 0, 0, 0, 0, 5);
+      a.cam = Script.move(a, 5, -10.6, 1.4, 0, 0, 1.7, 0, -8.6, 1.3, 0, 0, 1.6, 0, 62, 56);
+      Clip a2 = hall(l, "6f_rosto", 4, -4, 1, 7);
+      act(a2, 0, 0, 0, 0, 7);
+      a2.cam = Script.move(a2, 4, 1.3, 1.6, -1.6, 0, 1.6, -4, 0.9, 1.65, -2.2, 0, 1.65, -4, 46, 42);
+      Clip b = hall(l, "6f_cortes", 5, -2, 1, 5);
+      act(b, 0.1, 1, 0, 0, 4.5);
+      b.cam = Script.move(b, 5, -5.6, 1.6, -3.5, 0, 1.4, 1, -5.0, 1.7, -2.6, 0, 1.4, 0, 70, 70);
+      Clip d = hall(l, "6f_costas", 4, 0, 1, 7);
+      act(d, 0.1, 2, 0, 0, 7);
+      d.cam = Script.move(d, 4, 2.4, 1.5, 4.6, 0, 1.5, -1, 2.0, 1.5, 4.0, 0, 1.5, -1.5, 66, 62);
+      Clip e = hall(l, "6f_choque", 6, -7, 1, 7);
+      e.cue(0.2, () -> Script.cast(e, Director.me(), "LA", 0, 1.4, 7));
+      act(e, 0.1, 3, 0, 0, 7);
+      e.cam = Script.move(e, 6, -7.5, 1.8, -10.5, 0, 2.4, 2, -6.5, 1.8, -9.5, 0, 2.6, 2, 74, 74);
+      Clip f = hall(l, "6f_espadas", 5, -4, 0.6, 7);
+      act(f, 0.1, 5, 0, 0, 7);
+      f.cam = Script.move(f, 5, 5.0, 1.6, -9.0, 0, 4.0, 2, 4.4, 1.6, -8.4, 0, 3.6, 2, 74, 74);
+      Clip g = hall(l, "6f_final", 6, -4, 0.3, 7);
+      act(g, 0.1, 6, 0, 0, 7);
+      g.cam = Script.move(g, 6, 4.4, 1.0, -9.8, 0, 3.4, 4, 3.0, 1.2, -8.8, 0, 4.0, 4, 78, 82);
+      Clip h = hall(l, "6f_dragao", 5, -8, 1, 7);
+      act(h, 0, 0, 0, 0, 7);
+      h.cue(0.3, () -> Script.cast(h, Director.me(), "FF", 0, 1.4, 7));
+      h.cam = Script.move(h, 5, 2.0, 1.7, -11.0, 0, 1.8, 2, 2.6, 1.8, -12.0, 0, 2.0, 2, 72, 72);
+      Clip k = hall(l, "6f_queda", 6, -5, 1, 4);
+      act(k, 0, Titan.OPEN, 0, 0, 4);
+      k.cue(0.8, () -> swing(() -> boss.hurt(Director.me().damageSources().genericKill(), 1.0E9F)));
+      k.cam = Script.move(k, 6, -3.4, 1.0, -8.6, 0, 1.8, 3, -2.2, 1.2, -7.6, 0, 2.2, 3, 66, 60);
+   }
+
+   // ---- o fim e a piada ----
+
+   private static void coda(List<Clip> l) {
+      Clip t = giant(l, "6z_titulo", "castelo", 10, 23100, 15);
+      t.cam = fly(t, 10, 40, 16, 150, 0, 34, 0, 26, 18, 138, 0, 36, 0, 50, 48);
+
+      Clip a = giant(l, "6z_joga", "galeao", 4, 12500, 12);
+      a.base = 12;
+      Script.mage(a, 0, 33, x -> new double[]{0, 4});
+      hold(a, Things.AMULET.get());
+      a.cue(1.2, () -> {
+         Minecraft.getInstance().player.swing(InteractionHand.MAIN_HAND);
+         Director.server(() -> {
+            ServerPlayer p = Director.me();
+            p.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            ItemEntity i = new ItemEntity(p.serverLevel(), p.getX(), p.getEyeY() - 0.2, p.getZ(), new ItemStack(Things.AMULET.get()));
+            Vec3 d = p.getLookAngle().multiply(1, 0, 1).normalize();
+            i.setDeltaMovement(d.x * 0.85, 0.42, d.z * 0.85);
+            i.setPickUpDelay(400);
+            p.serverLevel().addFreshEntity(i);
+         });
+      });
+      a.cam = Script.move(a, 4, -3.4, 10.9, 28.6, 0.4, 10.4, 40, -3.0, 11.1, 28.9, 0.4, 10.0, 42, 66, 62);
+
+      Clip b = giant(l, "6z_volta", "galeao", 8, 12500, 12);
+      b.base = 12;
+      Script.mage(b, 0, 28, x -> new double[]{180, 2});
+      loose(b);
+      walk(b, 0.0, 2.9, 0.12, 180);
+      b.cue(2.6, () -> Director.server(() -> {
+         ServerLevel w = Director.me().serverLevel();
+         Vec3 far = b.w(6, 13, 78);
+         ItemStack s = new ItemStack(Things.AMULET.get());
+         SealItem.own(s, Director.me());
+         ItemEntity i = new ItemEntity(w, far.x, far.y, far.z, s);
+         i.setNoGravity(true);
+         SealItem.hot(i);
+         w.addFreshEntity(i);
+         new Fx(FxMsg.SHOCK, far).size(9).color(Regalia.GREEN, Regalia.PALE).life(16).send(w);
+         new Fx(FxMsg.BURST, far).size(2.2).p(7).color(Regalia.GREEN, Regalia.PALE).life(24).send(w);
+      }));
+      for (double q = 3.0; q < 4.4; q += 0.0333) {
+         b.cue(q, () -> {
+            LocalPlayer p = Minecraft.getInstance().player;
+            if (!knocked && p.getInventory().contains(new ItemStack(Things.AMULET.get())) | p.getInventory().items.stream().anyMatch(i -> i.is(Things.AMULET.get()))) {
+               knocked = true;
+               GlyphMagic.LOGGER.info("TRAILER o amuleto chegou em {}", Director.sec());
+               Vec3 d = b.w(0, 0, -0.55).subtract(b.w(0, 0, 0));
+               p.setDeltaMovement(d.x, 0.32, d.z);
+            }
+         });
+      }
+
+      b.cue(0, () -> knocked = false);
+      b.cam = Script.move(b, 8, 1.5, 11.0, 18.5, 0, 10.6, 28, 1.3, 11.0, 17.6, 0, 10.4, 28, 58, 56);
+
+      Clip k = Script.field(l, "6e_cronicas", 5, 12700);
+      Script.mage(k, 0, 0, x -> new double[]{0, 0});
+      k.cam = (x, s) -> s.self = true;
+      k.cue(0, () -> {
+         ServerPlayer p = Director.me();
+         Director.server(() -> {
+            Mage g = Mage.of(p);
+            g.chapter = 17;
+            g.tale.putInt("titas", 7);
+            g.sync(p);
+         });
+         TomeScreen.show(8, 0);
+         Peek.lore(2);
+         Minecraft.getInstance().setScreen(new TomeScreen());
+      });
+      k.cue(2.6, () -> Peek.lore(3));
+   }
+
+   private static boolean knocked;
+}

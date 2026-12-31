@@ -81,7 +81,7 @@ public final class Probe {
 
    /** Ponto do desenho da runa em q (0..1), por comprimento. */
    public static double[] point(String key, double q) {
-      List<double[]> l = Mine.drawing(key);
+      List<double[]> l = key.equals("coroa") ? com.avisnetwork.glyphmagic.recognizer.RuneShapes.points(com.avisnetwork.glyphmagic.recognizer.RuneShapes.COROA).stream().map(p -> new double[]{p[0] * 1.6 - 0.8, p[1] * 1.2 - 0.6}).toList() : Mine.drawing(key);
       double len = 0;
       for (int i = 1; i < l.size(); i++) {
          len += Math.hypot(l.get(i)[0] - l.get(i - 1)[0], l.get(i)[1] - l.get(i - 1)[1]);

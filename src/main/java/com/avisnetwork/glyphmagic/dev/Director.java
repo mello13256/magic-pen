@@ -81,6 +81,13 @@ public final class Director {
       Runnable land = () -> {
       };
       Cam cam;
+      net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim = net.minecraft.world.level.Level.OVERWORLD;
+      int view = 10;
+      /** Altura de onde se procura o chao para por alguem. */
+      double base = 5;
+      boolean armor, actor, mortal, rain;
+      /** A cena so comeca quando isto for verdade (ou depois de um tempo). */
+      java.util.function.BooleanSupplier ready = () -> true;
 
       /** Coordenadas da cena (direita, cima, frente) para o mundo. */
       Vec3 w(double x, double y, double z) {
@@ -105,7 +112,9 @@ public final class Director {
 
    private static final List<Clip> CLIPS = new ArrayList<>();
    static final Map<String, BlockPos> PLACES = new HashMap<>();
-   private static int state, wait, frame, menu, loops;
+   /** Para que lado as masmorras foram giradas. */
+   static final Map<String, Float> YAW = new HashMap<>();
+   private static int state, wait, frame, menu, loops, patience;
    private static Clip clip;
    private static final Shot SHOT = new Shot();
    private static Marker eye;
@@ -176,6 +185,7 @@ public final class Director {
             }
          }
 
+         Script6.places(l);
          PLACES.put("inicio", l.getSharedSpawnPos());
          Script.write(CLIPS, MODE);
          int parts = Integer.parseInt(System.getenv().getOrDefault("TRAILER_N", "1")), part = Integer.parseInt(System.getenv().getOrDefault("TRAILER_I", "0"));
@@ -214,11 +224,16 @@ public final class Director {
          Magic.clear();
          p.removeAllEffects();
          p.stopRiding();
+         p.setGameMode(c.actor ? GameType.CREATIVE : GameType.SPECTATOR);
          p.getAbilities().flying = true;
          p.onUpdateAbilities();
+         com.avisnetwork.glyphmagic.world.PortalEntity.dismiss(p, true);
+         Script6.dress(p, c.armor);
          l.getServer().overworld().setDayTime(c.time);
-         l.getServer().overworld().setWeatherParameters(99999, 0, false, false);
-         p.teleportTo(l.getServer().overworld(), c.at.getX() + 0.5, c.at.getY() + 1.0, c.at.getZ() + 0.5, c.yaw(), 0.0F);
+         l.getServer().overworld().setWeatherParameters(c.rain ? 0 : 99999, c.rain ? 99999 : 0, c.rain, c.rain);
+         mc.options.renderDistance().set(c.view);
+         l.getServer().getPlayerList().setViewDistance(c.view);
+         p.teleportTo(l.getServer().getLevel(c.dim), c.at.getX() + 0.5, c.at.getY() + 1.0, c.at.getZ() + 0.5, c.yaw(), 0.0F);
       });
       began = System.nanoTime();
       wait = 10;
@@ -312,7 +327,7 @@ public final class Director {
             place();
          }
          case 2 -> {
-            if (loaded() || took > 150) {
+            if (mc.level.dimension() == clip.dim && loaded() || took > 420) {
                state = -1;
                Clip c = clip;
                server(() -> {
@@ -331,6 +346,7 @@ public final class Director {
          case 21 -> {
             {
                eye = new Marker(EntityType.MARKER, mc.level);
+               mc.setScreen(null);
                state = 3;
                loops = 0;
                aim(0);
@@ -340,6 +356,15 @@ public final class Director {
          }
          case 4 -> {
             // ensaio: a cena esta montada e o tempo corre sem gravar
+            if (!clip.ready.getAsBoolean() && patience++ < 120) {
+               wait = 10;
+               return;
+            }
+
+            if (patience > 0) {
+               log(clip.name + " esperou " + patience + " vezes");
+            }
+
             mc.noRender = false;
             run(false);
             state = 5;
@@ -363,6 +388,10 @@ public final class Director {
 
       if (mc.getCameraEntity() != eye) {
          mc.setCameraEntity(eye);
+      }
+
+      if (!mc.options.getCameraType().isFirstPerson()) {
+         mc.options.setCameraType(CameraType.FIRST_PERSON);
       }
 
       Vec3 d = SHOT.look.subtract(SHOT.pos);
@@ -421,6 +450,7 @@ public final class Director {
                mc.noRender = true;
                run(true);
                wait = clip.pre;
+               patience = 0;
                state = 4;
             }
          }

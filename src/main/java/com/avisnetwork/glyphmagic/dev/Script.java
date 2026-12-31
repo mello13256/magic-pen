@@ -42,8 +42,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Roteiro do trailer: cada cena, onde acontece e o que a camera faz. Coordenadas: direita, cima, frente. */
 final class Script {
-   private static final List<Mob> FOES = new ArrayList<>();
-   private static final Set<String> DONE = new HashSet<>();
+   static final List<Mob> FOES = new ArrayList<>();
+   static final Set<String> DONE = new HashSet<>();
 
    private Script() {
    }
@@ -58,6 +58,7 @@ final class Script {
       spells(all);
       extras(all);
       story(all);
+      Script6.write(all);
       if (mode.equals("tudo")) {
          out.addAll(all);
       } else {
@@ -68,7 +69,7 @@ final class Script {
 
    // ---- cenas ----
 
-   private static void draws(List<Clip> l) {
+   static void draws(List<Clip> l) {
       Clip c = field(l, "a1_risco", 6, 12850);
       mage(c, 0, 0, t -> aimAt(c, 0, 1.5, 16));
       strokes(c, "F", 0.6, 1.9, 0, 14);
@@ -117,7 +118,7 @@ final class Script {
       };
    }
 
-   private static void spells(List<Clip> l) {
+   static void spells(List<Clip> l) {
       spell(l, "b_SA", "SA", 7, 13100, 12, 14, 20, 6, 0, 16);
       cam(l, (c, t, s) -> set(c, s, -9 + t * 0.9, 1.6 + t * 0.25, 3 + t * 0.5, 0, 4.4, 16, 70));
       spell(l, "b_RR", "RR", 4, 13300, 10, 12, 20, 6, 0, 16);
@@ -152,7 +153,7 @@ final class Script {
       cam(l, (c, t, s) -> set(c, s, 5, 1.5, 3 + t, 0, 1.8, 14, 68));
    }
 
-   private static void extras(List<Clip> l) {
+   static void extras(List<Clip> l) {
       Clip c = field(l, "c_laco", 8, 12750);
       mage(c, 0, 0, t -> t < 0.6 ? new double[]{0, 4} : t < 4.6 ? new double[]{Math.sin((t - 0.6) * 2.9) * 58, -10 - 13 * Math.cos((t - 0.6) * 5.8)} : aimAt(c, 0, 1.0, 16));
       foes(c, 9, 6.5, 8.5, 8, false);
@@ -216,7 +217,7 @@ final class Script {
       };
    }
 
-   private static void story(List<Clip> l) {
+   static void story(List<Clip> l) {
       String[] n = {"vento", "terra", "gelo", "raio", "luz", "sombra", "arcano", "fogo"};
       int[] time = {12600, 1000, 12800, 13300, 500, 13500, 18000, 13000};
       for (int i = 0; i < n.length; i++) {
@@ -317,7 +318,7 @@ final class Script {
 
    // ---- pecas ----
 
-   private static Clip field(List<Clip> l, String name, double sec, long time) {
+   static Clip field(List<Clip> l, String name, double sec, long time) {
       Clip c = new Clip();
       c.name = name;
       c.frames = (int)(sec * 30);
@@ -331,7 +332,7 @@ final class Script {
       return c;
    }
 
-   private static Clip shrine(List<Clip> l, String name, String place, double sec, long time) {
+   static Clip shrine(List<Clip> l, String name, String place, double sec, long time) {
       Clip c = new Clip();
       c.name = name;
       c.frames = (int)(sec * 30);
@@ -346,12 +347,12 @@ final class Script {
       void frame(Clip c, double t, Shot s);
    }
 
-   private static void cam(List<Clip> l, Cam3 k) {
+   static void cam(List<Clip> l, Cam3 k) {
       Clip c = l.get(l.size() - 1);
       c.cam = (t, s) -> k.frame(c, t, s);
    }
 
-   private static Clip spell(List<Clip> l, String name, String id, double sec, long time, int foes, double z0, double z1, double wide, double ax, double az) {
+   static Clip spell(List<Clip> l, String name, String id, double sec, long time, int foes, double z0, double z1, double wide, double ax, double az) {
       Clip c = field(l, name, sec, time);
       mage(c, 0, 0, t -> aimAt(c, ax, 0.8, az));
       foes(c, foes, z0, z1, wide);
@@ -360,7 +361,7 @@ final class Script {
    }
 
    /** Aplaina um circulo e tira as arvores, com borda suave. */
-   private static BlockPos plain(BlockPos at, String key) {
+   static BlockPos plain(BlockPos at, String key) {
       ServerLevel l = Director.me().serverLevel();
       if (!DONE.add(key)) {
          return at;
@@ -408,13 +409,13 @@ final class Script {
       return new BlockPos(at.getX(), mid, at.getZ());
    }
 
-   private static boolean solid(BlockState s) {
+   static boolean solid(BlockState s) {
       return s.blocksMotion() && !s.is(net.minecraft.tags.BlockTags.LEAVES) && !s.is(net.minecraft.tags.BlockTags.LOGS);
    }
 
-   private static Vec3 feet(Clip c, double x, double z) {
+   static Vec3 feet(Clip c, double x, double z) {
       ServerLevel l = Director.me().serverLevel();
-      Vec3 p = c.w(x, 5, z);
+      Vec3 p = c.w(x, c.base, z);
       BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos(p.x, p.y, p.z);
       for (int i = 0; i < 14 && !l.getBlockState(q).blocksMotion(); i++) {
          q.move(0, -1, 0);
@@ -424,16 +425,16 @@ final class Script {
    }
 
    /** Para onde olhar (giro em relacao a frente, inclinacao) para mirar um ponto a partir da origem do mago. */
-   private static double[] aimAt(Clip c, double dx, double y, double dz) {
+   static double[] aimAt(Clip c, double dx, double y, double dz) {
       return new double[]{Math.toDegrees(Math.atan2(dx, dz)), Math.toDegrees(Math.atan2(1.62 - y, Math.hypot(dx, dz)))};
    }
 
-   private static double[] tip(String key, double q, double off, double size, double[] base) {
+   static double[] tip(String key, double q, double off, double size, double[] base) {
       double[] p = Probe.point(key, q);
       return new double[]{base[0] + off + p[0] * size, base[1] - 4 + p[1] * size};
    }
 
-   private static void turn(LocalPlayer p, float yaw, float pitch) {
+   static void turn(LocalPlayer p, float yaw, float pitch) {
       p.setYRot(yaw);
       p.yRotO = yaw;
       p.setXRot(pitch);
@@ -453,8 +454,9 @@ final class Script {
       });
    }
 
-   private static void mage(Clip c, double x, double z, Path look) {
+   static void mage(Clip c, double x, double z, Path look) {
       Runnable before = c.setup;
+      c.actor = true;
       c.setup = () -> {
          before.run();
          ServerPlayer p = Director.me();
@@ -463,6 +465,16 @@ final class Script {
          p.getAbilities().flying = false;
          p.onUpdateAbilities();
          p.teleportTo(p.serverLevel(), f.x, f.y, f.z, c.yaw() + (float)a[0], (float)a[1]);
+         if (c.mortal) {
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 99999, 4, false, false));
+         }
+
+         p.getInventory().clearContent();
+         if (c.armor) {
+            return;
+         }
+
          p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Things.TOME.get()));
          p.setItemSlot(EquipmentSlot.HEAD, robe(Items.LEATHER_HELMET));
          p.setItemSlot(EquipmentSlot.CHEST, robe(Items.LEATHER_CHESTPLATE));
@@ -475,7 +487,7 @@ final class Script {
       };
    }
 
-   private static ItemStack robe(Item i) {
+   static ItemStack robe(Item i) {
       ItemStack s = new ItemStack(i);
       s.getOrCreateTagElement("display").putInt("color", 0x6A35C8);
       if (i != Items.LEATHER_CHESTPLATE && i != Items.LEATHER_LEGGINGS) {
@@ -489,7 +501,7 @@ final class Script {
       return s;
    }
 
-   private static void put(Clip c, Mob m, double x, double z) {
+   static void put(Clip c, Mob m, double x, double z) {
       Vec3 f = feet(c, x, z);
       m.moveTo(f.x, f.y, f.z, c.yaw() + 180, 0);
       m.setYHeadRot(c.yaw() + 180);
@@ -497,7 +509,7 @@ final class Script {
       Director.me().serverLevel().addFreshEntity(m);
    }
 
-   private static void calm(Mob m, double hp) {
+   static void calm(Mob m, double hp) {
       m.goalSelector.removeAllGoals(g -> true);
       m.targetSelector.removeAllGoals(g -> true);
       m.setPersistenceRequired();
@@ -506,11 +518,11 @@ final class Script {
    }
 
    /** Uma horda que marcha na direcao do mago. */
-   private static void foes(Clip c, int n, double z0, double z1, double wide) {
+   static void foes(Clip c, int n, double z0, double z1, double wide) {
       foes(c, n, z0, z1, wide, true);
    }
 
-   private static void foes(Clip c, int n, double z0, double z1, double wide, boolean march) {
+   static void foes(Clip c, int n, double z0, double z1, double wide, boolean march) {
       Runnable before = c.setup;
       c.setup = () -> {
          before.run();
@@ -549,7 +561,7 @@ final class Script {
       }
    }
 
-   private static void boss(Clip c) {
+   static void boss(Clip c) {
       Runnable before = c.setup;
       c.setup = () -> {
          before.run();
@@ -558,7 +570,7 @@ final class Script {
       c.pre = 70;
    }
 
-   private static LivingEntity nulo() {
+   static LivingEntity nulo() {
       for (Entity e : Director.me().serverLevel().getAllEntities()) {
          if (e instanceof Guardian g) {
             return g;
@@ -568,7 +580,7 @@ final class Script {
       return null;
    }
 
-   private static void cast(Clip c, LivingEntity who, String id, double x, double y, double z) {
+   static void cast(Clip c, LivingEntity who, String id, double x, double y, double z) {
       if (who == null) {
          return;
       }
@@ -598,7 +610,7 @@ final class Script {
    }
 
    /** Desenha uma runa no ar entre from e from+dur, a off graus da mira. */
-   private static void strokes(Clip c, String key, double from, double dur, double off, double size) {
+   static void strokes(Clip c, String key, double from, double dur, double off, double size) {
       int i = COUNT.merge(c, 1, Integer::sum) - 1;
       Runnable before = c.each;
       c.each = () -> {
@@ -618,16 +630,16 @@ final class Script {
       }
    }
 
-   private static final java.util.Map<Clip, Integer> COUNT = new java.util.HashMap<>();
+   static final java.util.Map<Clip, Integer> COUNT = new java.util.HashMap<>();
 
-   private static void release(Clip c, double sec) {
+   static void release(Clip c, double sec) {
       c.cue(sec, () -> {
          Minecraft.getInstance().player.swing(InteractionHand.MAIN_HAND);
          Probe.cast();
       });
    }
 
-   private static void page(int tab, int n) {
+   static void page(int tab, int n) {
       if (tab == 2) {
          TomeScreen.mixSample();
       }
@@ -638,12 +650,12 @@ final class Script {
       }
    }
 
-   private static double ease(double x) {
+   static double ease(double x) {
       x = Math.max(0, Math.min(1, x));
       return x * x * (3 - 2 * x);
    }
 
-   private static void set(Clip c, Shot s, double x, double y, double z, double lx, double ly, double lz, double fov) {
+   static void set(Clip c, Shot s, double x, double y, double z, double lx, double ly, double lz, double fov) {
       s.self = false;
       s.pos = c.w(x, y, z);
       s.look = c.w(lx, ly, lz);
@@ -651,7 +663,7 @@ final class Script {
       s.roll = 0;
    }
 
-   private static Director.Cam move(Clip c, double dur, double x, double y, double z, double lx, double ly, double lz, double X, double Y, double Z, double LX, double LY, double LZ, double f, double F) {
+   static Director.Cam move(Clip c, double dur, double x, double y, double z, double lx, double ly, double lz, double X, double Y, double Z, double LX, double LY, double LZ, double f, double F) {
       return (t, s) -> {
          double k = t / dur;
          set(c, s, x + (X - x) * k, y + (Y - y) * k, z + (Z - z) * k, lx + (LX - lx) * k, ly + (LY - ly) * k, lz + (LZ - lz) * k, f + (F - f) * k);
