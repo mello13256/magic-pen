@@ -470,7 +470,12 @@ public final class Siege {
       new Fx(FxMsg.PILLAR, mid).size(2.0).p(26).color(0xFFCB4F, 0xFFFFFF).life(44).send(l);
       new Fx(FxMsg.CIRCLE, mid).size(6.0).p(8).color(0xE43FCB, 0xFFFFFF).life(60).send(l);
       Fx.sound(l, mid, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.4, 1.0);
-      for (ServerPlayer o : l.players()) {
+      List<ServerPlayer> here = new ArrayList<>(l.players());
+      if (!here.contains(p)) {
+         here.add(p);
+      }
+
+      for (ServerPlayer o : here) {
          if (o.distanceToSqr(mid) < 900.0) {
             boolean fresh = Story.puzzle(o, all.get(0));
             give(o, new ItemStack(Things.RUNITA.get(), fresh ? 5 : 1));
