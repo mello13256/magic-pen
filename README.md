@@ -12,7 +12,7 @@ Criado por Meln.
 | **Botão direito** (desenhando) | Guarda a magia numa esfera no inventário |
 | **Z** | Apaga os riscos |
 | **G** | Desfaz a magia que você está olhando. Segurar: desfaz todas |
-| **K** | Abre o tomo |
+| **K** | Abre o tomo, com o **Guia** de tudo: crafts, minérios, criaturas e lugares |
 | **Agachar + botão direito** | Solta a magia gravada no item que você segura |
 
 Dez runas, um risco cada, **todas suas desde o começo**: Fogo (triângulo), Gelo (ponta), Raio (zigue-zague), Vento (risco reto), Terra (quadrado), Luz (círculo), Sombra (caracol), Arcano (oito deitado), Metal (U, um ímã) e Sangue (estrela).

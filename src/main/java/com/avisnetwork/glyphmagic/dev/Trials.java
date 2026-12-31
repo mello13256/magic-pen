@@ -383,6 +383,30 @@ final class Trials {
          GlyphMagic.LOGGER.info("AUTOTESTE receitas {}", n);
          return n >= 55;
       });
+      check.accept("o guia so cita receitas, itens e criaturas que existem", () -> {
+         int bad = 0;
+         var guide = com.avisnetwork.glyphmagic.core.Guide.ALL;
+         for (var topic : guide) {
+            List<String> l = new java.util.ArrayList<>(List.of("i:" + topic.icon()));
+            topic.pages().forEach(x -> l.add(x.art()));
+            for (String a : l) {
+               for (String s : a.length() < 3 ? new String[0] : a.substring(2).split(",")) {
+                  net.minecraft.resources.ResourceLocation id = s.contains(":") ? new net.minecraft.resources.ResourceLocation(s) : GlyphMagic.id(s);
+                  boolean ok = switch (a.charAt(0)) {
+                     case 'r' -> me.get().server.getRecipeManager().byKey(id).isPresent();
+                     case 'i' -> net.minecraftforge.registries.ForgeRegistries.ITEMS.containsKey(id);
+                     default -> net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.containsKey(id);
+                  };
+                  if (!ok) {
+                     GlyphMagic.LOGGER.info("AUTOTESTE guia cita o que nao existe: {}", a.charAt(0) + ":" + s);
+                     bad++;
+                  }
+               }
+            }
+         }
+
+         return bad == 0 && guide.get(com.avisnetwork.glyphmagic.core.Guide.QUILL).icon().equals("pena_margem") && guide.get(com.avisnetwork.glyphmagic.core.Guide.NULITA).icon().equals("nulita_lingote") && guide.get(12).name().equals("Equipamentos");
+      });
       check.accept("tabelas de saque e conquistas existem", () -> {
          var d = me.get().server.getLootData();
          int bad = 0;

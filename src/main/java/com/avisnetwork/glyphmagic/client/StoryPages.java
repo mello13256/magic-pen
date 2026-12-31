@@ -1,5 +1,6 @@
 package com.avisnetwork.glyphmagic.client;
 
+import com.avisnetwork.glyphmagic.core.Guide;
 import com.avisnetwork.glyphmagic.core.Rune;
 import com.avisnetwork.glyphmagic.net.Net;
 import com.avisnetwork.glyphmagic.story.Tale;
@@ -82,6 +83,8 @@ final class StoryPages {
 
       if (Tale.place(c) != null || c == Tale.RIFT) {
          t.button(x, t.bottom() - 16, w, "Mostrar o caminho", 0xFFCB4F, () -> TomeScreen.server("caminho"));
+      } else if (c == Tale.MINE || c == Tale.ENGRAVE || c == Tale.CROSS) {
+         t.button(x, t.bottom() - 16, w, "Ver no guia", 0xE8A24A, () -> t.flipTo(-1, () -> TomeScreen.guide(c == Tale.MINE ? Guide.RUNITA : c == Tale.ENGRAVE ? Guide.TABLE : Guide.QUILL, 0)));
       }
 
       t.title(r, y + 2, "Relíquias", TomeScreen.GOLD);

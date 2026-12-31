@@ -134,7 +134,20 @@ final class Gallery {
             shot.accept("h_tomo_" + a[0] + a[1]);
          }
 
-         for (int c : new int[]{1, 6, 9, 13}) {
+         int k = 0;
+         for (var topic : com.avisnetwork.glyphmagic.core.Guide.ALL) {
+            int n = k++;
+            for (int i = 0; i < topic.pages().size(); i++) {
+               int q = i;
+               step.accept(24, () -> {
+                  TomeScreen.guide(n, q);
+                  mc.setScreen(new TomeScreen());
+               });
+               shot.accept(String.format("i_guia_%02d_%d", n, q));
+            }
+         }
+
+         for (int c : new int[]{1, 6, 8, 9, 13}) {
             step.accept(10, () -> server.accept(() -> {
                Mage m = Mage.of(me.get());
                m.story = true;

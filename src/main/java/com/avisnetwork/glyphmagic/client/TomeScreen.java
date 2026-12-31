@@ -13,11 +13,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 
-/** O tomo aberto. Seis marcadores de pagina e pronto. */
+/** O tomo aberto. Oito marcadores de pagina e pronto. */
 public final class TomeScreen extends Screen {
    static final int INK = 0xFFE9E2FF, SOFT = 0xFFA89CCB, GOLD = 0xFFE8C27A;
-   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Todas", "Criar", "História", "Config"};
-   private static final int[] TAB_COLORS = {0xFFCB4F, 0xFF6A14, 0xE43FCB, 0x4FC3FF, 0x5FE0B4, 0x9A5CFF, 0xB8C0D8};
+   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Todas", "Criar", "História", "Config", "Guia"};
+   /** A ordem dos marcadores na tela. */
+   private static final int[] ORDER = {0, 7, 1, 2, 3, 4, 5, 6};
+   private static final int[] TAB_COLORS = {0xFFCB4F, 0xFF6A14, 0xE43FCB, 0x4FC3FF, 0x5FE0B4, 0x9A5CFF, 0xB8C0D8, 0xE8A24A};
    private static int tab, step, page;
    private static Rune rune = Rune.FOGO;
    private static final List<Rune> MIX = new ArrayList<>();
@@ -70,11 +72,34 @@ public final class TomeScreen extends Screen {
       Draw.sound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 1.0F);
    }
 
+   private static int place(int t) {
+      for (int i = 0; i < ORDER.length; i++) {
+         if (ORDER[i] == t) {
+            return i;
+         }
+      }
+
+      return 0;
+   }
+
+   static boolean guide() {
+      return tab == 7;
+   }
+
+   static void toGuide() {
+      tab = 7;
+   }
+
+   public static void guide(int t, int s) {
+      tab = 7;
+      GuidePages.open(t, s);
+   }
+
    private void go(int t) {
       if (t == 4) {
          Minecraft.getInstance().setScreen(new BlocksScreen(this));
       } else if (t != tab) {
-         this.turn(t > tab ? 1 : -1, () -> tab = t);
+         this.turn(place(t) > place(tab) ? 1 : -1, () -> tab = t);
       }
    }
 
@@ -118,6 +143,7 @@ public final class TomeScreen extends Screen {
             case 2 -> this.mix();
             case 3 -> this.all();
             case 5 -> StoryPages.render(this);
+            case 7 -> GuidePages.render(this);
             default -> this.config();
          }
 
@@ -128,18 +154,17 @@ public final class TomeScreen extends Screen {
    }
 
    private void tabs() {
-      for (int i = 0; i < TABS.length; i++) {
+      int words = 0;
+      for (String s : TABS) {
+         words += this.font.width(s);
+      }
+
+      int gap = Math.max(6, Math.min(17, (this.width - 8 - words) / TABS.length)); // tela estreita aperta os marcadores
+      double x0 = this.width / 2.0 - (words + gap * TABS.length) / 2.0;
+      for (int i : ORDER) {
          boolean on = i == tab;
-         int w = this.font.width(TABS[i]) + 14, total = 0, x = 0;
-         for (int k = 0; k < TABS.length; k++) {
-            if (k == i) {
-               x = total;
-            }
-
-            total += this.font.width(TABS[k]) + 17;
-         }
-
-         double x0 = this.width / 2.0 - total / 2.0 + x, y0 = this.ly - (on ? 19 : 15);
+         int w = this.font.width(TABS[i]) + gap - 3;
+         double y0 = this.ly - (on ? 19 : 15);
          boolean over = this.mx >= x0 && this.mx < x0 + w && this.my >= y0 && this.my < this.ly;
          int c = TAB_COLORS[i];
          this.g.fillGradient((int)x0, (int)y0, (int)x0 + w, (int)this.ly - 2, 0xFF000000 | Dust.mix(c, 0x120824, on ? 0.35 : over ? 0.55 : 0.72), 0xFF000000 | Dust.mix(c, 0x120824, 0.8));
@@ -147,6 +172,7 @@ public final class TomeScreen extends Screen {
          this.g.drawCenteredString(this.font, TABS[i], (int)x0 + w / 2, (int)y0 + 3, on ? 0xFFFFFFFF : 0xFFC8BCE0);
          int t = i;
          this.hots.add(new Hot(x0, y0, w, this.ly - y0 + 2, () -> this.go(t)));
+         x0 += w + 3;
       }
    }
 
@@ -218,6 +244,14 @@ public final class TomeScreen extends Screen {
       return this.mx >= x && this.mx < x + w && this.my >= y && this.my < y + h;
    }
 
+   int mouseX() {
+      return this.mx;
+   }
+
+   int mouseY() {
+      return this.my;
+   }
+
    GuiGraphics g() {
       return this.g;
    }
@@ -246,7 +280,7 @@ public final class TomeScreen extends Screen {
          {"Misture para criar", "Sombra com Arcano dá Buraco Negro. Fogo com Vento dá um tornado em chamas.\n\nAté três runas por magia, em qualquer ordem. São " + Formula.all().size() + " magias."},
          {"Guarde para depois", "Desenhou e ainda está segurando " + ClientSide.name(ClientSide.DRAW) + "? Aperte o botão direito.\n\nA magia vira uma esferinha no inventário. Usar a esfera solta a magia na hora, sem desenhar e sem gastar mana."},
          {"Grave em itens", "Com Runita, minério azul do subsolo, você faz a Mesa de Gravação.\n\nPonha uma arma, ferramenta ou armadura, uma esfera e um material. Depois acerte as teclas que aparecem.\n\nMais teclas, mais força, mais risco: o item pode quebrar! Item e material bons aumentam a chance. O Lacre protege o item."},
-         {"Atravesse a página", "A Pena da Margem abre passagem para outra dimensão: ilhas de papel sobre um mar de tinta.\n\nLá tem Estelita e Nulita, os melhores materiais para gravar, e gente que não gosta de visita.\n\nUse a Pena lá dentro para voltar. As outras receitas estão no livro verde da mesa de trabalho."},
+         {"Atravesse a página", "A Pena da Margem abre passagem para outra dimensão: ilhas de papel sobre um mar de tinta.\n\nLá tem Estelita e Nulita, os melhores materiais para gravar, e gente que não gosta de visita.\n\nUse a Pena lá dentro para voltar. Todas as receitas estão na aba Guia."},
          {"Arrependeu? Desfaça", "Toque em " + ClientSide.name(ClientSide.UNDO) + " olhando para uma magia sua e ela some. Segure " + ClientSide.name(ClientSide.UNDO) + " e somem todas.\n\nNo meio do desenho, " + ClientSide.name(ClientSide.WIPE) + " apaga os riscos."}
       };
       step = Math.max(0, Math.min(s.length - 1, step));
@@ -300,7 +334,7 @@ public final class TomeScreen extends Screen {
          case 5 -> {
             String keys = com.avisnetwork.glyphmagic.world.Engrave.KEYS;
             int now = (int)(t * 1.6) % keys.length();
-            this.recipe("mesa_gravacao_simples", cx, this.top() + this.ph * 0.20);
+            GuidePages.recipe(this, "mesa_gravacao_simples", cx, this.top() + this.ph * 0.20);
             for (int i = 0; i < keys.length(); i++) {
                double kx = cx + (i % 5 - 2) * 21, ky = this.top() + this.ph * 0.56 + i / 5 * 23;
                this.g.fill((int)kx - 9, (int)ky - 9, (int)kx + 9, (int)ky + 9, this.al(i == now ? 0xFF6A3FC0 : 0x60100420));
@@ -310,7 +344,7 @@ public final class TomeScreen extends Screen {
          }
          case 6 -> {
             Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.46, 1, this.fade * 0.6, 0x8A5CFF, 0xE8D8FF, 7, 0);
-            this.recipe("pena_margem", cx, cy);
+            GuidePages.recipe(this, "pena_margem", cx, cy);
          }
          default -> Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.42 * (1 - t % 2.4 / 2.4 * 0.7), 1, this.fade * (1 - t % 2.4 / 2.4), 0xE43FCB, 0xFFFFFF, 5, 0);
       }
@@ -323,38 +357,6 @@ public final class TomeScreen extends Screen {
          this.button(r + w - 72, this.bottom() - 16, 72, "Continuar", 0xFFCB4F, () -> this.turn(1, () -> step++));
       } else {
          this.button(r + w - 84, this.bottom() - 16, 84, "Ver as runas", 0xFFCB4F, () -> this.go(1));
-      }
-   }
-
-   /** Uma receita do mod desenhada na pagina: grade de tres por tres, seta e resultado. */
-   private void recipe(String id, double cx, double cy) {
-      Minecraft mc = Minecraft.getInstance();
-      var r = mc.level.getRecipeManager().byKey(com.avisnetwork.glyphmagic.GlyphMagic.id(id)).orElse(null);
-      if (!(r instanceof net.minecraft.world.item.crafting.ShapedRecipe s)) {
-         return;
-      }
-
-      int x0 = (int)cx - 48, y0 = (int)cy - 28;
-      for (int i = 0; i < 9; i++) {
-         int x = x0 + i % 3 * 19, y = y0 + i / 3 * 19, k = i % 3 + i / 3 * s.getWidth();
-         this.g.fill(x, y, x + 18, y + 18, this.al(0xD0140A28));
-         this.g.renderOutline(x, y, 18, 18, this.al(0x80E8C27A));
-         if (i % 3 < s.getWidth() && i / 3 < s.getHeight()) {
-            net.minecraft.world.item.ItemStack[] l = s.getIngredients().get(k).getItems();
-            if (l.length > 0 && this.fade > 0.5) {
-               this.g.renderItem(l[(int)(Fxs.time(0) / 1.2) % l.length], x + 1, y + 1);
-               if (this.mx >= x && this.mx < x + 18 && this.my >= y && this.my < y + 18) {
-                  Ui.center(this.g, l[0].getHoverName().getString(), cx, y0 + 62, this.al(0xFFFFFFFF), 0.85F);
-               }
-            }
-         }
-      }
-
-      this.g.drawString(this.font, ">", x0 + 62, y0 + 24, this.al(GOLD));
-      this.g.fill(x0 + 73, y0 + 17, x0 + 95, y0 + 39, this.al(0xD0140A28));
-      this.g.renderOutline(x0 + 73, y0 + 17, 22, 22, this.al(GOLD));
-      if (this.fade > 0.5) {
-         this.g.renderItem(s.getResultItem(mc.level.registryAccess()), x0 + 76, y0 + 20);
       }
    }
 
@@ -612,6 +614,9 @@ public final class TomeScreen extends Screen {
          if (p >= 0 && p <= Formula.all().size() / 18) {
             this.turn(d < 0 ? 1 : -1, () -> page = p);
          }
+      } else if (tab == 7 && this.flip >= 1 && GuidePages.scroll(d < 0 ? 1 : -1)) {
+         this.turn(d < 0 ? 1 : -1, () -> {
+         });
       }
 
       return true;
