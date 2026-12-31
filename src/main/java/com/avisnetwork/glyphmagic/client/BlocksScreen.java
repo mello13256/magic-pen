@@ -207,7 +207,7 @@ public final class BlocksScreen extends Screen {
          int y = 20 + i * 15;
          boolean on = i == this.group;
          g.fill(4, y, PAL - 4, y + 13, on ? 0xFF000000 | GROUP_COLORS[i] : 0xFF000000 | Dust.mix(GROUP_COLORS[i], 0x1C1036, 0.75));
-         g.drawString(this.font, GROUPS[i], 9, y + 3, 0xFFFFFFFF, false);
+         Ui.flat(g, this.font, GROUPS[i], 9, y + 3, 0xFFFFFFFF);
       }
 
       double y = 102;
@@ -216,7 +216,7 @@ public final class BlocksScreen extends Screen {
             Block b = new Block(k);
             boolean over = mx < PAL && my >= y && my < y + H;
             this.shape(g, 5, y, PAL - 10, H, k.color, over ? 1 : 0.9F);
-            g.drawString(this.font, k.title, 11, (int)y + 5, 0xFFFFFFFF, false);
+            Ui.flat(g, this.font, k.title, 11, (int)y + 5, 0xFFFFFFFF);
             this.spots.add(new Spot(0, y, PAL, H, b, 100));
             if (over) {
                this.tip = k.help;
@@ -229,7 +229,7 @@ public final class BlocksScreen extends Screen {
       if (y < this.height - 40) {
          int n = 0;
          for (var l : this.font.split(Component.literal("Arraste um bloco para a bancada. Para apagar, arraste de volta para cá."), PAL - 14)) {
-            g.drawString(this.font, l, 7, this.height - 44 + n++ * 10, 0xFF9080B8, false);
+            Ui.flat(g, this.font, l, 7, this.height - 44 + n++ * 10, 0xFF9080B8);
          }
       }
 
@@ -299,7 +299,7 @@ public final class BlocksScreen extends Screen {
          g.fill((int)x, (int)y + H - 2, (int)x + 6, (int)(y + h), al | b.kind.color);
          g.fill((int)x, (int)(y + h) - 6, (int)(x + w * 0.7), (int)(y + h), al | b.kind.color);
          if (b.inside.isEmpty()) {
-            g.drawString(this.font, b.kind.inner.isEmpty() ? "blocos aqui" : b.kind.inner + " ...", (int)x + 11, (int)y + H + 3, 0x90FFFFFF, false);
+            Ui.flat(g, this.font, b.kind.inner.isEmpty() ? "blocos aqui" : b.kind.inner + " ...", (int)x + 11, (int)y + H + 3, 0x90FFFFFF);
          }
       }
 
@@ -311,14 +311,14 @@ public final class BlocksScreen extends Screen {
       }
 
       double cx = x + 7;
-      g.drawString(this.font, b.kind.title, (int)cx, (int)y + 5, 0xFFFFFFFF, false);
+      Ui.flat(g, this.font, b.kind.title, (int)cx, (int)y + 5, 0xFFFFFFFF);
       cx += this.font.width(b.kind.title) + 5;
       if (b.kind.pick != Block.Pick.NADA) {
          String s = this.choice(b);
          int cw = this.font.width(s) + 10;
          int c = b.kind.pick == Block.Pick.RUNA && Rune.of(b.choice.charAt(0)) != null ? Rune.of(b.choice.charAt(0)).c1 : 0xFFFFFF;
          g.fill((int)cx, (int)y + 3, (int)cx + cw, (int)y + H - 3, 0xC0000000 | Dust.mix(c, 0x100620, 0.72));
-         g.drawString(this.font, s, (int)cx + 5, (int)y + 5, 0xFF000000 | Dust.mix(c, 0xFFFFFF, 0.55), false);
+         Ui.flat(g, this.font, s, (int)cx + 5, (int)y + 5, 0xFF000000 | Dust.mix(c, 0xFFFFFF, 0.55));
          if (!ghost) {
             this.spots.add(new Spot(cx, y, cw, H, b, 1));
             if (mx >= cx && mx < cx + cw && my >= y && my < y + H) {
@@ -332,10 +332,10 @@ public final class BlocksScreen extends Screen {
       if (b.kind.max > b.kind.min) {
          String s = this.number(b);
          int nw = this.font.width(s);
-         g.drawString(this.font, "-", (int)cx, (int)y + 5, 0xFFFFFFFF, false);
+         Ui.flat(g, this.font, "-", (int)cx, (int)y + 5, 0xFFFFFFFF);
          g.fill((int)cx + 8, (int)y + 3, (int)cx + 14 + nw, (int)y + H - 3, 0xC0FFFFFF);
-         g.drawString(this.font, s, (int)cx + 11, (int)y + 5, 0xFF201038, false);
-         g.drawString(this.font, "+", (int)cx + 17 + nw, (int)y + 5, 0xFFFFFFFF, false);
+         Ui.flat(g, this.font, s, (int)cx + 11, (int)y + 5, 0xFF201038);
+         Ui.flat(g, this.font, "+", (int)cx + 17 + nw, (int)y + 5, 0xFFFFFFFF);
          if (!ghost) {
             this.spots.add(new Spot(cx - 2, y, 9, H, b, 2));
             this.spots.add(new Spot(cx + 8, y, nw + 6, H, b, 4));
@@ -373,7 +373,7 @@ public final class BlocksScreen extends Screen {
       g.enableScissor(PAL, 30, this.width - SIDE, this.height);
       double x = PAL + 14, y = 40 - this.scroll;
       this.shape(g, x, y, 138, H, 0x7A5AC8, 1);
-      g.drawString(this.font, "Quando eu conjurar:", (int)x + 8, (int)y + 5, 0xFFFFFFFF, false);
+      Ui.flat(g, this.font, "Quando eu conjurar:", (int)x + 8, (int)y + 5, 0xFFFFFFFF);
       this.list(g, this.program.blocks, x, y + H + 3, 1, false, this.drag != null || this.menu != null ? -999 : mx, my);
       g.disableScissor();
    }
@@ -411,8 +411,8 @@ public final class BlocksScreen extends Screen {
          boolean on = t.getString("id").equals(this.id);
          g.fill(x + 6, y, this.width - 6, y + 12, on ? 0xFF4A2E78 : 0xFF2A1A4A);
          g.fill(x + 6, y, x + 8, y + 12, 0xFF000000 | t.getInt("cor"));
-         g.drawString(this.font, this.font.plainSubstrByWidth(t.getString("nome"), SIDE - 32), x + 11, y + 2, 0xFFFFFFFF, false);
-         g.drawString(this.font, "x", this.width - 14, y + 2, 0xFFB08090, false);
+         Ui.flat(g, this.font, this.font.plainSubstrByWidth(t.getString("nome"), SIDE - 32), x + 11, y + 2, 0xFFFFFFFF);
+         Ui.flat(g, this.font, "x", this.width - 14, y + 2, 0xFFB08090);
       }
    }
 
@@ -482,7 +482,7 @@ public final class BlocksScreen extends Screen {
             c = Dust.mix(f.c1(), 0xFFFFFF, 0.45);
          }
 
-         g.drawString(this.font, s, x + (this.menu.kind.pick == Block.Pick.RUNA ? 17 : 5), yy + 3, 0xFF000000 | c, false);
+         Ui.flat(g, this.font, s, x + (this.menu.kind.pick == Block.Pick.RUNA ? 17 : 5), yy + 3, 0xFF000000 | c);
       }
 
       g.pose().popPose();

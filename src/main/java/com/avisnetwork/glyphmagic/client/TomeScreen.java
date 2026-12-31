@@ -227,7 +227,7 @@ public final class TomeScreen extends Screen {
       this.g.pose().scale(k, k, 1);
       int n = 0;
       for (FormattedCharSequence l : this.font.split(Component.literal(s), (int)(w / k))) {
-         this.g.drawString(this.font, l, 0, n * 10, this.al(color), false);
+         Ui.flat(this.g, this.font, l, 0, n * 10, this.al(color));
          n++;
       }
 

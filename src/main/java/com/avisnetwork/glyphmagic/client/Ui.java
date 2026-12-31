@@ -103,6 +103,21 @@ public final class Ui {
       glyph(g, Mine.drawing(String.valueOf(r.letter)), x, y, size, r.c1, r.c2, 1, 1);
    }
 
+   /** Texto sem sombra, um fio de cabelo a frente do fundo: na mesma altura o VulkanMod some com ele. */
+   static void flat(GuiGraphics g, Font f, String s, int x, int y, int color) {
+      g.pose().pushPose();
+      g.pose().translate(0, 0, 0.05F);
+      g.drawString(f, s, x, y, color, false);
+      g.pose().popPose();
+   }
+
+   static void flat(GuiGraphics g, Font f, net.minecraft.util.FormattedCharSequence s, int x, int y, int color) {
+      g.pose().pushPose();
+      g.pose().translate(0, 0, 0.05F);
+      g.drawString(f, s, x, y, color, false);
+      g.pose().popPose();
+   }
+
    public static void center(GuiGraphics g, String s, double x, double y, int color, float scale) {
       Font f = Minecraft.getInstance().font;
       g.pose().pushPose();

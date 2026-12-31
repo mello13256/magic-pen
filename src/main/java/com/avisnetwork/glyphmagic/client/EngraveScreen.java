@@ -280,7 +280,7 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
 
    @Override
    protected void renderLabels(GuiGraphics g, int mx, int my) {
-      g.drawString(this.font, "Mesa de Gravação", 8, 7, 0xFFE8C27A, false);
+      Ui.flat(g, this.font, "Mesa de Gravação", 8, 7, 0xFFE8C27A);
       String no = this.menu.missing();
       if (!this.playing && no != null && this.resultAge > 90) {
          int n = this.font.width(no);
@@ -288,14 +288,14 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
          g.pose().translate(8, 97, 0);
          float k = Math.min(0.9F, 160.0F / n);
          g.pose().scale(k, k, 1);
-         g.drawString(this.font, no, 0, 0, 0xFFC8BCE0, false);
+         Ui.flat(g, this.font, no, 0, 0, 0xFFC8BCE0);
          g.pose().popPose();
       } else {
          String s = this.playing ? "Verde grava, amarelo falha, vermelho quebra" : "";
          g.pose().pushPose();
          g.pose().translate(8, 97, 0);
          g.pose().scale(0.68F, 0.68F, 1);
-         g.drawString(this.font, s, 0, 0, 0xFFA89CCB, false);
+         Ui.flat(g, this.font, s, 0, 0, 0xFFA89CCB);
          g.pose().popPose();
       }
    }

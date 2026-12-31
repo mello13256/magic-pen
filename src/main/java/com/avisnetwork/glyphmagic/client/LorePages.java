@@ -59,7 +59,7 @@ final class LorePages {
          t.g().pose().pushPose();
          t.g().pose().translate(x + 7, cy + (ch - 2) / 2 - 4 * z, 0);
          t.g().pose().scale(z, z, 1);
-         t.g().drawString(Minecraft.getInstance().font, s, 0, 0, t.al(i == story ? 0xFFFFFFFF : ok ? TomeScreen.INK : 0xFF7A6EA0), false);
+         Ui.flat(t.g(), Minecraft.getInstance().font, s, 0, 0, t.al(i == story ? 0xFFFFFFFF : ok ? TomeScreen.INK : 0xFF7A6EA0));
          t.g().pose().popPose();
       }
 

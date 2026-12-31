@@ -84,7 +84,7 @@ final class GuidePages {
          t.g().pose().pushPose();
          t.g().pose().translate(cx + 21, cy + (ch - 2) / 2 - 4 * k, 0);
          t.g().pose().scale(k, k, 1);
-         t.g().drawString(Minecraft.getInstance().font, q.name(), 0, 0, t.al(i == topic ? 0xFFFFFFFF : TomeScreen.INK), false);
+         Ui.flat(t.g(), Minecraft.getInstance().font, q.name(), 0, 0, t.al(i == topic ? 0xFFFFFFFF : TomeScreen.INK));
          t.g().pose().popPose();
       }
 
@@ -154,6 +154,7 @@ final class GuidePages {
 
                t.g().enableScissor((int)x - 4, (int)y - 6, (int)(x + w) + 4, (int)y + 72);
                InventoryScreen.renderEntityInInventoryFollowsMouse(t.g(), (int)(x + w / 2), foot, size, (float)(x + w / 2 - t.mouseX()), (float)(y + 20 - t.mouseY()), e);
+               t.g().flush(); // o VulkanMod guarda o recorte ate o proximo despejo
                t.g().disableScissor();
             }
 
