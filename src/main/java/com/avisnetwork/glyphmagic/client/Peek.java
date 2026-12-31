@@ -32,6 +32,10 @@ public final class Peek {
       Minecraft.getInstance().options.keyUp.setDown(on);
    }
 
+   public static String why() {
+      return Passage.why;
+   }
+
    /** Travessias feitas e quadros sem mundo. */
    public static int[] passages() {
       return new int[]{Passage.count, Passage.blank, Passage.active() ? 1 : 0};

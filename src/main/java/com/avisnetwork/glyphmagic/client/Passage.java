@@ -42,7 +42,12 @@ final class Passage {
    private static String dim = "";
    private static float yaw, pitch;
    private static boolean sprint;
-   private static long since, landed, ready;
+   private static long since;
+   private static boolean landed, ready;
+   /** Tempo contado so em quadros desenhados: num engasgo o relogio anda, mas ninguem viu nada. */
+   private static double waited, faded;
+   private static long lastFrame;
+   static String why = "";
    private static RenderTarget still;
    private static Matrix4f view = new Matrix4f();
    /** Para os testes: quantas travessias e quantos quadros ficaram sem mundo. */
@@ -59,6 +64,12 @@ final class Passage {
       door = null;
       arriving = false;
       scene = null;
+   }
+
+   private static void fresh() {
+      landed = ready = false;
+      waited = faded = 0.0;
+      lastFrame = 0L;
    }
 
    private static String here() {
@@ -81,7 +92,7 @@ final class Passage {
             arriving = true;
             settled = false;
             since = now;
-            landed = ready = 0;
+            fresh();
          } else {
             yaw = p.getYRot() + door.turn();
             pitch = p.getXRot();
@@ -113,7 +124,8 @@ final class Passage {
             arrive(mc, p, now);
          }
 
-         if (now - since > 8000) {
+         if (now - since > 20000) {
+            why = "demorou demais";
             stop();
          }
       }
@@ -156,7 +168,7 @@ final class Passage {
       dest = o.dest();
       dim = o.info().getString("dim");
       since = System.currentTimeMillis();
-      landed = ready = 0;
+      fresh();
       keep();
       CompoundTag t = new CompoundTag();
       t.putString("a", "cruzar");
@@ -201,8 +213,8 @@ final class Passage {
       door = null;
       arriving = settled = true;
       arrive(mc, p, since);
-      if (landed > 0 && loaded(mc, p)) {
-         ready = since; // ja estava tudo carregado: so um esmaecer rapido, para o horizonte nao pular
+      if (landed && loaded(mc, p)) {
+         ready = true; // ja estava tudo carregado: so um esmaecer rapido, para o horizonte nao pular
          if (!PortalView.has(scene)) {
             stop();
          }
@@ -230,7 +242,7 @@ final class Passage {
 
    /** Ja da para mostrar o lugar de verdade? */
    private static void arrive(Minecraft mc, LocalPlayer p, long now) {
-      if (landed == 0) {
+      if (!landed) {
          boolean all = true;
          for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
@@ -238,10 +250,14 @@ final class Passage {
             }
          }
 
-         landed = all ? now : 0;
-      } else if (ready == 0 && (loaded(mc, p) || now - landed > 1500)) {
-         ready = now;
-      } else if (ready > 0 && now - ready > 400) {
+         landed = all;
+      } else if (!ready) {
+         boolean all = loaded(mc, p);
+         if (all || waited > 2000.0) {
+            ready = true;
+            why = (all ? "carregou" : "cansou de esperar") + " em " + (now - since) + " ms, " + (int)waited + " ms de quadros";
+         }
+      } else if (faded > 400.0) {
          stop();
       }
    }
@@ -266,7 +282,7 @@ final class Passage {
 
    /** Sem o chao carregado a luz da mao e zero: melhor ela subir de novo do que aparecer preta. */
    static boolean dark() {
-      return arriving && landed == 0;
+      return arriving && !landed;
    }
 
    static boolean blocks(Screen s) {
@@ -309,7 +325,16 @@ final class Passage {
          return;
       }
 
-      double alpha = ready == 0 ? 1 : 1 - (System.currentTimeMillis() - ready) / 400.0;
+      long now = System.currentTimeMillis();
+      double step = lastFrame == 0L ? 0.0 : Math.min(50.0, now - lastFrame);
+      lastFrame = now;
+      if (ready) {
+         faded += step;
+      } else if (landed) {
+         waited += step;
+      }
+
+      double alpha = ready ? 1.0 - faded / 400.0 : 1.0;
       if (alpha > 0) {
          if (PortalView.has(scene)) {
             PortalView.paint(scene, view, cam, dest, dest, 0, null, pt);

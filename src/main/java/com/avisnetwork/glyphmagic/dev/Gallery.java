@@ -361,9 +361,13 @@ final class Gallery {
          shot.accept("c_portal_margem");
          step.accept(60, () -> server.accept(() -> front(me.get(), 0.9, 0.0, 0.0F)));
          step.accept(20, () -> Peek.walk(true));
-         for (int i = 0; i < 8; i++) {
-            shot.accept("q_ida_" + i);
-            step.accept(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE ida {} em {}", Minecraft.getInstance().player.position(), Minecraft.getInstance().level.dimension().location()));
+         for (int i = 0; i < 14; i++) {
+            if (i == 3) {
+               step.accept(0, () -> Peek.walk(false));
+            }
+
+            shot.accept(String.format("q_ida_%02d", i));
+            step.accept(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE ida {} coberta={} motivo={}", Minecraft.getInstance().player.position(), Peek.passages()[2], Peek.why()));
          }
 
          step.accept(2, () -> Peek.walk(false));
