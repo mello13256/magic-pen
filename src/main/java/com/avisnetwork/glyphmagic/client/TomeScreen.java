@@ -245,8 +245,8 @@ public final class TomeScreen extends Screen {
          {"Repita para evoluir", "Um triângulo: Bola de Fogo.\nDois triângulos: Dragão de Fogo.\nTrês triângulos: um Sol caindo do céu.\n\nVale para as dez runas."},
          {"Misture para criar", "Sombra com Arcano dá Buraco Negro. Fogo com Vento dá um tornado em chamas.\n\nAté três runas por magia, em qualquer ordem. São " + Formula.all().size() + " magias."},
          {"Guarde para depois", "Desenhou e ainda está segurando " + ClientSide.name(ClientSide.DRAW) + "? Aperte o botão direito.\n\nA magia vira uma esferinha no inventário. Usar a esfera solta a magia na hora, sem desenhar e sem gastar mana."},
-         {"Grave em itens", "Com Runita, minério azul do subsolo, você faz a Mesa de Gravação.\n\nPonha uma arma, ferramenta ou armadura, uma esfera e um material. Depois acerte as teclas que aparecem.\n\nMais teclas, mais força, mais risco: o item pode quebrar! Item e material bons aumentam a chance."},
-         {"Atravesse a página", "A Pena da Margem abre passagem para outra dimensão: ilhas de papel sobre um mar de tinta.\n\nLá tem Estelita e Nulita, os melhores materiais para gravar, e gente que não gosta de visita.\n\nReceita: pena, pérola do End, ametista e Runita."},
+         {"Grave em itens", "Com Runita, minério azul do subsolo, você faz a Mesa de Gravação.\n\nPonha uma arma, ferramenta ou armadura, uma esfera e um material. Depois acerte as teclas que aparecem.\n\nMais teclas, mais força, mais risco: o item pode quebrar! Item e material bons aumentam a chance. O Lacre protege o item."},
+         {"Atravesse a página", "A Pena da Margem abre passagem para outra dimensão: ilhas de papel sobre um mar de tinta.\n\nLá tem Estelita e Nulita, os melhores materiais para gravar, e gente que não gosta de visita.\n\nUse a Pena lá dentro para voltar. As outras receitas estão no livro verde da mesa de trabalho."},
          {"Arrependeu? Desfaça", "Toque em " + ClientSide.name(ClientSide.UNDO) + " olhando para uma magia sua e ela some. Segure " + ClientSide.name(ClientSide.UNDO) + " e somem todas.\n\nNo meio do desenho, " + ClientSide.name(ClientSide.WIPE) + " apaga os riscos."}
       };
       step = Math.max(0, Math.min(s.length - 1, step));
@@ -300,8 +300,9 @@ public final class TomeScreen extends Screen {
          case 5 -> {
             String keys = com.avisnetwork.glyphmagic.world.Engrave.KEYS;
             int now = (int)(t * 1.6) % keys.length();
+            this.recipe("mesa_gravacao_simples", cx, this.top() + this.ph * 0.20);
             for (int i = 0; i < keys.length(); i++) {
-               double kx = cx + (i % 5 - 2) * 21, ky = cy - 12 + i / 5 * 23;
+               double kx = cx + (i % 5 - 2) * 21, ky = this.top() + this.ph * 0.56 + i / 5 * 23;
                this.g.fill((int)kx - 9, (int)ky - 9, (int)kx + 9, (int)ky + 9, this.al(i == now ? 0xFF6A3FC0 : 0x60100420));
                this.g.renderOutline((int)kx - 9, (int)ky - 9, 18, 18, this.al(i == now ? 0xFFFFFFFF : 0x80807098));
                Ui.center(this.g, String.valueOf(keys.charAt(i)), kx + 0.5, ky - 4, this.al(0xFFFFFFFF), 1.1F);
@@ -309,12 +310,7 @@ public final class TomeScreen extends Screen {
          }
          case 6 -> {
             Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.46, 1, this.fade * 0.6, 0x8A5CFF, 0xE8D8FF, 7, 0);
-            net.minecraft.world.item.ItemStack q = new net.minecraft.world.item.ItemStack(com.avisnetwork.glyphmagic.world.Things.QUILL.get());
-            this.g.pose().pushPose();
-            this.g.pose().translate(cx, cy + Math.sin(t * 2) * 3, 0);
-            this.g.pose().scale(3, 3, 1);
-            this.g.renderItem(q, -8, -8);
-            this.g.pose().popPose();
+            this.recipe("pena_margem", cx, cy);
          }
          default -> Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.42 * (1 - t % 2.4 / 2.4 * 0.7), 1, this.fade * (1 - t % 2.4 / 2.4), 0xE43FCB, 0xFFFFFF, 5, 0);
       }
@@ -327,6 +323,38 @@ public final class TomeScreen extends Screen {
          this.button(r + w - 72, this.bottom() - 16, 72, "Continuar", 0xFFCB4F, () -> this.turn(1, () -> step++));
       } else {
          this.button(r + w - 84, this.bottom() - 16, 84, "Ver as runas", 0xFFCB4F, () -> this.go(1));
+      }
+   }
+
+   /** Uma receita do mod desenhada na pagina: grade de tres por tres, seta e resultado. */
+   private void recipe(String id, double cx, double cy) {
+      Minecraft mc = Minecraft.getInstance();
+      var r = mc.level.getRecipeManager().byKey(com.avisnetwork.glyphmagic.GlyphMagic.id(id)).orElse(null);
+      if (!(r instanceof net.minecraft.world.item.crafting.ShapedRecipe s)) {
+         return;
+      }
+
+      int x0 = (int)cx - 48, y0 = (int)cy - 28;
+      for (int i = 0; i < 9; i++) {
+         int x = x0 + i % 3 * 19, y = y0 + i / 3 * 19, k = i % 3 + i / 3 * s.getWidth();
+         this.g.fill(x, y, x + 18, y + 18, this.al(0xD0140A28));
+         this.g.renderOutline(x, y, 18, 18, this.al(0x80E8C27A));
+         if (i % 3 < s.getWidth() && i / 3 < s.getHeight()) {
+            net.minecraft.world.item.ItemStack[] l = s.getIngredients().get(k).getItems();
+            if (l.length > 0 && this.fade > 0.5) {
+               this.g.renderItem(l[(int)(Fxs.time(0) / 1.2) % l.length], x + 1, y + 1);
+               if (this.mx >= x && this.mx < x + 18 && this.my >= y && this.my < y + 18) {
+                  Ui.center(this.g, l[0].getHoverName().getString(), cx, y0 + 62, this.al(0xFFFFFFFF), 0.85F);
+               }
+            }
+         }
+      }
+
+      this.g.drawString(this.font, ">", x0 + 62, y0 + 24, this.al(GOLD));
+      this.g.fill(x0 + 73, y0 + 17, x0 + 95, y0 + 39, this.al(0xD0140A28));
+      this.g.renderOutline(x0 + 73, y0 + 17, 22, 22, this.al(GOLD));
+      if (this.fade > 0.5) {
+         this.g.renderItem(s.getResultItem(mc.level.registryAccess()), x0 + 76, y0 + 20);
       }
    }
 

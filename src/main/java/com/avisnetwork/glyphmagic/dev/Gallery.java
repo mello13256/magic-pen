@@ -46,7 +46,7 @@ final class Gallery {
    static void plan(BiConsumer<Integer, Runnable> step, Consumer<String> shot, Consumer<Runnable> server, Supplier<ServerPlayer> me, DoubleSupplier floor, Runnable arena, Shots.Scene scene) {
       Minecraft mc = Minecraft.getInstance();
       if (want("magias")) {
-         Object[][] l = {{"M", 9}, {"H", 5}, {"MM", 40}, {"HH", 14}, {"MH", 34}, {"MMM", 22, 48}, {"HHH", 70}, {"FM", 26}, {"GM", 19, 26}, {"RM", 40}, {"VM", 11}, {"TM", 8, 20}, {"LM", 50}, {"SM", 30}, {"AM", 33}, {"FH", 30}, {"GH", 41}, {"RH", 14}, {"VH", 14}, {"TH", 50}, {"LH", 12}, {"SH", 28}, {"AH", 20}, {"FMH", 34}, {"LAM", 50}};
+         Object[][] l = {{"M", 9}, {"H", 5}, {"MM", 40}, {"HH", 14}, {"MH", 9, 34}, {"MMM", 22, 48}, {"HHH", 70}, {"FM", 26}, {"GM", 19, 26}, {"RM", 40}, {"VM", 11}, {"TM", 14, 18}, {"LM", 50}, {"SM", 30}, {"AM", 33}, {"FH", 30}, {"GH", 41}, {"RH", 14}, {"VH", 14}, {"TH", 50}, {"LH", 12}, {"SH", 28}, {"AH", 20}, {"FMH", 34}, {"LAM", 50}};
          for (Object[] o : l) {
             int[] t = new int[o.length - 1];
             for (int i = 1; i < o.length; i++) {
@@ -120,7 +120,7 @@ final class Gallery {
          step.accept(12, () -> server.accept(() -> stands(me.get(), floor.getAsDouble())));
          shot.accept("g_armaduras");
          step.accept(12, () -> server.accept(() -> wall(me.get(), floor.getAsDouble())));
-         step.accept(16, () -> server.accept(() -> me.get().connection.teleport(0.5, floor.getAsDouble() + 1.5, 21.5, 0.0F, 8.0F)));
+         step.accept(16, () -> server.accept(() -> me.get().connection.teleport(0.5, floor.getAsDouble() + 0.6, 53.6, 0.0F, 4.0F)));
          shot.accept("g_blocos");
       }
 
@@ -224,11 +224,11 @@ final class Gallery {
                BlockPos a = Margin.land(w, f == null ? BlockPos.ZERO : f.getFirst(), 90);
                p.getAbilities().flying = true;
                p.onUpdateAbilities();
-               p.teleportTo(w, a.getX() + 0.5, a.getY() + 7, a.getZ() + 0.5, 30.0F, 8.0F);
+               p.teleportTo(w, a.getX() + 0.5, a.getY() + 0.5, a.getZ() + 0.5, 30.0F, 0.0F);
                GlyphMagic.LOGGER.info("AUTOTESTE bioma {} em {}", b, a);
             }));
             shot.accept("m_" + b);
-            step.accept(30, () -> server.accept(() -> me.get().connection.teleport(me.get().getX(), me.get().getY() + 22, me.get().getZ(), 200.0F, 24.0F)));
+            step.accept(30, () -> server.accept(() -> me.get().connection.teleport(me.get().getX(), me.get().getY() + 16, me.get().getZ(), 200.0F, 24.0F)));
             shot.accept("m_" + b + "_alto");
          }
 
@@ -236,7 +236,9 @@ final class Gallery {
             ServerPlayer p = me.get();
             ServerLevel w = p.server.getLevel(Margin.KEY);
             BlockPos a = Margin.land(w, new BlockPos(0, 0, 0), 200);
-            p.teleportTo(w, a.getX() + 0.5, a.getY() + 2, a.getZ() + 0.5, 0.0F, -38.0F);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(w, a.getX() + 0.5, a.getY() + 30, a.getZ() + 0.5, -40.0F, -38.0F);
          }));
          shot.accept("m_ceu");
       }
@@ -384,16 +386,16 @@ final class Gallery {
       List<Block> l = List.of(Things.RUNITA_ORE.get(), Things.DEEP_RUNITA_ORE.get(), Things.ESTELITA_ORE.get(), Things.NULITA_ORE.get(), Things.RUNITA_BLOCK.get(), Things.ESTELITA_BLOCK.get(), Things.NULITA_BLOCK.get(), Things.SHALE.get(), Things.SHALE_BRICKS.get(), Things.SHALE_CARVED.get(), Things.INK_STONE.get(), Things.INK_BRICKS.get(),
          Things.DRAFT_GRASS.get(), Things.INK_GRASS.get(), Things.BLANK_DUST.get(), Things.LOG.get(), Things.PLANKS.get(), Things.LEAVES.get(), Things.LAMP.get(), Things.TABLE.get(), Things.EMBER.get(), Things.PEDESTAL.get(), Things.ANCHOR.get(), Things.SHALE_WALL.get());
       for (int i = 0; i < l.size(); i++) {
-         BlockPos q = new BlockPos(4 - i % 8, (int)floor + i / 8, 26 + (2 - i / 8) * 0);
+         BlockPos q = new BlockPos(4 - i % 8, (int)floor + i / 8, 60);
          p.serverLevel().setBlockAndUpdate(q.above(0), l.get(i).defaultBlockState());
       }
 
       for (int i = 0; i < 3; i++) {
-         p.serverLevel().setBlockAndUpdate(new BlockPos(3 - i * 2, (int)floor - 1, 24), Things.DRAFT_GRASS.get().defaultBlockState());
-         p.serverLevel().setBlockAndUpdate(new BlockPos(3 - i * 2, (int)floor, 24), List.of(Things.SCRIBBLE.get(), Things.COMMA.get(), Things.SAPLING.get()).get(i).defaultBlockState());
+         p.serverLevel().setBlockAndUpdate(new BlockPos(3 - i * 2, (int)floor - 1, 58), Things.DRAFT_GRASS.get().defaultBlockState());
+         p.serverLevel().setBlockAndUpdate(new BlockPos(3 - i * 2, (int)floor, 58), List.of(Things.SCRIBBLE.get(), Things.COMMA.get(), Things.SAPLING.get()).get(i).defaultBlockState());
       }
 
-      p.serverLevel().setBlockAndUpdate(new BlockPos(5, (int)floor, 26), Blocks.GLOWSTONE.defaultBlockState());
+      p.serverLevel().setBlockAndUpdate(new BlockPos(5, (int)floor + 3, 58), Blocks.GLOWSTONE.defaultBlockState());
    }
 
    private static void face(ServerPlayer p) {

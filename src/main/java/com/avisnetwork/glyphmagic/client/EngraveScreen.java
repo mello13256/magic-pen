@@ -212,7 +212,7 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
 
       for (int i = 2; i >= 1; i--) { // as proximas, menores e mais apagadas
          if (this.at + i < this.order.length) {
-            Ui.center(g, String.valueOf(Engrave.KEYS.charAt(this.order[this.at + i])), cx + 11 + i * 12, cy + 2, i == 1 ? 0xB0C8BCE0 : 0x60C8BCE0, 1.1F);
+            Ui.center(g, String.valueOf(Engrave.KEYS.charAt(this.order[this.at + i])), cx + 11 + i * 12, cy + 2, i == 1 ? 0xFFE4DCF4 : 0xA0C8BCE0, i == 1 ? 1.2F : 1.0F);
          }
       }
 
@@ -225,11 +225,12 @@ public final class EngraveScreen extends AbstractContainerScreen<EngraveMenu> {
          Ui.center(g, String.valueOf(Engrave.KEYS.charAt(this.order[this.at])), cx - 7.5, cy - 5, 0xFFFFFFFF, 2.1F);
       }
 
-      g.fill(cx - 40, cy + 21, cx + 40, cy + 24, 0x80100818);
+      g.fill(cx - 42, cy + 20, cx + 42, cy + 37, 0xE0140A28);
+      g.fill(cx - 40, cy + 21, cx + 40, cy + 24, 0xFF2A1D44);
       g.fill(cx - 40, cy + 21, cx - 40 + (int)(80 * q), cy + 24, edge);
-      Ui.center(g, "Força " + Engrave.strength(this.sentKeys, this.menu.unstable()), cx - 20, y + 65, 0xFFE4DCF4, 0.85F);
+      Ui.center(g, "Força " + Engrave.strength(this.sentKeys, this.menu.unstable()), cx - 17, y + 63, 0xFFFFFFFF, 0.85F);
       for (int i = 0; i < Engrave.CRACKS; i++) {
-         g.drawString(this.font, "x", cx + 14 + i * 9, y + 64, i < this.sentCracks ? BAD : 0xFF4A3A66);
+         g.drawString(this.font, "x", cx + 14 + i * 9, y + 63, i < this.sentCracks ? BAD : 0xFF6A5A90);
       }
    }
 

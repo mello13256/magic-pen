@@ -254,6 +254,7 @@ final class Trials {
       for (int r = 0; r <= Guardian.LAST; r++) {
          int k = r;
          step.at(3, clean);
+         step.at(1, () -> Mage.of(me.get()).story = false);
          step.at(1, () -> Story.altar(me.get(), new BlockPos(0, (int)floor.getAsDouble() + 2, 6), k));
          check.accept("chefe " + k + " acorda e a redoma so quebra com a runa certa", () -> {
             List<? extends Guardian> l = me.get().serverLevel().getEntities(Things.GUARDIAN.get(), e -> true);
@@ -291,6 +292,7 @@ final class Trials {
          ServerPlayer p = me.get();
          p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
          p.getInventory().clearContent();
+         Mage.of(p).story = true;
          for (String s : List.of("G", "R", "V")) {
             Story.cast(p, Formula.of(s), false);
          }

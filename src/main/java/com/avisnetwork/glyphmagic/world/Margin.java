@@ -29,6 +29,7 @@ public final class Margin {
    public static boolean open(ServerPlayer p) {
       Mage m = Mage.of(p);
       if (is(p.level())) {
+         m.tale.put("margem", PortalEntity.place("A Margem", KEY, p.position(), p.getYRot() + 180.0F)); // volta para onde parou
          net.minecraft.nbt.CompoundTag back = m.tale.getCompound("volta");
          ServerLevel over = p.server.overworld();
          Vec3 spawn = Vec3.atBottomCenterOf(p.getRespawnPosition() != null && p.getRespawnDimension() == Level.OVERWORLD ? p.getRespawnPosition() : over.getSharedSpawnPos());

@@ -77,10 +77,16 @@ public final class ClientAutoTest {
          ServerPlayer p = me();
          ServerLevel level = p.serverLevel();
          Magic.clear();
+         com.avisnetwork.glyphmagic.story.Siege.clear();
          List<Entity> old = new ArrayList<>();
          level.getAllEntities().forEach(old::add);
          old.stream().filter(e -> !(e instanceof Player)).forEach(Entity::discard);
          p.removeAllEffects();
+         if (p.level() != p.server.overworld()) {
+            p.teleportTo(p.server.overworld(), 0.5, floor, 0.5, 0.0F, pitch);
+            level = p.serverLevel();
+         }
+
          p.connection.teleport(0.5, floor, 0.5, 0.0F, pitch);
          for (int i = 0; i < n; i++) {
             Mob m = type.create(level);

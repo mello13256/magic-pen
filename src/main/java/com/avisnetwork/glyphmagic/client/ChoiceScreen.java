@@ -18,7 +18,7 @@ final class ChoiceScreen extends Screen {
    }
 
    private int over(double mx, double my) {
-      if (this.line < Tale.MEET.length - 1 || Math.abs(my - (this.height - 58)) > 24) {
+      if (this.line < Tale.MEET.length - 1 || Math.abs(my - (this.height - 57)) > 25) {
          return 0;
       }
 
@@ -36,6 +36,7 @@ final class ChoiceScreen extends Screen {
       Ui.center(g, "Nulo", cx, 14, 0xFFDADAF0, 1.6F);
       String s = Tale.MEET[this.line];
       int n = (int)Math.min(s.length(), this.age * 1.6), y = (int)(this.height * 0.60);
+      g.fill(this.width / 2 - 158, y - 5, this.width / 2 + 158, y + 28, 0xB0100818);
       for (net.minecraft.util.FormattedCharSequence l : this.font.split(Component.literal(s.substring(0, n)), Math.min(300, this.width - 40))) {
          g.drawCenteredString(this.font, l, (int)cx, y, 0xFFF2ECFF);
          y += 11;
@@ -56,8 +57,8 @@ final class ChoiceScreen extends Screen {
 
    private void option(GuiGraphics g, int x, String a, String b, int c, boolean on) {
       int x0 = this.width / 2 + x, y0 = this.height - 82;
-      g.fill(x0, y0, x0 + 150, y0 + 48, 0xE0000000 | Dust.mix(c, 0x0C0418, on ? 0.55 : 0.82));
-      g.renderOutline(x0, y0, 150, 48, 0xFF000000 | Dust.mix(c, 0xFFFFFF, on ? 0.5 : 0.1));
+      g.fill(x0, y0, x0 + 150, y0 + 50, 0xE0000000 | Dust.mix(c, 0x0C0418, on ? 0.55 : 0.82));
+      g.renderOutline(x0, y0, 150, 50, 0xFF000000 | Dust.mix(c, 0xFFFFFF, on ? 0.5 : 0.1));
       Ui.center(g, a, x0 + 75, y0 + 7, 0xFFFFFFFF, 1.1F);
       int y = y0 + 22;
       for (net.minecraft.util.FormattedCharSequence l : this.font.split(Component.literal(b), 138)) {

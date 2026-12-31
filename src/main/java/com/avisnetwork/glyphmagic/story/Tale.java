@@ -149,5 +149,5 @@ public final class Tale {
 
    public static final String[] MEET = {"Eu tinha um nome. Alguém riscou.", "Você tem um livro que me conhece, e isso é mais do que eu tenho. Me solte, e eu luto ao seu lado contra quem fez isso.", "Ou pegue o que restou da minha magia e me deixe aqui. Eu faria isso, no seu lugar. É por isso que estou aqui."};
    public static final String FREE = "Soltar Nulo", TAKE = "Pegar a magia dele";
-   public static final String FREE_TEXT = "Ele luta ao seu lado contra o Escriba e o Revisor", TAKE_TEXT = "Suas magias ficam 15% mais fortes, para sempre";
+   public static final String FREE_TEXT = "Ele luta ao seu lado nas duas últimas batalhas", TAKE_TEXT = "Suas magias ficam 15% mais fortes, para sempre";
 }

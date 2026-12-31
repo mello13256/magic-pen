@@ -255,6 +255,14 @@ public final class Engrave {
       }
    }
 
+   /** Machado, pa e enxada: agachado, a magia vem antes de descascar, abrir caminho ou arar. */
+   @SubscribeEvent
+   public static void onBlock(PlayerInteractEvent.RightClickBlock e) {
+      if (e.getEntity().isShiftKeyDown() && formula(e.getItemStack()) != null && e.getItemStack().getItem() instanceof TieredItem) {
+         e.setUseItem(net.minecraftforge.eventbus.api.Event.Result.DENY);
+      }
+   }
+
    /** A flecha sai carregando a magia do arco (ou do tridente). */
    @SubscribeEvent
    public static void shoot(EntityJoinLevelEvent e) {

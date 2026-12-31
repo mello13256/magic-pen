@@ -55,6 +55,7 @@ public final class ServerEvents {
          }
 
          Mage.of(p).sync(p);
+         p.awardRecipes(p.server.getRecipeManager().getRecipes().stream().filter(r -> r.getId().getNamespace().equals(GlyphMagic.MODID)).toList());
          if (Config.GIFT.get() && !p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG).getBoolean("glyphmagic_tomo")) {
             net.minecraft.nbt.CompoundTag t = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
             t.putBoolean("glyphmagic_tomo", true);

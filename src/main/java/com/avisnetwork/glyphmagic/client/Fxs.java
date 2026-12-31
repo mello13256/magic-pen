@@ -1160,11 +1160,12 @@ public final class Fxs {
             cube(i % 7 == 0 ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState() : s, pose, src, Math.cos(a) * r * k, h * k, Math.sin(a) * r * k, (float)(size * 0.34), light);
          }
       } else {
-         double a = age * (v.life > 200 ? 3 : 11) + v.seed * 20;
+         boolean wall = v.life >= 255; // muro da prensa: alinhado, sem girar
+         double a = wall ? 0 : age * (v.life > 200 ? 3 : 11) + v.seed * 20;
          pose.mulPose(Axis.YP.rotationDegrees((float)a));
          pose.mulPose(Axis.XP.rotationDegrees((float)(a * 0.7)));
-         cube(s, pose, src, 0, 0, 0, (float)size * 0.8F, light);
-         if (size > 1.1) { // pedregulho: cacos grudados
+         cube(s, pose, src, 0, wall ? size * 0.4 : 0, 0, (float)size * 0.8F, light);
+         if (size > 1.1 && !wall) { // pedregulho: cacos grudados
             for (int i = 0; i < 6; i++) {
                double h = i * 1.047;
                cube(s, pose, src, Math.cos(h) * 0.42 * size, Math.sin(h * 2) * 0.34 * size, Math.sin(h) * 0.42 * size, (float)size * 0.45F, light);

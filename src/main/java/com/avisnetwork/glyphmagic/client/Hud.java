@@ -142,7 +142,7 @@ public final class Hud {
          int k = 0;
          for (Rune r : Rune.ALL) {
             if (!Mine.knows(r)) {
-               int x = w / 2 - 8 + k++ * 20, y = h / 2 - 44;
+               int x = w / 2 - 8 + k++ * 20, y = (int)(h * 0.36) + 17;
                Ui.rune(g, r, x, y, 14);
                Ui.path(g, List.of(new double[]{x - 3, y + 15}, new double[]{x + 17, y - 1}), 2.6, 0xE01A34, 0xFFFFFF, 1);
             }

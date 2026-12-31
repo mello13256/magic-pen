@@ -472,10 +472,10 @@ orrRrwwwrrRrdo..
     save(tile(lambda x, y: shade(BARK, .15 + .5 * col[(x + (1 if nb(x, y) > .7 else 0)) % 16] + .3 * nb(x, y)) if not (x in (5, 11) and (y * 3 + x) % 7 < 2) else rgb(0xB090FF)), 'block/tronco_tinta')
     save(tile(lambda x, y: shade(BARK, .5) if min(x, y, 15 - x, 15 - y) == 0 else shade(WOOD, .25 + .5 * (int(max(abs(x - 7.5), abs(y - 7.5))) % 2) + .2 * nb(x, y))), 'block/tronco_tinta_topo')
     save(tile(lambda x, y: shade(WOOD, .05) if y % 4 == 3 else shade(WOOD, .45 + .28 * nb(x // 2, y) + (.12 if y % 4 == 0 else 0) - (.3 if x == (3 if y // 4 % 2 else 11) else 0))), 'block/tabuas_tinta')
-    LV = ramp(0x2E1258, 0x54208E, 0x8A3CC8, 0xC468F0, 0xF4B8FF); im = new(); nl = noise(51, 2); rl = random.Random(52)
+    LV = ramp(0x3A1A68, 0x5C2C9A, 0x8240C0, 0xAC60E0, 0xE0A0FF); im = new(); nl = noise(51, 2); rl = random.Random(52)
     for x in range(16):
         for y in range(16):
-            if rl.random() < .86: im.putpixel((x, y), shade(LV, .1 + .75 * nl(x, y) + rl.random() * .2) + (255,))
+            if rl.random() < .90: im.putpixel((x, y), shade(LV, .22 + .45 * nl(x, y) + rl.random() * .18) + (255,))
     save(im, 'block/folhas_tinta')
     im = new(); rg = random.Random(61) # capim: rabiscos em pe
     for k in range(6):
@@ -802,7 +802,7 @@ def world():
     cf('arvore_tinta', 'tree', {'ignore_vines': True, 'force_dirt': False, 'dirt_provider': simple(b('relva_tinta')), 'trunk_provider': simple(b('tronco_tinta', axis='y')), 'foliage_provider': simple(leaf), 'decorators': [], 'minimum_size': {'type': 'minecraft:two_layers_feature_size', 'limit': 1, 'lower_size': 0, 'upper_size': 2},
         'trunk_placer': {'type': 'minecraft:fancy_trunk_placer', 'base_height': 8, 'height_rand_a': 5, 'height_rand_b': 2}, 'foliage_placer': {'type': 'minecraft:fancy_foliage_placer', 'radius': 2, 'offset': 4, 'height': 4}})
     surv = {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:would_survive', 'state': b('muda_tinta', stage='0')}}
-    pf('arvores_floresta', 'arvore_tinta', cnt(7), sq, {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, hm('OCEAN_FLOOR'), surv, bm); pf('arvores_campos', 'arvore_tinta', rar(4), sq, {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, hm('OCEAN_FLOOR'), surv, bm)
+    pf('arvores_floresta', 'arvore_tinta', cnt(4), sq, {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, hm('OCEAN_FLOOR'), surv, bm); pf('arvores_campos', 'arvore_tinta', rar(4), sq, {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, hm('OCEAN_FLOOR'), surv, bm)
     def patch(n, s, tries): cf(n, 'random_patch', {'tries': tries, 'xz_spread': 7, 'y_spread': 3, 'feature': {'feature': {'type': 'minecraft:simple_block', 'config': {'to_place': simple(b(s))}}, 'placement': [{'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:all_of', 'predicates': [{'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:air'}, {'type': 'minecraft:would_survive', 'state': b(s)}]}}]}})
     patch('capim', 'capim_rabisco', 40); patch('virgulas', 'flor_virgula', 14); pf('capim', 'capim', cnt(4), sq, hm(), bm); pf('virgulas', 'virgulas', rar(2), sq, hm(), bm)
     # pilhas de folhas e pingos: esculturas de pedra soltas

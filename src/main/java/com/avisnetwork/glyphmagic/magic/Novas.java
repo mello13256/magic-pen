@@ -85,6 +85,13 @@ final class Novas {
             v[0] = v[0].scale(0.74).add(home.normalize().scale(0.44));
          } else {
             v[0] = Basics.spin(v[0], UP, curve);
+            for (LivingEntity e : c.nearest(x.pos, 5.0)) { // puxa um pouco para quem ainda nao levou
+               if (!last.containsKey(e)) {
+                  double n = v[0].length();
+                  v[0] = v[0].add(Cast.center(e).subtract(x.pos).normalize().scale(0.16)).normalize().scale(n);
+                  break;
+               }
+            }
          }
 
          Vec3 to = x.pos.add(v[0]);
@@ -117,7 +124,7 @@ final class Novas {
       Vec3 from = c.hand();
       Vec3 aim = Basics.toward(c, from, 26.0);
       for (int side = -1; side <= 1; side += 2) {
-         boomerang(c, from, Basics.spin(aim, UP, side * 0.20).scale(1.15), 0.75, 20, 4.2, -side * 0.018);
+         boomerang(c, from, Basics.spin(aim, UP, side * 0.13).scale(1.15), 0.75, 20, 4.2, -side * 0.010);
       }
 
       c.sound(from, SoundEvents.TRIDENT_THROW, 1.0, 1.4);
@@ -203,14 +210,14 @@ final class Novas {
       for (int i = 0; i < 6; i++) { // placas girando em volta do corpo
          double phase = Math.PI * 2.0 * i / 6.0;
          Live p = c.live(500, c.caster.position(), x -> {
-            double a = phase + x.age * 0.07, r = 1.15;
+            double a = phase + x.age * 0.07, r = 1.45;
             Vec3 o = new Vec3(Math.cos(a), 0.0, Math.sin(a));
-            x.moveTo(c.caster.position().add(o.scale(r)).add(0.0, 0.55 + 0.7 * ((x.age / 7 + phase) % 1.0 > 2.0 ? 0.0 : 0.5 + 0.5 * Math.sin(phase * 3.0 + x.age * 0.05)), 0.0), new Vec3(0.0, 1.0, 0.0));
+            x.moveTo(c.caster.position().add(o.scale(r)).add(0.0, 0.45 + 0.18 * Math.sin(phase * 3.0 + x.age * 0.05), 0.0), o.scale(0.25).add(0.0, 1.0, 0.0));
             if (l.dead) {
                x.kill();
             }
          });
-         p.show(c.fx(FxMsg.SWORD, c.caster.position()).to(UP).size(0.95).life(504));
+         p.show(c.fx(FxMsg.SWORD, c.caster.position()).to(UP).size(0.7).life(504));
       }
 
       l.show(c.fx(FxMsg.CIRCLE, c.caster).size(1.5).p(6).life(500));
@@ -593,7 +600,7 @@ final class Novas {
       Vec3 at = c.ground(36.0);
       List<Mob> all = new ArrayList<>();
       for (LivingEntity e : c.nearest(at, 10.0)) {
-         if (e instanceof Mob m && e.getMaxHealth() <= 150.0F && all.size() < 6) {
+         if (e instanceof Mob m && !(e instanceof com.avisnetwork.glyphmagic.story.Guardian) && !(e instanceof net.minecraft.world.entity.boss.wither.WitherBoss) && !(e instanceof net.minecraft.world.entity.monster.warden.Warden) && all.size() < 6) {
             all.add(m);
          }
       }

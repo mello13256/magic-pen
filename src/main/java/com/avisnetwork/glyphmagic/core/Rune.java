@@ -10,7 +10,7 @@ public enum Rune {
    LUZ('L', "Luz", "circle", "um círculo", 0xFFCB4F, 0xFFF8DC, 5),
    SOMBRA('S', "Sombra", "spiral", "um caracol", 0x7A35D6, 0xC9A0FF, 3),
    ARCANO('A', "Arcano", "infinity", "um oito deitado", 0xE43FCB, 0xFFC0F4, 4),
-   METAL('M', "Metal", "magnet", "um ímã, um U de qualquer jeito", 0x8FA9C4, 0xF4FAFF, 10),
+   METAL('M', "Metal", "magnet", "um ímã, um U de qualquer jeito", 0x63788F, 0xC3D2E0, 10),
    SANGUE('H', "Sangue", "star", "uma estrela de cinco pontas, sem tirar a mão", 0xD4152F, 0xFF9A8C, 11);
 
    public final char letter;
