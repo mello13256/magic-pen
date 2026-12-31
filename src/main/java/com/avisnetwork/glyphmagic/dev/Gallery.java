@@ -42,11 +42,13 @@ final class Gallery {
    private static void measure(BiConsumer<Integer, Runnable> step, Consumer<Runnable> server, Supplier<ServerPlayer> me, DoubleSupplier floor, Shots.Scene scene) {
       Minecraft mc = Minecraft.getInstance();
       List<String> slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "FH", "LLL", "VVV", "TTT");
-      for (Formula f : Formula.all()) {
-         if (f.infusion != null) {
-            continue;
-         }
-
+      List<String> near = List.of("HHH", "FFF", "SSS", "AAA", "GGG", "LLL", "VH", "SH", "GV", "TS", "SA", "FV", "RV", "FG", "FA", "SS");
+      List<Formula> all = new java.util.ArrayList<>(Formula.all().stream().filter(f -> f.infusion == null).toList());
+      int far = all.size();
+      near.forEach(n -> all.add(all.stream().filter(f -> f.form.equals(n)).findFirst().get()));
+      for (int q = 0; q < all.size(); q++) {
+         Formula f = all.get(q);
+         boolean close = q >= far;
          step.accept(6, () -> server.accept(() -> crowd(me.get(), floor.getAsDouble())));
          step.accept(slow.contains(f.form) ? 210 : 80, () -> {
             com.avisnetwork.glyphmagic.client.Meter.start();
@@ -55,6 +57,9 @@ final class Gallery {
                com.avisnetwork.glyphmagic.magic.Cast c = new com.avisnetwork.glyphmagic.magic.Cast(me.get(), f, me.get().getLookAngle(), 1.0);
                c.strokes = List.<Vec3[]>of(new Vec3[]{new Vec3(-0.3, 0.25, 1), new Vec3(0.3, -0.2, 1)});
                com.avisnetwork.glyphmagic.magic.Magic.cast(c);
+               if (close) { // no meio dela, olhando para cima
+                  me.get().connection.teleport(0.5, floor.getAsDouble(), 5.5, 0.0F, -38.0F);
+               }
             });
          });
          step.accept(0, () -> {
@@ -68,7 +73,8 @@ final class Gallery {
                top = Math.max(top, x);
             }
 
-            GlyphMagic.LOGGER.info("AUTOTESTE medida {} {} servidor={}/{} {}", f.id, f.name, String.format(java.util.Locale.ROOT, "%.1f", sum / 1.0E6 / Math.max(1, n)), String.format(java.util.Locale.ROOT, "%.1f", top / 1.0E6), s);
+            mc.setScreen(null);
+            GlyphMagic.LOGGER.info("AUTOTESTE medida {} {} servidor={}/{} {}", f.id + (close ? "*" : ""), f.name, String.format(java.util.Locale.ROOT, "%.1f", sum / 1.0E6 / Math.max(1, n)), String.format(java.util.Locale.ROOT, "%.1f", top / 1.0E6), s);
          });
       }
 
@@ -436,7 +442,11 @@ final class Gallery {
          }));
          // ida e volta pela pena
          step.accept(12, arena);
-         step.accept(240, () -> server.accept(() -> Margin.open(me.get())));
+         step.accept(500, () -> server.accept(() -> {
+            long t = System.nanoTime();
+            Margin.open(me.get());
+            GlyphMagic.LOGGER.info("AUTOTESTE medida-abrir Margem {} ms", (System.nanoTime() - t) / 1000000L);
+         }));
          shot.accept("c_portal_margem");
          step.accept(60, () -> server.accept(() -> front(me.get(), 0.9, 0.0, 0.0F)));
          step.accept(20, () -> Peek.walk(true));
@@ -455,7 +465,7 @@ final class Gallery {
          step.accept(60, () -> GlyphMagic.LOGGER.info("AUTOTESTE travessias {}", java.util.Arrays.toString(Peek.passages())));
          step.accept(4, () -> server.accept(() -> GlyphMagic.LOGGER.info("AUTOTESTE {} atravessou para a Margem ({} em {})", Margin.is(me.get().level()) ? "ok    " : "FALHOU", me.get().level().dimension().location(), me.get().blockPosition())));
          shot.accept("c_chegada");
-         step.accept(120, () -> server.accept(() -> Margin.open(me.get())));
+         step.accept(240, () -> server.accept(() -> Margin.open(me.get())));
          step.accept(90, () -> server.accept(() -> front(me.get(), 0.9, 0.0, 0.0F)));
          step.accept(20, () -> Peek.walk(true));
          step.accept(16, () -> Peek.walk(false));
