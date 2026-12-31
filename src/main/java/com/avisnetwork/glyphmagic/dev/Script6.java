@@ -334,14 +334,14 @@ final class Script6 {
       Clip r = Script.field(l, "6a_runa", 7, 13150);
       Script.mage(r, 0, 0, t -> new double[]{0, 2});
       Script.strokes(r, "H", 0.8, 2.8, 0, 21);
-      r.cam = Script.move(r, 7, 1.15, 1.75, -3.0, -0.1, 1.95, 6, 0.55, 1.8, -2.1, -0.05, 2.0, 6, 62, 56);
+      r.cam = Script.move(r, 7, 0.75, 1.72, -0.75, 0.12, 1.95, 6, 0.0, 1.66, 0.46, 0, 2.0, 6, 62, 58);
 
       Clip r2 = Script.field(l, "6a_runas", 6, 13150);
       Script.mage(r2, 0, 0, t -> new double[]{0, 2});
       Script.strokes(r2, "S", 0.2, 0.9, -31, 13);
       Script.strokes(r2, "L", 1.0, 0.9, 0, 13);
       Script.strokes(r2, "A", 1.8, 0.9, 31, 13);
-      r2.cam = Script.move(r2, 6, -0.9, 1.7, -3.4, 0, 2.0, 6, -0.4, 1.75, -2.5, 0, 2.05, 6, 78, 74);
+      r2.cam = Script.move(r2, 6, 0, 1.64, 0.52, 0, 2.0, 6, 0, 1.64, 0.4, 0, 2.05, 6, 66, 70);
 
       Clip c = giant(l, "6a_castelo", "castelo", 8, 12480, 15);
       c.cam = fly(c, 8, -118, 12, -84, 0, 26, 0, -86, 17, -62, 0, 34, 0, 56, 52);
@@ -532,7 +532,7 @@ final class Script6 {
       titan(b, 1, 1, -14, 8, 10);
       b.pre = 48;
       act(b, 0.4, Titan.ROAR, 0, 5, 3);
-      b.cam = watch(b, 5, 3.4, 1.6, -7.0, 2.6, 1.8, -6.0, 1.0, 1, 58, 54);
+      b.cam = watch(b, 5, 3.0, 2.4, -5.6, 2.2, 2.8, -4.2, 0.8, 1, 46, 44);
       Clip b2 = arena(l, "6c_nac_espiral", 1, 6);
       Script.mage(b2, 0, -2, t -> new double[]{t * 60, -6});
       titan(b2, 1, 1, 13, 3, -2);
@@ -592,7 +592,7 @@ final class Script6 {
    private static void amulet(List<Clip> l) {
       for (int i = 0; i < 3; i++) {
          int k = i;
-         Clip c = yard(l, "6d_rito" + i, 8, 13350);
+         Clip c = yard(l, "6d_rito" + i, 8, 13050);
          Script.mage(c, 0, 0, t -> new double[]{180, 0});
          Runnable set = c.setup;
          c.setup = () -> {
@@ -620,7 +620,7 @@ final class Script6 {
          };
       }
 
-      Clip w = yard(l, "6d_anda", 6, 13250);
+      Clip w = yard(l, "6d_anda", 6, 12950);
       w.armor = true;
       Script.mage(w, 0, 6, t -> new double[]{180, 0});
       loose(w);
@@ -635,7 +635,7 @@ final class Script6 {
          Object[] o = g[i];
          String id = (String)o[0];
          double z0 = (Double)o[3], z1 = (Double)o[4], az = (Double)o[5];
-         Clip c = yard(l, "6d_v_" + id, (Double)o[1], 13150);
+         Clip c = yard(l, "6d_v_" + id, (Double)o[1], 12850);
          c.armor = true;
          Script.mage(c, 0, 0, t -> Script.aimAt(c, 0, 1.0, az));
          Script.foes(c, (Integer)o[2], z0, z1, 7);
@@ -645,14 +645,14 @@ final class Script6 {
          c.cam = (t, s) -> {
             double q = Script.ease(t / 5);
             if (big) {
-               Script.set(c, s, side * (2.6 + 2.2 * q), 1.4 + 0.6 * q, -3.6 - 2.2 * q, 0, 3.0 + 3.0 * q, 12, 64 + 8 * q);
+               Script.set(c, s, side * (2.4 + 1.5 * q), 1.2 + 0.4 * q, -3.2 - 1.3 * q, 0, 3.4 + 2.2 * q, 12, 62 + 6 * q);
             } else {
-               Script.set(c, s, side * (1.7 + 0.5 * q), 1.75, -2.7 - 0.5 * q, -side * 0.5, 1.7, 9, 60);
+               Script.set(c, s, side * (1.7 + 0.5 * q), 1.75, -2.7 - 0.5 * q, -side * 0.4, 1.7, 9, 52);
             }
          };
       }
 
-      Clip e = yard(l, "6d_elmo", 5, 13250);
+      Clip e = yard(l, "6d_elmo", 5, 12950);
       e.armor = true;
       Script.mage(e, 0, 0, t -> new double[]{180, 0});
       Script.strokes(e, "coroa", 0.4, 1.3, 180, 13);
@@ -664,30 +664,30 @@ final class Script6 {
       e.cam = Script.move(e, 5, -1.0, 1.5, -3.6, 0.35, 1.6, 0, -0.5, 1.6, -2.6, 0.05, 1.6, 0, 52, 44);
 
       // os quatro que se completam
-      Clip m = yard(l, "6e_fisga", 4, 13050);
+      Clip m = yard(l, "6e_fisga", 4, 12800);
       Script.mage(m, 0, 0, t -> Script.aimAt(m, 0, 1.2, 14));
       hold(m, Things.HARPOON.get());
       Script.foes(m, 1, 13, 13.5, 0, false);
       m.cue(0.8, () -> swing(() -> Marks.hook(Director.me(), (Mythic)Things.HARPOON.get())));
       m.cam = Script.move(m, 4, 3.6, 1.5, -1.6, 0, 1.5, 6, 3.2, 1.4, -1.2, 0, 1.4, 4, 58, 56);
 
-      Clip m2 = yard(l, "6e_malho", 4, 13050);
+      Clip m2 = yard(l, "6e_malho", 4, 12800);
       Script.mage(m2, 0, -5, t -> new double[]{0, 4});
       loose(m2);
       hold(m2, Things.HAMMER.get());
       Script.foes(m2, 9, 0.5, 5, 4.5, false);
       m2.cue(0.7, () -> swing(() -> Marks.slam(Director.me(), (Mythic)Things.HAMMER.get())));
-      m2.cam = Script.move(m2, 4, 5.6, 1.0, -2.5, 0, 1.9, 0.5, 5.0, 1.1, -2.0, 0, 1.5, 1.0, 62, 58);
+      m2.cam = Script.move(m2, 4, 4.6, 1.0, -3.4, 0, 1.9, 0.5, 4.2, 1.1, -3.0, 0, 1.5, 1.0, 60, 56);
 
-      Clip m3 = yard(l, "6e_arco", 4, 13050);
+      Clip m3 = yard(l, "6e_arco", 4, 12800);
       Script.mage(m3, 0, 0, t -> Script.aimAt(m3, 0, 1.2, 14));
       hold(m3, Things.BOW.get());
       Script.foes(m3, 8, 12, 16, 5, false);
       m3.cue(0.7, () -> swing(() -> Marks.shoot(Director.me(), 1.0)));
       m3.cue(1.9, () -> swing(() -> Marks.shoot(Director.me(), 1.0)));
-      m3.cam = Script.move(m3, 4, -1.4, 1.75, -2.3, 0.2, 1.4, 12, -1.0, 1.7, -1.9, 0.2, 1.4, 12, 54, 50);
+      m3.cam = Script.move(m3, 4, 2.7, 1.6, -1.5, -0.4, 1.5, 6, 2.5, 1.6, -1.2, -0.4, 1.4, 7, 60, 56);
 
-      Clip m4 = yard(l, "6e_ampulheta", 6, 13050);
+      Clip m4 = yard(l, "6e_ampulheta", 6, 12800);
       Script.mage(m4, 0, 0, t -> new double[]{0, 2});
       hold(m4, Things.HOURGLASS.get());
       Script.foes(m4, 9, 3.5, 7.5, 6, true);
@@ -827,7 +827,21 @@ final class Script6 {
       }
 
       b.cue(0, () -> knocked = false);
-      b.cam = Script.move(b, 8, 1.1, 8.7, 17.4, 0, 8.7, 28, 0.9, 8.7, 16.6, 0, 8.6, 26, 52, 50);
+      Runnable open = b.land;
+      b.land = () -> { // tira o gerador da frente da camera
+         open.run();
+         for (int x = -4; x <= 4; x++) {
+            for (int z = 12; z <= 24; z++) {
+               for (int y = -2; y < 5; y++) {
+                  BlockPos q = BlockPos.containing(b.w(x, 8 + y, z));
+                  if (Director.me().serverLevel().getBlockState(q).is(net.minecraft.world.level.block.Blocks.SPAWNER)) {
+                     Director.me().serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                  }
+               }
+            }
+         }
+      };
+      b.cam = Script.move(b, 8, 1.0, 8.5, 18.2, 0, 8.7, 28, 0.8, 8.5, 17.6, 0, 8.6, 26, 54, 52);
 
       Clip k = Script.field(l, "6e_cronicas", 5, 12700);
       Script.mage(k, 0, 0, x -> new double[]{0, 0});
