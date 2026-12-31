@@ -102,7 +102,7 @@ final class Gallery {
          shot.accept("g_mesa_pronta");
          step.accept(38, () -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, EngraveMenu.START));
          shot.accept("g_mesa_inicio");
-         for (int i = 0; i < 9; i++) {
+         for (int i = 0; i < 12; i++) {
             step.accept(5, () -> Peek.engrave(true));
          }
 
@@ -363,8 +363,7 @@ final class Gallery {
          step.accept(20, () -> Peek.walk(true));
          for (int i = 0; i < 8; i++) {
             shot.accept("q_ida_" + i);
-            step.accept(1, () -> {
-            });
+            step.accept(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE ida {} em {}", Minecraft.getInstance().player.position(), Minecraft.getInstance().level.dimension().location()));
          }
 
          step.accept(2, () -> Peek.walk(false));
@@ -401,17 +400,23 @@ final class Gallery {
          ServerLevel l = me.get().serverLevel();
          int y = (int)floor.getAsDouble();
          var c = List.of(net.minecraft.world.level.block.Blocks.ORANGE_CONCRETE, net.minecraft.world.level.block.Blocks.LIME_CONCRETE, net.minecraft.world.level.block.Blocks.PINK_CONCRETE, net.minecraft.world.level.block.Blocks.SEA_LANTERN);
-         for (int i = 0; i < 24; i++) { // um lugar facil de reconhecer, virado para o oeste
-            l.setBlockAndUpdate(new BlockPos(34 - 3 - i % 6 * 2, y + i % 4, 30 - 6 + i / 6 * 4), c.get(i % 4).defaultBlockState());
-            l.setBlockAndUpdate(new BlockPos(34 + 3 + i % 6, y + i / 6, 30 - 5 + i % 6 * 2), net.minecraft.world.level.block.Blocks.BLUE_CONCRETE.defaultBlockState());
+         for (int x = 10; x <= 58; x++) { // um campo suspenso, longe da vila, facil de reconhecer
+            for (int z = 8; z <= 54; z++) {
+               l.setBlock(new BlockPos(x, y + 39, z), (x + z) % 9 == 0 ? net.minecraft.world.level.block.Blocks.MOSS_BLOCK.defaultBlockState() : net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
+         }
+
+         for (int i = 0; i < 24; i++) {
+            l.setBlockAndUpdate(new BlockPos(34 - 6 - i % 6 * 2, y + 40 + i % 4, 30 - 9 + i / 6 * 6), c.get(i % 4).defaultBlockState());
+            l.setBlockAndUpdate(new BlockPos(34 + 6 + i % 6, y + 40 + i / 6, 30 - 5 + i % 6 * 2), net.minecraft.world.level.block.Blocks.BLUE_CONCRETE.defaultBlockState());
          }
 
          net.minecraft.world.entity.animal.Sheep s = EntityType.SHEEP.create(l);
          s.setNoAi(true);
-         s.moveTo(29.5, y, 31.5, -90.0F, 0.0F);
+         s.moveTo(29.5, y + 40, 32.0, -90.0F, 0.0F);
          l.addFreshEntity(s);
       }));
-      step.accept(200, () -> server.accept(() -> com.avisnetwork.glyphmagic.world.PortalEntity.open(me.get(), com.avisnetwork.glyphmagic.world.PortalEntity.place("Perto", net.minecraft.world.level.Level.OVERWORLD, new net.minecraft.world.phys.Vec3(34.5, floor.getAsDouble(), 30.5), 90.0F))));
+      step.accept(200, () -> server.accept(() -> com.avisnetwork.glyphmagic.world.PortalEntity.open(me.get(), com.avisnetwork.glyphmagic.world.PortalEntity.place("Perto", net.minecraft.world.level.Level.OVERWORLD, new net.minecraft.world.phys.Vec3(34.5, floor.getAsDouble() + 40.0, 30.5), 90.0F))));
       double[][] spots = {{2.5, 0, 0}, {0.45, 0, 0}, {0.3, 0, 0}, {0.02, 0, 0}, {-0.02, 0, 180}, {0.02, 0, 60}, {0.02, 0, 100}, {0.05, 0.7, 0}, {-2.5, 0, 0}};
       for (int i = 0; i < spots.length; i++) {
          double[] v = spots[i];
@@ -419,10 +424,10 @@ final class Gallery {
          shot.accept("p_porta_" + i);
       }
 
-      step.accept(10, () -> server.accept(() -> front(me.get(), 0.8, 0.0, 0.0F)));
+      step.accept(10, () -> server.accept(() -> front(me.get(), 1.6, 0.0, 0.0F)));
       step.accept(6, () -> Peek.walk(true));
       for (int i = 0; i < 9; i++) {
-         shot.accept("p_anda_" + i);
+         shot.accept(String.format("p_anda_%02d", i));
       }
 
       step.accept(1, () -> Peek.walk(false));
@@ -462,7 +467,7 @@ final class Gallery {
       step.accept(20, () -> {
       });
       shot.accept("p_ovelha_ca");
-      step.accept(10, () -> server.accept(() -> me.get().connection.teleport(31.5, floor.getAsDouble(), 33.0, -130.0F, 12.0F)));
+      step.accept(10, () -> server.accept(() -> me.get().connection.teleport(31.8, floor.getAsDouble() + 40.0, 33.2, -135.0F, 12.0F)));
       step.accept(40, () -> {
       });
       shot.accept("p_ovelha_la");

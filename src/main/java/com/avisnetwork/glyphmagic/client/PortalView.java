@@ -437,13 +437,31 @@ final class PortalView {
       return new Vec3((c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0);
    }
 
-   private static Vec3 sky(Scene s, Vec3 cam) {
+   /** O ceu de la, com sol, lua e estrelas no lugar certo. */
+   private static void heaven(Scene s, boolean same, Matrix4f view, double turn, float pt) {
+      Minecraft mc = Minecraft.getInstance();
+      PoseStack p = new PoseStack();
+      p.last().pose().set(view);
+      p.mulPose(Axis.YP.rotationDegrees((float)turn));
+      p.last().normal().set(new org.joml.Matrix3f(p.last().pose()));
+      var cam = mc.gameRenderer.getMainCamera();
+      Runnable fog = () -> net.minecraft.client.renderer.FogRenderer.setupFog(cam, net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY, mc.gameRenderer.getRenderDistance(), false, pt);
+      Vec3 c = Shade.cam, r = Shade.right, u = Shade.up;
+      if (same) {
+         mc.levelRenderer.renderSky(p, RenderSystem.getProjectionMatrix(), pt, cam, false, fog);
+      } else if (s.dim.equals("glyphmagic:margem")) {
+         net.minecraftforge.client.DimensionSpecialEffectsManager.getForType(GlyphMagic.id("margem")).renderSky(mc.level, 0, pt, p, cam, RenderSystem.getProjectionMatrix(), false, () -> {
+         });
+      }
+
+      Shade.cam = c;
+      Shade.right = r;
+      Shade.up = u;
+   }
+
+   private static Vec3 sky(Scene s) {
       Minecraft mc = Minecraft.getInstance();
       if (s.dim.equals("minecraft:overworld")) {
-         if (s.dim.equals(mc.level.dimension().location().toString())) {
-            return mc.level.getSkyColor(cam, mc.getFrameTime()).add(0.10, 0.10, 0.08);
-         }
-
          double d = Mth.frac(mc.level.getDayTime() / 24000.0 - 0.25), t = (d * 2.0 + 0.5 - Math.cos(d * Math.PI) / 2.0) / 3.0;
          return color(s.biome.value().getSkyColor()).scale(Mth.clamp(Math.cos(t * Math.PI * 2.0) * 2.0 + 0.5, 0.0, 1.0)).add(0.05, 0.05, 0.07);
       }
@@ -465,7 +483,13 @@ final class PortalView {
          target.resize(main.width, main.height, Minecraft.ON_OSX);
       }
 
-      Vec3 sky = sky(s, cam);
+      float[] fc = RenderSystem.getShaderFogColor().clone();
+      boolean same = s.dim.equals(mc.level.dimension().location().toString());
+      Vec3 sky = same ? new Vec3(fc[0], fc[1], fc[2]) : sky(s);
+      PoseStack mv = RenderSystem.getModelViewStack(); // tudo aqui ja vem com a camera na propria matriz
+      mv.pushPose();
+      mv.setIdentity();
+      RenderSystem.applyModelViewMatrix();
       target.setClearColor((float)sky.x, (float)sky.y, (float)sky.z, 1);
       target.clear(Minecraft.ON_OSX);
       target.bindWrite(true);
@@ -476,7 +500,8 @@ final class PortalView {
       p.pushPose();
       p.translate(s.ox - dest.x, s.oy - dest.y, s.oz - dest.z);
       float f0 = RenderSystem.getShaderFogStart(), f1 = RenderSystem.getShaderFogEnd();
-      float[] fc = RenderSystem.getShaderFogColor().clone();
+      heaven(s, same, view, turn, pt);
+      target.bindWrite(false);
       RenderSystem.setShaderFogStart(PortalEntity.DEEP * 0.55F + (float)cam.distanceTo(at));
       RenderSystem.setShaderFogEnd(PortalEntity.DEEP * 0.98F + (float)cam.distanceTo(at));
       RenderSystem.setShaderFogColor((float)sky.x, (float)sky.y, (float)sky.z, 1);
@@ -498,6 +523,8 @@ final class PortalView {
       RenderSystem.setShaderFogStart(f0);
       RenderSystem.setShaderFogEnd(f1);
       RenderSystem.setShaderFogColor(fc[0], fc[1], fc[2], fc[3]);
+      mv.popPose();
+      RenderSystem.applyModelViewMatrix();
       main.bindWrite(true);
       RenderSystem.setShaderTexture(1, target.getColorTextureId());
    }

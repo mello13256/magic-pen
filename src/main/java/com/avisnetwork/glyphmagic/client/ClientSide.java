@@ -266,10 +266,11 @@ public final class ClientSide {
       @SubscribeEvent
       public static void world(RenderLevelStageEvent e) {
          if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-            Passage.veil(e.getPoseStack(), e.getCamera().getPosition(), e.getPartialTick());
+            Passage.veil(e.getCamera().getPosition(), e.getPartialTick());
          }
 
          if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+            Passage.look(e.getPoseStack());
             // Nesta hora o jogo ja girou a camera na matriz dele; a nossa vem completa na pilha.
             com.mojang.blaze3d.vertex.PoseStack mv = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
             mv.pushPose();

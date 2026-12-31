@@ -44,6 +44,7 @@ final class Passage {
    private static boolean sprint;
    private static long since, landed, ready;
    private static RenderTarget still;
+   private static Matrix4f view = new Matrix4f();
    /** Para os testes: quantas travessias e quantos quadros ficaram sem mundo. */
    static int count, blank;
 
@@ -201,7 +202,10 @@ final class Passage {
       arriving = settled = true;
       arrive(mc, p, since);
       if (landed > 0 && loaded(mc, p)) {
-         stop(); // ja estava tudo na tela
+         ready = since; // ja estava tudo carregado: so um esmaecer rapido, para o horizonte nao pular
+         if (!PortalView.has(scene)) {
+            stop();
+         }
       }
    }
 
@@ -211,11 +215,13 @@ final class Passage {
          return false;
       }
 
-      Vec3 look = Vec3.directionFromRotation(0.0F, p.getYRot());
-      for (int d = 10; d <= 34; d += 12) {
-         BlockPos q = BlockPos.containing(p.getEyePosition().add(look.scale(d)));
-         if (!mc.level.hasChunkAt(q) || !mc.levelRenderer.isChunkCompiled(q)) {
-            return false;
+      for (int a = -35; a <= 35; a += 35) {
+         Vec3 look = Vec3.directionFromRotation(0.0F, p.getYRot() + a);
+         for (int d = 10; d <= 34; d += 12) {
+            BlockPos q = BlockPos.containing(p.getEyePosition().add(look.scale(d)));
+            if (!mc.level.hasChunkAt(q) || !mc.levelRenderer.isChunkCompiled(q)) {
+               return false;
+            }
          }
       }
 
@@ -262,18 +268,22 @@ final class Passage {
       return active() && (s instanceof ProgressScreen || s instanceof ReceivingLevelScreen);
    }
 
+   /** A matriz da camera deste quadro: no fim do desenho do mundo o jogo entrega outra. */
+   static void look(PoseStack pose) {
+      view = new Matrix4f(pose.last().pose());
+   }
+
    static void start() {
       drawn = false;
    }
 
    /** Depois do mundo e antes da mao: a vista cobre o que ainda nao carregou. */
-   static void veil(PoseStack pose, Vec3 cam, float pt) {
+   static void veil(Vec3 cam, float pt) {
       drawn = true;
       if (!active()) {
          return;
       }
 
-      Matrix4f view = new Matrix4f(pose.last().pose());
       if (door != null && !here().equals(dim)) {
          if (door.side(cam) >= 0 == front) {
             return; // o olho ainda nao passou: o portal normal da conta
