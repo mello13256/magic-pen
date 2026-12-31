@@ -182,7 +182,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -yqq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg > /dev/null
           printf 'version:3465\nlang:pt_br\ngamma:1.0\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:0\nrenderDistance:10\nsimulationDistance:5\nmaxFps:260\nenableVsync:false\nao:true\ngraphicsMode:1\nbobView:false\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\nautosaveIndicator:false\n' > run/options.txt
-          xvfb-run -a -s "-screen 0 ${TRAILER_W}x${TRAILER_H}x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste=cliente 2>&1 | tee cliente.log | grep -E 'TRAILER|Exception|at com.avisnetwork|Crash' || true
+          # se ficar 5 minutos sem escrever nada, mostra onde cada thread parou e desiste
+          ( while sleep 20; do [ -f cliente.log ] && [ $(( $(date +%s) - $(stat -c %Y cliente.log) )) -gt 300 ] && { for p in $(pgrep -f 'autoteste=cliente|GameUserdev|bootstraplauncher'); do jstack $p | grep -A28 -E '"(main|Render thread|Server thread|Worker-Main-[0-9]+)"' | head -230; done; tail -20 cliente.log; pkill -f bootstraplauncher; pkill -f GameUserdev; break; }; done ) &
+          timeout 2700 xvfb-run -a -s "-screen 0 ${TRAILER_W}x${TRAILER_H}x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste=cliente 2>&1 | tee cliente.log | grep --line-buffered -E 'TRAILER|Exception|at com.avisnetwork|Crash' || true
           cat run/trailer/ffmpeg.log || true
           grep -q 'TRAILER FIM' cliente.log
       - name: Resultado
