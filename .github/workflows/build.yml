@@ -2,7 +2,7 @@ name: Build Mod
 
 on:
   push:
-    branches: [ "main", "master", "magias-novas", "grande-update" ]
+    branches: [ "main", "master", "magias-novas", "grande-update", "medida-antes" ]
   workflow_dispatch: {}
 
 permissions:
