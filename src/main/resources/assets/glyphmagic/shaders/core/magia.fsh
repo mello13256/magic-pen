@@ -8,47 +8,43 @@ uniform sampler2D Sampler1; // a vista do outro lado do portal
 
 float line(float d, float w) { return smoothstep(w, w * 0.25, abs(d)) + 0.35 * exp(-abs(d) * 26.0); }
 
-float poly(vec2 p, float n, float r) {
-    float a = atan(p.y, p.x), k = 2.0 * PI / n;
-    return cos(floor(0.5 + a / k) * k - a) * length(p) - r * cos(PI / n);
-}
-
 float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)); }
 
-float glyphs(vec2 p, float r0, float n, float t) { // letras inventadas em volta do anel
-    float a = atan(p.y, p.x) + t, k = 2.0 * PI / n;
-    float id = floor(a / k); float la = (fract(a / k) - 0.5) * k * r0;
-    vec2 q = vec2(la, length(p) - r0) / (k * r0 * 0.36);
-    float h = hash(id + FxSeed * 3.0), g = hash(id * 1.7 + 4.0 + FxSeed), d = 9.0;
-    vec2 A = vec2(-0.6, -0.8), B = vec2(0.6, 0.8);
-    d = min(d, seg(q, vec2(mix(-0.6, 0.0, h), -0.9), vec2(mix(0.6, 0.0, g), 0.9)));
+float glyph(float a, float r, float r0, float n) { // letras inventadas em volta do anel
+    float k = 2.0 * PI / n, id = floor(a / k);
+    vec2 q = vec2((fract(a / k) - 0.5) * k * r0, r - r0) / (k * r0 * 0.36);
+    float h = hash(id + FxSeed * 3.0), g = hash(id * 1.7 + 4.0 + FxSeed);
+    float d = seg(q, vec2(mix(-0.6, 0.0, h), -0.9), vec2(mix(0.6, 0.0, g), 0.9));
     if (h > 0.3) d = min(d, seg(q, vec2(-0.6, 0.9 * (g * 2.0 - 1.0)), vec2(0.6, 0.6 * (h - 0.5))));
-    if (g > 0.45) d = min(d, seg(q, A, vec2(0.6, -0.8)));
-    if (g < 0.5) d = min(d, seg(q, vec2(-0.6, 0.8), B));
+    d = min(d, g > 0.45 ? seg(q, vec2(-0.6, -0.8), vec2(0.6, -0.8)) : seg(q, vec2(-0.6, 0.8), vec2(0.6, 0.8)));
     return smoothstep(0.26, 0.08, d);
 }
 
-vec4 circle() {
+float poly(float a, float r, float k, float R) { // em polar: um angulo so serve para o desenho inteiro
+    return cos(a - floor(a / k + 0.5) * k) * r - R;
+}
+
+vec4 circle() { // tudo em polar: este desenho cobre o chao inteiro nas magias grandes
     vec2 p = uv; float r = length(p); float t = FxTime;
     if (r > 1.0) discard;
     float open = smoothstep(0.0, 0.22, FxAge); // desenha-se girando
     float ang = atan(p.y, p.x);
     float sweep = smoothstep(-0.1, 0.1, open * 1.15 - fract((ang + PI) / (2.0 * PI) + 0.25));
-    float w = 0.009, k = 0.0;
-    k += line(r - 0.96, w * 1.4) + line(r - 0.90, w * 0.6);
-    k += line(r - 0.72, w);
-    if (r > 0.72 && r < 0.90) k += glyphs(p, 0.81, 26.0, t * 0.22) * 0.9;
-    float n = max(3.0, FxP.x);
-    if (r > 0.3 && r < 0.73) k += line(poly(p * rot(t * 0.35), n, 0.71), w) + line(poly(p * rot(-t * 0.35 + PI / n), n, 0.71), w);
-    k += line(r - 0.36, w);
-    if (r < 0.37) k += line(poly(p * rot(-t * 0.8), n, 0.35), w * 0.8);
-    if (r > 0.1 && r < 0.37) k += glyphs(p, 0.27, 9.0, -t * 0.7) * 0.8;
-    if (r > 0.6 && r < 0.82) for (int i = 0; i < 8; i++) { // selos menores
-        float a = float(i) * 2.0 * PI / n + t * 0.35;
-        if (float(i) >= n) break;
-        vec2 c = p - vec2(cos(-a), sin(-a)) * 0.71;
-        float m = smoothstep(0.1, 0.095, length(c));
-        k = mix(k, line(length(c) - 0.085, w * 0.8) + smoothstep(0.03, 0.0, length(c)) * 1.2, m);
+    float w = 0.009, n = max(3.0, FxP.x), s = 2.0 * PI / n, in1 = cos(PI / n);
+    float k = line(r - 0.72, w);
+    if (r > 0.72) {
+        k += line(r - 0.96, w * 1.4) + line(r - 0.90, w * 0.6);
+        if (r < 0.90) k += glyph(ang + t * 0.22, r, 0.81, 26.0) * 0.9;
+    } else k += line(r - 0.36, w);
+    if (r > 0.3 && r < 0.73) k += line(poly(ang + t * 0.35, r, s, 0.71 * in1), w) + line(poly(ang - t * 0.35 + PI / n, r, s, 0.71 * in1), w);
+    if (r < 0.37) {
+        k += line(poly(ang - t * 0.8, r, s, 0.35 * in1), w * 0.8);
+        if (r > 0.1) k += glyph(ang - t * 0.7, r, 0.27, 9.0) * 0.8;
+    }
+    if (r > 0.6 && r < 0.82) { // selos menores: basta olhar o mais perto
+        float a = ang + t * 0.35; a -= floor(a / s + 0.5) * s;
+        float d = sqrt(max(0.0, r * r + 0.5041 - 1.42 * r * cos(a)));
+        k = mix(k, line(d - 0.085, w * 0.8) + smoothstep(0.03, 0.0, d) * 1.2, smoothstep(0.1, 0.095, d));
     }
     if (FxP.y > 0.5) { // relogio
         vec2 h1 = p * rot(t * 0.5), h2 = p * rot(t * 6.0);
@@ -101,6 +97,7 @@ vec4 slash() { // crescente: uv de -1 a 1, fio na borda de fora
     float y = uv.y; // 0 = fio, 1 = cauda
     float w = 0.05 + 0.95 * taper;
     float d = y / w;
+    if (d > 1.0) discard; // atras da cauda nao tem nada
     float edge = exp(-pow(d * 20.0, 2.0));
     float tail = smoothstep(1.0, 0.0, d) * step(0.0, y);
     float n = soft(vec3(x * 5.0, y * 2.0 - FxTime * 3.0, FxSeed));
