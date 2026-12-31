@@ -298,8 +298,8 @@ public final class AutoTest {
             boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "FH").contains(f.form);
             step(3, AutoTest::mobs);
             step(slow ? 150 : 75, () -> {
-               if (f.form.equals("VT")) {
-                  MOBS.forEach(m -> m.setNoAi(true)); // as pedras saem na mira 6 s depois: o alvo nao pode passear
+               if (List.of("VT", "VM", "RT").contains(f.form)) {
+                  MOBS.forEach(m -> m.setNoAi(true)); // linha fina ou tiro atrasado: o alvo nao pode passear
                }
 
                Cast c = cast(f.id);
