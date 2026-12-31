@@ -359,14 +359,14 @@ final class Trials {
       check.accept("degrau na saida do portal: sai em cima, nao dentro", () -> {
          ServerLevel l = me.get().serverLevel();
          BlockPos q = me.get().blockPosition().offset(6, 0, 6);
-         Vec3 at = Vec3.atBottomCenterOf(q), out = new Vec3(0.0, 0.0, 1.0);
+         Vec3 door = Vec3.atBottomCenterOf(q), ahead = new Vec3(0.0, 0.0, 1.0);
          for (int y = 0; y < 6; y++) {
             l.setBlockAndUpdate(q.south().above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
          }
 
-         double flat = com.avisnetwork.glyphmagic.world.PortalEntity.exit(l, at, out, 2).y;
+         double flat = com.avisnetwork.glyphmagic.world.PortalEntity.exit(l, door, ahead, 2).y;
          l.setBlockAndUpdate(q.south(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-         double step1 = com.avisnetwork.glyphmagic.world.PortalEntity.exit(l, at, out, 2).y;
+         double step1 = com.avisnetwork.glyphmagic.world.PortalEntity.exit(l, door, ahead, 2).y;
          l.setBlockAndUpdate(q.south(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
          return Math.abs(flat - q.getY()) < 0.1 && Math.abs(step1 - q.getY() - 1.0) < 0.1;
       });
