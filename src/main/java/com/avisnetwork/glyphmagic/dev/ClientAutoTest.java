@@ -282,7 +282,7 @@ public final class ClientAutoTest {
    private static void click(int button, int action) {
       try {
          Minecraft mc = Minecraft.getInstance();
-         java.lang.reflect.Method m = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
+         java.lang.reflect.Method m = java.util.Arrays.stream(net.minecraft.client.MouseHandler.class.getDeclaredMethods()).filter(x -> java.util.Arrays.equals(x.getParameterTypes(), new Class<?>[]{long.class, int.class, int.class, int.class})).findFirst().orElseThrow();
          m.setAccessible(true);
          m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, action, 0);
       } catch (ReflectiveOperationException e) {

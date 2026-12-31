@@ -132,7 +132,7 @@ jobs:
           printf 'version:3465\nkey_key.glyphmagic.draw:key.mouse.left\nkey_key.glyphmagic.wipe:key.keyboard.v\nlang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nguiScale:3\nrenderDistance:5\nsimulationDistance:5\nmaxFps:30\ntutorialStep:none\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nnarrator:0\n' > jogo/options.txt
           export RAPIDO=1 NOVO="$(grep -oE '\[vulkan[^]]*' <<< "$MSG" | head -1 | cut -d: -f2)"
           timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" python3 ferramentas/jogar.py jogo 1.20.1-47.4.10 -Dglyphmagic.autoteste=cliente > vulkan.log 2>&1 || true
-          grep -E 'AUTOTESTE|FOTO|Exception|Caused|at com.avisnetwork|at net.vulkanmod|Crash|hader|nao baixou' vulkan.log | head -400
+          grep -E 'AUTOTESTE|FOTO|hader|nao baixou|creenshot' vulkan.log | head -500; echo ======; grep -E -A14 'Exception|Caused|Crash' vulkan.log | head -400; ls -la jogo jogo/screenshots | head -60
           grep -q 'AUTOTESTE cliente FIM' vulkan.log || { echo FIM-DO-LOG; tail -80 vulkan.log; exit 1; }
       - name: Resultado
         if: always()
