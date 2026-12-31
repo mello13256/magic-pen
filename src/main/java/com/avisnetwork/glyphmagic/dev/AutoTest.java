@@ -382,9 +382,9 @@ public final class AutoTest {
       check("encostar no portal nao puxa mais", () -> !MOBS.get(0).isRemoved() && level.getEntities(com.avisnetwork.glyphmagic.world.Things.PORTAL.get(), e -> true).size() == 1);
       step(4, () -> {
          PortalEntity o = level.getEntities(com.avisnetwork.glyphmagic.world.Things.PORTAL.get(), e -> true).get(0);
-         Vec3 n = PortalEntity.facing(o.face()), ahead = o.position().add(n.scale(0.2));
+         Vec3 out = PortalEntity.facing(o.face()), ahead = o.position().add(out.scale(0.2));
          MOBS.get(0).moveTo(ahead.x, ahead.y, ahead.z, 0.0F, 0.0F);
-         MOBS.get(0).setDeltaMovement(n.scale(-0.9).add(0.0, 0.1, 0.0)); // agora sim, um empurrao para dentro
+         MOBS.get(0).setDeltaMovement(out.scale(-0.9).add(0.0, 0.1, 0.0)); // agora sim, um empurrao para dentro
       });
       boolean[] came = {false};
       for (int i = 0; i < 12; i++) {
