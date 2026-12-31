@@ -459,14 +459,23 @@ final class PortalView {
       Shade.up = u;
    }
 
+   /** A cor do horizonte de la, com a mesma conta que o jogo faz: nevoa do bioma, hora do dia e um pouco de ceu. */
    private static Vec3 sky(Scene s) {
-      Minecraft mc = Minecraft.getInstance();
-      if (s.dim.equals("minecraft:overworld")) {
-         double d = Mth.frac(mc.level.getDayTime() / 24000.0 - 0.25), t = (d * 2.0 + 0.5 - Math.cos(d * Math.PI) / 2.0) / 3.0;
-         return color(s.biome.value().getSkyColor()).scale(Mth.clamp(Math.cos(t * Math.PI * 2.0) * 2.0 + 0.5, 0.0, 1.0)).add(0.05, 0.05, 0.07);
+      if (s.dim.equals("minecraft:the_end")) {
+         return new Vec3(0.05, 0.03, 0.08);
       }
 
-      return s.dim.equals("minecraft:the_end") ? new Vec3(0.05, 0.03, 0.08) : color(s.biome.value().getFogColor());
+      Minecraft mc = Minecraft.getInstance();
+      boolean over = s.dim.equals("minecraft:overworld"), margin = s.dim.equals("glyphmagic:margem");
+      double d = Mth.frac((margin ? 13200.0 : over ? mc.level.getDayTime() : 18000.0) / 24000.0 - 0.25), t = (d * 2.0 + 0.5 - Math.cos(d * Math.PI) / 2.0) / 3.0;
+      double day = Mth.clamp(Math.cos(t * Math.PI * 2.0) * 2.0 + 0.5, 0.0, 1.0);
+      Vec3 fog = color(s.biome.value().getFogColor()), up = color(s.biome.value().getSkyColor()).scale(day);
+      if (over) {
+         fog = fog.multiply(day * 0.94 + 0.06, day * 0.94 + 0.06, day * 0.91 + 0.09);
+      }
+
+      double k = 1.0 - Math.pow(0.25 + 0.75 * mc.options.getEffectiveRenderDistance() / 32.0, 0.25);
+      return fog.lerp(up, k);
    }
 
    /**

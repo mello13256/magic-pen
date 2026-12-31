@@ -58,7 +58,7 @@ public final class Margin {
             double a = Math.PI * 2.0 * i / n + r;
             int x = from.getX() + (int)(Math.cos(a) * r), z = from.getZ() + (int)(Math.sin(a) * r);
             int y = height(l, x, z), y2 = height(l, x + 3, z + 3), y3 = height(l, x - 3, z - 3);
-            if (y > SEA + 8 && Math.abs(y - y2) < 4 && Math.abs(y - y3) < 4 && height(l, x, z + 1) == y && Math.abs(height(l, x, z + 2) - y) < 2 && height(l, x + 1, z) <= y + 1 && height(l, x - 1, z) <= y + 1) {
+            if (y > SEA + 8 && Math.abs(y - y2) < 4 && Math.abs(y - y3) < 4 && height(l, x, z + 1) == y && Math.abs(height(l, x, z + 2) - y) < 2 && height(l, x + 1, z) <= y + 1 && height(l, x - 1, z) <= y + 1 && ahead(l, x, z, y)) {
                return new BlockPos(x, y, z);
             }
          }
@@ -77,6 +77,17 @@ public final class Margin {
       }
 
       return new BlockPos(from.getX(), SEA + 25, from.getZ());
+   }
+
+   /** Quem atravessa chega andando: precisa de uns passos de chao pela frente. */
+   private static boolean ahead(ServerLevel l, int x, int z, int y) {
+      for (int i = 3; i <= 8; i++) {
+         if (Math.abs(height(l, x, z + i) - y) > 3) {
+            return false;
+         }
+      }
+
+      return true;
    }
 
    public static int height(ServerLevel l, int x, int z) {
