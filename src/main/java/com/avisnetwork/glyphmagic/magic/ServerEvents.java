@@ -35,6 +35,7 @@ public final class ServerEvents {
    public static void tick(TickEvent.ServerTickEvent e) {
       if (e.phase == TickEvent.Phase.END) {
          Magic.tick();
+         com.avisnetwork.glyphmagic.world.PortalEntity.tickOpening(e.getServer());
          Story.tick(e.getServer());
          com.avisnetwork.glyphmagic.story.Siege.tick(e.getServer());
       }
@@ -94,6 +95,7 @@ public final class ServerEvents {
    @SubscribeEvent
    public static void stopping(ServerStoppingEvent e) {
       Magic.clear();
+      com.avisnetwork.glyphmagic.world.PortalEntity.forget();
       com.avisnetwork.glyphmagic.story.Siege.clear();
    }
 

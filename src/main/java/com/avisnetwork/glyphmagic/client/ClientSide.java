@@ -68,7 +68,10 @@ public final class ClientSide {
 
       @SubscribeEvent
       public static void shaders(RegisterShadersEvent e) throws IOException {
-         e.registerShader(new ShaderInstance(e.getResourceProvider(), GlyphMagic.id("magia"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> Shade.shader = s);
+         for (int i = 0; i < Shade.FAMILIES.length; i++) {
+            int k = i;
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), GlyphMagic.id(Shade.FAMILIES[i]), DefaultVertexFormat.POSITION_TEX_COLOR), s -> Shade.SHADERS[k] = s);
+         }
       }
 
       @SubscribeEvent

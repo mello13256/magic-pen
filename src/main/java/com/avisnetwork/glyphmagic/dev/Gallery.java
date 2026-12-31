@@ -53,7 +53,7 @@ final class Gallery {
             server.accept(() -> {
                java.util.Arrays.fill(me.get().server.tickTimes, 0L);
                com.avisnetwork.glyphmagic.magic.Cast c = new com.avisnetwork.glyphmagic.magic.Cast(me.get(), f, me.get().getLookAngle(), 1.0);
-               c.strokes = List.of(new Vec3[]{new Vec3(-0.3, 0.25, 1), new Vec3(0.3, -0.2, 1)});
+               c.strokes = List.<Vec3[]>of(new Vec3[]{new Vec3(-0.3, 0.25, 1), new Vec3(0.3, -0.2, 1)});
                com.avisnetwork.glyphmagic.magic.Magic.cast(c);
             });
          });
@@ -436,7 +436,11 @@ final class Gallery {
          }));
          // ida e volta pela pena
          step.accept(12, arena);
-         step.accept(240, () -> server.accept(() -> Margin.open(me.get())));
+         step.accept(500, () -> server.accept(() -> {
+            long t = System.nanoTime();
+            Margin.open(me.get());
+            GlyphMagic.LOGGER.info("AUTOTESTE medida-abrir Margem {} ms", (System.nanoTime() - t) / 1000000L);
+         }));
          shot.accept("c_portal_margem");
          step.accept(60, () -> server.accept(() -> front(me.get(), 0.9, 0.0, 0.0F)));
          step.accept(20, () -> Peek.walk(true));
@@ -455,7 +459,7 @@ final class Gallery {
          step.accept(60, () -> GlyphMagic.LOGGER.info("AUTOTESTE travessias {}", java.util.Arrays.toString(Peek.passages())));
          step.accept(4, () -> server.accept(() -> GlyphMagic.LOGGER.info("AUTOTESTE {} atravessou para a Margem ({} em {})", Margin.is(me.get().level()) ? "ok    " : "FALHOU", me.get().level().dimension().location(), me.get().blockPosition())));
          shot.accept("c_chegada");
-         step.accept(120, () -> server.accept(() -> Margin.open(me.get())));
+         step.accept(240, () -> server.accept(() -> Margin.open(me.get())));
          step.accept(90, () -> server.accept(() -> front(me.get(), 0.9, 0.0, 0.0F)));
          step.accept(20, () -> Peek.walk(true));
          step.accept(16, () -> Peek.walk(false));

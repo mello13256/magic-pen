@@ -33,7 +33,8 @@ public final class Margin {
          net.minecraft.nbt.CompoundTag back = m.tale.getCompound("volta");
          ServerLevel over = p.server.overworld();
          Vec3 spawn = Vec3.atBottomCenterOf(p.getRespawnPosition() != null && p.getRespawnDimension() == Level.OVERWORLD ? p.getRespawnPosition() : over.getSharedSpawnPos());
-         return PortalEntity.open(p, back.isEmpty() ? PortalEntity.place("Mundo", Level.OVERWORLD, spawn, 0.0F) : back) != null;
+         PortalEntity.open(p, back.isEmpty() ? PortalEntity.place("Mundo", Level.OVERWORLD, spawn, 0.0F) : back);
+         return true;
       }
 
       ServerLevel l = p.server.getLevel(KEY);
@@ -44,24 +45,40 @@ public final class Margin {
 
       m.tale.put("volta", PortalEntity.place("De volta", p.level().dimension(), p.position(), p.getYRot() + 180.0F));
       net.minecraft.nbt.CompoundTag last = m.tale.getCompound("margem");
-      Vec3 at = last.isEmpty() ? Vec3.atBottomCenterOf(land(l, new BlockPos(p.getBlockX() / 4, 0, p.getBlockZ() / 4), 240)) : new Vec3(last.getDouble("x"), last.getDouble("y"), last.getDouble("z"));
+      Vec3 at = last.isEmpty() ? Vec3.atBottomCenterOf(guess(l, new BlockPos(p.getBlockX() / 4, 0, p.getBlockZ() / 4), 240)) : new Vec3(last.getDouble("x"), last.getDouble("y"), last.getDouble("z"));
       m.tale.put("margem", PortalEntity.place("A Margem", KEY, at, 0.0F));
       m.sync(p);
-      return PortalEntity.open(p, PortalEntity.place("A Margem", KEY, at, 0.0F)) != null;
+      net.minecraft.nbt.CompoundTag to = PortalEntity.place("A Margem", KEY, at, 0.0F);
+      to.putBoolean("novo", last.isEmpty());
+      PortalEntity.open(p, to);
+      return true;
+   }
+
+   private interface Ground {
+      int at(int x, int z);
+   }
+
+   /** So pela conta do relevo, sem gerar terreno nenhum: gerar para procurar travava o jogo por segundos. */
+   private static BlockPos guess(ServerLevel l, BlockPos from, int range) {
+      var g = l.getChunkSource().getGenerator();
+      var r = l.getChunkSource().randomState();
+      java.util.Map<Long, Integer> seen = new java.util.HashMap<>();
+      BlockPos p = search((x, z) -> seen.computeIfAbsent(net.minecraft.world.level.ChunkPos.asLong(x, z), k -> g.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, l, r)), from, range, 12);
+      return p != null ? p : new BlockPos(from.getX(), SEA + 25, from.getZ());
+   }
+
+   /** Com o terreno ja carregado, acerta o lugar previsto: sem arvore na cara nem degrau na saida. */
+   static Vec3 settle(ServerLevel l, Vec3 at) {
+      BlockPos p = BlockPos.containing(at);
+      BlockPos q = search((x, z) -> l.getChunkSource().getChunkNow(x >> 4, z >> 4) == null ? -99 : l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), p, 24, 3);
+      return Vec3.atBottomCenterOf(q != null ? q : land(l, p, 0));
    }
 
    /** Procura chao firme em espiral; se so tiver tinta, faz uma jangada de pedra. */
    public static BlockPos land(ServerLevel l, BlockPos from, int range) {
-      for (int r = 0; r <= range; r += 12) {
-         int n = r == 0 ? 1 : Math.max(6, r / 6);
-         for (int i = 0; i < n; i++) {
-            double a = Math.PI * 2.0 * i / n + r;
-            int x = from.getX() + (int)(Math.cos(a) * r), z = from.getZ() + (int)(Math.sin(a) * r);
-            int y = height(l, x, z), y2 = height(l, x + 3, z + 3), y3 = height(l, x - 3, z - 3);
-            if (y > SEA + 8 && Math.abs(y - y2) < 4 && Math.abs(y - y3) < 4 && height(l, x, z + 1) == y && Math.abs(height(l, x, z + 2) - y) < 2 && height(l, x + 1, z) <= y + 1 && height(l, x - 1, z) <= y + 1 && ahead(l, x, z, y)) {
-               return new BlockPos(x, y, z);
-            }
-         }
+      BlockPos found = search((x, z) -> height(l, x, z), from, range, 12);
+      if (found != null) {
+         return found;
       }
 
       BlockState s = Things.SHALE.get().defaultBlockState();
@@ -79,10 +96,26 @@ public final class Margin {
       return new BlockPos(from.getX(), SEA + 25, from.getZ());
    }
 
+   private static BlockPos search(Ground g, BlockPos from, int range, int step) {
+      for (int r = 0; r <= range; r += step) {
+         int n = r == 0 ? 1 : Math.max(6, r / 6);
+         for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2.0 * i / n + r;
+            int x = from.getX() + (int)(Math.cos(a) * r), z = from.getZ() + (int)(Math.sin(a) * r);
+            int y = g.at(x, z);
+            if (y > SEA + 8 && Math.abs(y - g.at(x + 3, z + 3)) < 4 && Math.abs(y - g.at(x - 3, z - 3)) < 4 && g.at(x, z + 1) == y && Math.abs(g.at(x, z + 2) - y) < 2 && g.at(x + 1, z) <= y + 1 && g.at(x - 1, z) <= y + 1 && ahead(g, x, z, y)) {
+               return new BlockPos(x, y, z);
+            }
+         }
+      }
+
+      return null;
+   }
+
    /** Quem atravessa chega andando: precisa de uns passos de chao pela frente. */
-   private static boolean ahead(ServerLevel l, int x, int z, int y) {
+   private static boolean ahead(Ground g, int x, int z, int y) {
       for (int i = 3; i <= 8; i++) {
-         if (Math.abs(height(l, x, z + i) - y) > 3) {
+         if (Math.abs(g.at(x, z + i) - y) > 3) {
             return false;
          }
       }

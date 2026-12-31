@@ -13,10 +13,10 @@
  ],
  "samplers": [
   {
-   "name": "Sampler0"
+   "name": "Sampler1"
   },
   {
-   "name": "Sampler1"
+   "name": "Sampler3"
   }
  ],
  "uniforms": [

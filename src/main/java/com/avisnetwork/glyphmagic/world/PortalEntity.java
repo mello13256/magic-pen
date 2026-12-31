@@ -275,8 +275,80 @@ public class PortalEntity extends Entity {
       }
    }
 
+   private record Opening(ServerPlayer who, CompoundTag to, ServerLevel from, long since) {
+   }
+
+   private static final java.util.Map<java.util.UUID, Opening> OPENING = new java.util.HashMap<>();
+
+   /** Espera o outro lado carregar em segundo plano e so entao abre: carregar na hora congelava o jogo. */
+   public static void tickOpening(net.minecraft.server.MinecraftServer s) {
+      if (OPENING.isEmpty()) {
+         return;
+      }
+
+      for (var e : new ArrayList<>(OPENING.entrySet())) {
+         Opening o = e.getValue();
+         ServerPlayer p = o.who;
+         ServerLevel there = s.getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(o.to.getString("dim"))));
+         if (p.isRemoved() || !p.isAlive() || there == null || p.level() != o.from) {
+            OPENING.remove(e.getKey());
+            continue;
+         }
+
+         long age = s.overworld().getGameTime() - o.since;
+         if (ready(there, o.to) || age > 900L) {
+            OPENING.remove(e.getKey());
+            now(p, there, o.to);
+            continue;
+         }
+
+         if (age % 100L == 99L) {
+            ticket(there, new Vec3(o.to.getDouble("x"), o.to.getDouble("y"), o.to.getDouble("z")));
+         }
+
+         if (age % 6L == 0L) {
+            Vec3 at = p.position().add(facing(p.getYRot()).scale(3.2)).add(0.0, 1.6, 0.0);
+            new Fx(FxMsg.BURST, at).size(0.2).p(4).color(0xE43FCB, 0xFFC0F4).life(14).send(p.serverLevel());
+            if (age % 30L == 0L) {
+               Fx.sound(p.serverLevel(), at, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.9, 0.6 + Math.min(1.0, age / 200.0));
+            }
+         }
+      }
+   }
+
+   public static void forget() {
+      OPENING.clear();
+   }
+
+   private static boolean ready(ServerLevel l, CompoundTag to) {
+      ChunkPos c = new ChunkPos(BlockPos.containing(to.getDouble("x"), 0.0, to.getDouble("z")));
+      for (int x = -2; x <= 2; x++) {
+         for (int z = -2; z <= 2; z++) {
+            if (l.getChunkSource().getChunkNow(c.x + x, c.z + z) == null) {
+               return false;
+            }
+         }
+      }
+
+      return true;
+   }
+
+   /** Abre ja se o outro lado estiver carregado; senao deixa carregando e abre sozinho quando der. */
    public static PortalEntity open(ServerPlayer p, CompoundTag to) {
       ServerLevel there = p.server.getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(to.getString("dim"))));
+      if (there != null && !ready(there, to)) {
+         dismiss(p, true);
+         ticket(there, new Vec3(to.getDouble("x"), to.getDouble("y"), to.getDouble("z")));
+         OPENING.put(p.getUUID(), new Opening(p, to.copy(), p.serverLevel(), p.server.overworld().getGameTime()));
+         Casting.say(p, "§dA passagem está se abrindo");
+         return null;
+      }
+
+      OPENING.remove(p.getUUID());
+      return now(p, there, to);
+   }
+
+   private static PortalEntity now(ServerPlayer p, ServerLevel there, CompoundTag to) {
       if (there == null) {
          Casting.say(p, "§cEsse lugar não existe mais");
          return null;
@@ -299,6 +371,11 @@ public class PortalEntity extends Entity {
       Vec3 dest = new Vec3(to.getDouble("x"), to.getDouble("y"), to.getDouble("z"));
       float yaw = Math.round(to.getFloat("yaw") / 90.0F) * 90.0F;
       load(there, dest);
+      if (Margin.is(there) && to.getBoolean("novo")) {
+         dest = Margin.settle(there, dest);
+         Mage.of(p).tale.put("margem", place("A Margem", Margin.KEY, dest, 0.0F));
+      }
+
       dest = safe(there, dest);
       PortalEntity a = Things.PORTAL.get().create(level), b = Things.PORTAL.get().create(there);
       float back = Math.round((p.getYRot() + 180.0F) / 15.0F) * 15.0F;
@@ -317,14 +394,19 @@ public class PortalEntity extends Entity {
       Vec3 mid = here.add(0.0, 1.6, 0.0);
       new Fx(FxMsg.SHOCK, mid).to(look).p(1).size(4.0).color(0xE43FCB, 0x5FE0B4).life(18).send(level);
       new Fx(FxMsg.BURST, mid).size(1.6).p(4).color(0xE43FCB, 0xFFC0F4).life(30).send(level);
+      Casting.say(p, "§dA passagem se abriu: atravesse");
       Fx.sound(level, mid, SoundEvents.END_PORTAL_SPAWN, 0.4, 1.7);
       Fx.sound(level, mid, SoundEvents.PORTAL_TRIGGER, 0.4, 1.5);
       return a;
    }
 
+   private static void ticket(ServerLevel l, Vec3 at) {
+      l.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(BlockPos.containing(at)), 3, BlockPos.containing(at));
+   }
+
    private static void load(ServerLevel l, Vec3 at) {
       ChunkPos c = new ChunkPos(BlockPos.containing(at));
-      l.getChunkSource().addRegionTicket(TicketType.PORTAL, c, 3, BlockPos.containing(at));
+      ticket(l, at);
       l.getChunk(c.x, c.z);
    }
 

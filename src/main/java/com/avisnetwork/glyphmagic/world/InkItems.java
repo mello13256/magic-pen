@@ -105,7 +105,6 @@ public final class InkItems {
 
             p.getCooldowns().addCooldown(this, 100);
             s.hurtAndBreak(1, p, q -> q.broadcastBreakEvent(h));
-            Casting.say(sp, "§d" + (Margin.is(l) ? "De volta" : "A página se abriu: atravesse"));
          }
 
          return InteractionResultHolder.sidedSuccess(s, l.isClientSide);

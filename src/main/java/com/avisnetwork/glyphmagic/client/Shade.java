@@ -27,7 +27,11 @@ public final class Shade {
       return style == 10 ? METAL : style == 11 ? BLOOD : style > 5 || style < 0 ? ARCANE : style;
    }
 
-   static ShaderInstance shader;
+   /** Um programa por familia: o que aparece aos milhares fica curto e nao paga pelo buraco negro. */
+   static final String[] FAMILIES = {"magia", "esfera", "poeira", "lente"};
+   static final ShaderInstance[] SHADERS = new ShaderInstance[FAMILIES.length];
+   private static ShaderInstance shader;
+   private static net.minecraft.client.renderer.texture.DynamicTexture noise;
    private static BufferBuilder buf;
    private static int mode;
    private static Matrix4f mat = new Matrix4f();
@@ -40,13 +44,54 @@ public final class Shade {
    }
 
    static boolean ready() {
-      return shader != null;
+      for (ShaderInstance s : SHADERS) {
+         if (s == null) {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
+   private static ShaderInstance family(int mode) {
+      return SHADERS[switch (mode) {
+         case FIRE, ICE, BOLT_ORB, SHADOW, ARCANE, LIGHT, SUN, METAL, BLOOD -> 1;
+         case SMOKE, DOT, FLAKE -> 2;
+         case HOLE, SHOCK -> 3;
+         default -> 0;
+      }];
+   }
+
+   /** Tabela de ruido: o verde repete o vermelho deslocado, e uma consulta so entrega duas fatias do ruido 3D. */
+   private static int noise() {
+      if (noise == null) {
+         java.util.Random r = new java.util.Random(5);
+         int[] v = new int[65536];
+         for (int i = 0; i < v.length; i++) {
+            v[i] = r.nextInt(256);
+         }
+
+         com.mojang.blaze3d.platform.NativeImage im = new com.mojang.blaze3d.platform.NativeImage(256, 256, false);
+         for (int y = 0; y < 256; y++) {
+            for (int x = 0; x < 256; x++) {
+               im.setPixelRGBA(x, y, 0xFF000000 | v[(y + 111 & 255) * 256 + (x + 37 & 255)] << 8 | v[y * 256 + x]);
+            }
+         }
+
+         noise = new net.minecraft.client.renderer.texture.DynamicTexture(im);
+         noise.bind();
+         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
+         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
+      }
+
+      return noise.getId();
    }
 
    static void on() {
       RenderSystem.enableBlend();
       RenderSystem.disableCull();
-      RenderSystem.setShader(() -> shader);
       RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
    }
 
@@ -67,6 +112,8 @@ public final class Shade {
 
    static void begin(int mode, double time, double seed, double age, double fade, int c1, int c2, double p0, double p1, double p2, double p3) {
       Shade.mode = mode;
+      shader = family(mode);
+      RenderSystem.setShaderTexture(3, noise());
       f("FxMode", mode);
       f("FxTime", (float)time);
       f("FxSeed", (float)seed);
@@ -87,7 +134,8 @@ public final class Shade {
    }
 
    static void end() {
-      RenderSystem.setShader(() -> shader);
+      ShaderInstance now = shader;
+      RenderSystem.setShader(() -> now);
       Meter.draw();
       BufferUploader.drawWithShader(buf.end());
       Meter.drawn(mode);
