@@ -370,6 +370,22 @@ final class Trials {
          l.setBlockAndUpdate(q.south(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
          return Math.abs(flat - q.getY()) < 0.1 && Math.abs(step1 - q.getY() - 1.0) < 0.1;
       });
+      check.accept("a conta do portal: ida e volta da no mesmo ponto, dos dois lados", () -> {
+         ServerLevel l = me.get().serverLevel();
+         boolean ok = true;
+         for (float[] w : new float[][]{{0, 0}, {90, 180}, {195, 270}, {330, 90}}) {
+            var a = Things.PORTAL.get().create(l);
+            var b = Things.PORTAL.get().create(l);
+            a.testing(new Vec3(10.0, 64.0, 5.0), w[0], new Vec3(-200.5, 80.0, 33.5), w[1]);
+            b.testing(new Vec3(-200.5, 80.0, 33.5), w[1], new Vec3(10.0, 64.0, 5.0), w[0]);
+            for (double d : new double[]{0.4, -0.4, 0.01}) {
+               Vec3 n = com.avisnetwork.glyphmagic.world.PortalEntity.facing(w[0]), x = a.position().add(n.scale(d)).add(n.z * 0.7, 0.5, -n.x * 0.7);
+               ok &= b.map(a.map(x)).distanceTo(x) < 1.0E-4 && Math.abs(b.side(a.map(x)) + d) < 1.0E-4 && a.within(x, 0.0) && b.within(a.map(x), 0.0);
+            }
+         }
+
+         return ok;
+      });
       step.at(1, () -> {
          ServerPlayer p = me.get();
          p.getInventory().clearContent();

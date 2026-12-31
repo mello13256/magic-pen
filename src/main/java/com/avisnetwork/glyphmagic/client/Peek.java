@@ -28,6 +28,15 @@ public final class Peek {
       }
    }
 
+   public static void walk(boolean on) {
+      Minecraft.getInstance().options.keyUp.setDown(on);
+   }
+
+   /** Travessias feitas e quadros sem mundo. */
+   public static int[] passages() {
+      return new int[]{Passage.count, Passage.blank, Passage.active() ? 1 : 0};
+   }
+
    public static void third(boolean on) {
       Minecraft.getInstance().options.setCameraType(on ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
    }

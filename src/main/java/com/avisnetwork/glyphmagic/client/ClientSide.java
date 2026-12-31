@@ -158,6 +158,7 @@ public final class ClientSide {
          if (mc.level == null) {
             Fxs.clear();
             PortalView.clear();
+            Passage.stop();
             Mine.lasso = false;
             return;
          }
@@ -166,6 +167,7 @@ public final class ClientSide {
             return;
          }
 
+         Passage.tick();
          Fxs.tick();
          Fxs.held(mc.level);
          if (DRAW.getKey().getType() == InputConstants.Type.MOUSE && DRAW.getKey().getValue() < 2) { // o esquerdo risca e o direito guarda: nao podem ser a tecla de desenhar
@@ -236,13 +238,37 @@ public final class ClientSide {
 
       @SubscribeEvent
       public static void frame(TickEvent.RenderTickEvent e) {
-         if (e.phase == TickEvent.Phase.START && Minecraft.getInstance().player != null) {
-            Draw.sample(e.renderTickTime);
+         if (e.phase == TickEvent.Phase.START) {
+            Passage.start();
+            if (Minecraft.getInstance().player != null) {
+               Draw.sample(e.renderTickTime);
+            }
+         } else {
+            Passage.finish();
+         }
+      }
+
+      /** Atravessar o portal nao tem tela de carregamento. */
+      @SubscribeEvent(priority = EventPriority.HIGHEST)
+      public static void loading(net.minecraftforge.client.event.ScreenEvent.Opening e) {
+         if (Passage.blocks(e.getNewScreen())) {
+            e.setCanceled(true);
+         }
+      }
+
+      @SubscribeEvent
+      public static void body(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
+         if (Minecraft.getInstance().level != null && Passage.behind(e.getEntity(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), e.getPartialTick())) {
+            e.setCanceled(true);
          }
       }
 
       @SubscribeEvent
       public static void world(RenderLevelStageEvent e) {
+         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            Passage.veil(e.getPoseStack(), e.getCamera().getPosition(), e.getPartialTick());
+         }
+
          if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
             // Nesta hora o jogo ja girou a camera na matriz dele; a nossa vem completa na pilha.
             com.mojang.blaze3d.vertex.PoseStack mv = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
@@ -271,6 +297,7 @@ public final class ClientSide {
       public static void leave(ClientPlayerNetworkEvent.LoggingOut e) {
          Fxs.clear();
          PortalView.clear();
+         Passage.stop();
          Mine.lasso = false;
          Mine.banned = 0;
       }

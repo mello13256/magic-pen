@@ -374,9 +374,17 @@ public final class AutoTest {
       step(240, () -> PortalEntity.open(caster, PortalEntity.place("Nether", Level.NETHER, new Vec3(20.5, 70, 20.5), 0.0F)));
       step(1, () -> {
          Mob m = EntityType.PIG.create(level);
-         m.moveTo(0.5, floor, 3.4, 0.0F, 0.0F); // dentro da boca do portal: nao depende de o porco resolver andar
+         m.moveTo(0.5, floor, 3.4, 0.0F, 0.0F); // a um passo do plano, do lado de ca
+         m.setNoAi(false);
          level.addFreshEntity(m);
          MOBS.add(m);
+      });
+      check("encostar no portal nao puxa mais", () -> !MOBS.get(0).isRemoved() && level.getEntities(com.avisnetwork.glyphmagic.world.Things.PORTAL.get(), e -> true).size() == 1);
+      step(4, () -> {
+         PortalEntity o = level.getEntities(com.avisnetwork.glyphmagic.world.Things.PORTAL.get(), e -> true).get(0);
+         Vec3 n = PortalEntity.facing(o.face()), ahead = o.position().add(n.scale(0.2));
+         MOBS.get(0).moveTo(ahead.x, ahead.y, ahead.z, 0.0F, 0.0F);
+         MOBS.get(0).setDeltaMovement(n.scale(-0.9).add(0.0, 0.1, 0.0)); // agora sim, um empurrao para dentro
       });
       boolean[] came = {false};
       for (int i = 0; i < 12; i++) {
