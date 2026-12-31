@@ -43,6 +43,8 @@ final class Passage {
    private static float yaw, pitch;
    private static boolean sprint;
    private static long since;
+   /** Tiques desde a travessia: numa travada eles param junto com o jogo. */
+   private static int ticks;
    private static boolean landed, ready;
    /** Tempo contado so em quadros desenhados: num engasgo o relogio anda, mas ninguem viu nada. */
    private static double waited, faded;
@@ -70,6 +72,7 @@ final class Passage {
       landed = ready = false;
       waited = faded = 0.0;
       lastFrame = 0L;
+      ticks = 0;
    }
 
    private static String here() {
@@ -86,6 +89,7 @@ final class Passage {
       }
 
       long now = System.currentTimeMillis();
+      ticks++;
       if (door != null) {
          if (here().equals(dim)) {
             door = null;
@@ -98,7 +102,7 @@ final class Passage {
             pitch = p.getXRot();
             motion = door.turned(p.getDeltaMovement());
             sprint = p.isSprinting();
-            if (now - since > 6000) {
+            if (ticks > 200) {
                stop();
             }
 
@@ -124,7 +128,7 @@ final class Passage {
             arrive(mc, p, now);
          }
 
-         if (now - since > 20000) {
+         if (ticks > 400) {
             why = "demorou demais";
             stop();
          }
