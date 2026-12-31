@@ -28,6 +28,28 @@ public final class Peek {
       }
    }
 
+   /** Risca no ar uma runa do Selo, como se fosse a mira. */
+   public static void stroke(double[] p) {
+      Draw.Mark m = new Draw.Mark();
+      Minecraft mc = Minecraft.getInstance();
+      net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition();
+      for (int i = 0; i + 3 < p.length; i += 2) {
+         for (int k = 0; k < 10; k++) {
+            double x = p[i] + (p[i + 2] - p[i]) * k / 10.0, y = p[i + 1] + (p[i + 3] - p[i + 1]) * k / 10.0;
+            m.flat.add(new double[]{x * 24, y * 24});
+            m.world.add(eye.add(net.minecraft.world.phys.Vec3.directionFromRotation((float)(y * 24 - 12), (float)(mc.player.getYRot() + x * 24 - 12)).scale(2.4)));
+         }
+      }
+
+      m.done = true;
+      Draw.MARKS.add(m);
+      Draw.read(m);
+   }
+
+   public static void lore(int story) {
+      LorePages.show(story, 0);
+   }
+
    public static void walk(boolean on) {
       Minecraft.getInstance().options.keyUp.setDown(on);
    }

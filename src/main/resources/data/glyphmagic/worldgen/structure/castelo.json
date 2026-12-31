@@ -1,0 +1,14 @@
+{
+ "type": "glyphmagic:gigante",
+ "biomes": "#glyphmagic:masmorra_chao",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none",
+ "molde": "glyphmagic:castelo",
+ "lugar": "chao",
+ "origem": [
+  50,
+  4,
+  50
+ ]
+}

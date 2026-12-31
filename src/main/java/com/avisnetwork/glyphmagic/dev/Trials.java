@@ -426,18 +426,50 @@ final class Trials {
       check.accept("tabelas de saque e conquistas existem", () -> {
          var d = me.get().server.getLootData();
          int bad = 0;
-         for (String s : List.of("chests/aldeia", "chests/ferraria", "chests/cripta", "chests/observatorio", "chests/margem", "chests/biblioteca", "blocks/runita_minerio", "blocks/mesa_gravacao", "entities/borrao", "entities/copista")) {
+         for (String s : List.of("chests/aldeia", "chests/ferraria", "chests/cripta", "chests/observatorio", "chests/margem", "chests/biblioteca", "blocks/runita_minerio", "blocks/mesa_gravacao", "entities/borrao", "entities/copista", "chests/masmorra", "chests/galeao", "chests/despensa", "chests/chave_caldeira", "chests/chave_fundo", "chests/chave_zenite", "chests/catedral", "chests/castelo", "blocks/escoria_veio", "blocks/nacar_veio", "blocks/alabastro_veio", "entities/sentinela", "entities/fagulha")) {
             if (d.getLootTable(GlyphMagic.id(s)) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
                GlyphMagic.LOGGER.info("AUTOTESTE saque vazio {}", s);
                bad++;
             }
          }
 
-         for (String s : List.of("gravura", "feroz", "quebrou", "brasa", "cripta", "selos", "dez_reliquias", "margem", "ancora", "soltar", "tomar", "escriba", "revisor", "fim", "contratos")) {
+         for (String s : List.of("gravura", "feroz", "quebrou", "brasa", "cripta", "selos", "dez_reliquias", "margem", "ancora", "soltar", "tomar", "escriba", "revisor", "fim", "contratos", "morvane", "nacar", "serafel", "rei", "selo", "frase")) {
             if (me.get().server.getAdvancements().getAdvancement(GlyphMagic.id(s)) == null) {
                GlyphMagic.LOGGER.info("AUTOTESTE conquista ausente {}", s);
                bad++;
             }
+         }
+
+         return bad == 0;
+      });
+      check.accept("cronicas: doze, com texto, e abrem na ordem", () -> {
+         var l = com.avisnetwork.glyphmagic.core.Lore.ALL;
+         return l.size() == 12 && l.stream().allMatch(t -> !t.pages().isEmpty() && t.pages().stream().allMatch(s -> s.length() > 60)) && l.stream().allMatch(t -> com.avisnetwork.glyphmagic.core.Lore.open(t, Tale.END, 15)) && l.stream().filter(t -> com.avisnetwork.glyphmagic.core.Lore.open(t, 0, 0)).count() == 2;
+      });
+      step.at(4, () -> {
+         Mage m = Mage.of(me.get());
+         m.story = true;
+         m.chapter = Tale.EDITOR;
+         m.tale.remove("titas");
+         call("chapter", me.get(), Tale.FORT);
+      });
+      check.accept("depois do Revisor a historia continua", () -> chapter(me) == Tale.FORT);
+      step.at(2, () -> {
+         Mage.of(me.get()).tale.putInt("titas", 0b0110);
+         call("sealed", me.get(), 0);
+      });
+      check.accept("chefe ja vencido nao se repete", () -> chapter(me) == Tale.KING);
+      step.at(2, () -> call("sealed", me.get(), 3));
+      check.accept("falta vestir o Selo", () -> chapter(me) == Tale.WEAR);
+      step.at(2, () -> Story.worn(me.get()));
+      check.accept("historia termina", () -> chapter(me) == Tale.END && Tale.goal(Tale.END).equals("História concluída"));
+      check.accept("arenas e masmorras existem inteiras", () -> {
+         int bad = 0;
+         for (String s : List.of("fortaleza", "galeao", "nau", "catedral", "castelo", "arena_caldeira", "arena_fundo", "arena_zenite")) {
+            var t = me.get().serverLevel().getStructureManager().getOrCreate(GlyphMagic.id(s));
+            boolean ok = t.getSize().getX() > 30 && t.filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), net.minecraft.world.level.block.Blocks.CAVE_AIR).isEmpty();
+            GlyphMagic.LOGGER.info("AUTOTESTE molde {} {}", s, t.getSize());
+            bad += ok ? 0 : 1;
          }
 
          return bad == 0;

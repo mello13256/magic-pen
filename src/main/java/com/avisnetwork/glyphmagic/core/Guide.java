@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * O guia do tomo: so texto e nomes, para o servidor de testes tambem poder conferir.
  * O campo art diz o que desenhar em cima do texto: "r:" receitas (alternando), "m:" criatura, "i:" fila de itens,
- * "t:" teclas da gravacao, "o:" runas contrarias.
+ * "t:" teclas da gravacao, "o:" runas contrarias, "s:" as duas runas do Selo.
  */
 public final class Guide {
    public record Page(String title, String art, String text) {
@@ -33,8 +33,8 @@ public final class Guide {
 
    public static final List<Topic> ALL = List.of(
       t("Por onde ir", "spell_tome",
-         p("O caminho", "", "1. Treine as dez runas e teste misturas.\n\n2. Com picareta de ferro, desça atrás de Runita.\n\n3. Faça a Mesa de Gravação e prenda um feitiço na sua arma.\n\n4. Vença guardiões nos santuários e junte relíquias.\n\n5. Faça a Pena da Margem e atravesse.\n\n6. Traga Estelita e Nulita de lá.\n\nA história passa por tudo isso e aponta o caminho."),
-         p("O tomo", "r:spell_tome", "Perdeu o livro? Faça outro.\n\nA tecla do tomo abre estas páginas mesmo sem ele no inventário.")),
+         p("O caminho", "", "1. Treine as dez runas e teste misturas.\n\n2. Com picareta de ferro, desça atrás de Runita.\n\n3. Faça a Mesa de Gravação e prenda um feitiço na sua arma.\n\n4. Vença guardiões nos santuários e junte relíquias.\n\n5. Faça a Pena da Margem e atravesse.\n\n6. Traga Estelita e Nulita de lá.\n\n7. Encare as masmorras, os três selos e o Rei.\n\nA história passa por tudo isso e aponta o caminho."),
+         p("O grimório", "r:spell_tome", "Perdeu o livro? Faça outro.\n\nA tecla do grimório abre estas páginas mesmo sem ele no inventário.")),
       t("Mana", "frasco_tinta",
          p("De onde vem", "", "Você começa com 120 de mana, e ela volta sozinha.\n\nVariar as magias sobe o medidor de estilo, e estilo devolve mana mais rápido.\n\nCapítulos da história, armaduras de Runita, Estelita e Nulita e a Relíquia Arcana aumentam o máximo.\n\nLança de Sangue e Pacto de Sangue não gastam mana: cobram corações."),
          p("Frasco de Tinta", "r:frasco_tinta,frasco_tinta_baga", "Beba para recuperar 60 de mana na hora.\n\nO saco de tinta pode ser trocado por bagas brilhantes.")),
@@ -84,12 +84,49 @@ public final class Guide {
       t("Lugares", "lampada_runica",
          p("No mundo normal", "", "Santuários: um para cada runa.\n\nAldeia apagada: tem a Brasa Viva para defender.\n\nCripta: pedestais com runas. Olhe para cada um e conjure uma magia que tenha a runa dele. Uma fusão acende dois. Eles apagam em 45 segundos.\n\nObservatório: baús lá no alto.\n\nFerraria: Mesa de Gravação pronta e armas já gravadas."),
          p("Na Margem", "", "Farol de cabeça para baixo: tem uma âncora, com guardas.\n\nCela: onde Nulo está preso.\n\nEscritório: o altar do Escriba.\n\nBiblioteca: o altar do Revisor e os melhores baús.\n\nRuína: um arco quebrado com baú.\n\nNinho: Traças sem parar, e um baú no fundo.")),
+      t("Masmorras", "carta",
+         p("As cinco", "i:chave_caldeira,chave_fundo,chave_zenite,carta", "Fortaleza: em terra plana. Quatro andares, pátio com lava e uma câmara embaixo.\n\nGaleão: em mar fundo.\n\nNau voadora: no céu, acima da altura 160.\n\nCatedral suspensa: uma ilha no céu, com o melhor baú de todos no altar.\n\nCastelo do Rei: em terra plana. O trono espera no fundo.\n\nSó nascem em terreno que ninguém visitou antes da versão 6."),
+         p("Carta das Masmorras", "r:carta", "Botão direito aponta a masmorra mais próxima e diz a distância, o lado e a altura.\n\nAgachar + botão direito troca o destino."),
+         p("Como subir ao céu", "r:tonico_passo", "Blocos sempre funcionam. Magias de Vento e as asas também.\n\nA Fisga puxa você até qualquer parede a 30 blocos.\n\nO Tônico do Passo Leve pula alto e cai devagar. Leve um para descer."),
+         p("Quem mora lá", "m:sentinela", "Sentinela: de tempos em tempos ela fecha a guarda e quase não sente golpes pela frente. Espere, ou bata pelas costas.")),
+      t("Os três selos", "chave_caldeira",
+         p("A porta", "i:porta_selo,fragmento_caldeira,fragmento_fundo,fragmento_zenite", "Fortaleza, galeão e nau têm uma porta de selo e um baú com a chave dela.\n\nToque na porta com a chave: abre uma passagem para um mundo com uma arena no meio. A porta de lá traz você de volta.\n\nToque no altar da arena para acordar o chefe. Cada um deixa um fragmento do Selo."),
+         p("Caldeira", "m:fagulha", "Colinas de escória e um mar de lava. As Fagulhas pulam em você e estouram quando morrem: afaste-se.\n\nTem veios de Escória Viva."),
+         p("Fundo", "m:lanterna", "O leito de um mar que não existe mais. As Lanternas são lentas, mas o choque delas prende.\n\nTem veios de Nácar Negro."),
+         p("Zênite", "m:estilhaco", "Ilhas claras no alto. Quem cai volta para a chegada, com um susto.\n\nO Estilhaço para, mira e se joga: saia do lugar quando ele tocar o sininho.\n\nTem veios de Vidro do Zênite.")),
+      t("Chefes", "altar_selo",
+         p("Regra geral", "", "Todo golpe avisa antes: um círculo no chão, uma linha de luz ou uma pose.\n\nDepois de quatro golpes o chefe cansa e fica aberto uns segundos. Aberto, ele sente mais que o dobro.\n\nA runa fraca dele, repetida, abre a guarda antes da hora.\n\nCírculo no chão estoura, onda rasteira se pula, e chefe nenhum cai com um golpe só."),
+         p("Morvane", "m:morvane", "Runa fraca: Gelo.\n\nO pisão manda ondas: pule. O sopro varre: corra para o lado de onde ele começou.\n\nDeixa o Malho."),
+         p("Nácar", "m:nacar", "Runa fraca: Raio.\n\nO corpo também machuca. Quando a isca brilhar, agache e afaste-se. Se ela mergulhar, não pare de andar.\n\nDeixa a Fisga."),
+         p("Serafel", "m:serafel", "Runa fraca: Sombra.\n\nQuando o chão ficar colorido, corra para a cor que aparecer no aviso.\n\nDeixa o Arco."),
+         p("Rei Azinhavre", "m:rei", "Runa fraca: Luz.\n\nPede os três fragmentos no trono do castelo. Ele devolve a sua última magia e aparece nas suas costas.\n\nQuando surgir uma coluna branca, entre nela.\n\nDeixa o Selo de Verdete.")),
+      t("Selo de Verdete", "selo",
+         p("Vestir", "i:selo", "Botão direito com o amuleto: a armadura se monta em você.\n\nMagias 40% mais fortes, 35% mais mana, mais vida, defesa e passo. Suas magias ficam verdes, menos as que não podem: gelo, pedra e buraco negro só ganham um detalhe.\n\nSua armadura comum continua valendo por baixo."),
+         p("Tirar", "s:", "Morrer não tira. Jogar fora não tira. Só um desenho no ar, com a armadura vestida.\n\nCoroa: tira ou põe o elmo.\n\nLaço: tira tudo, e o amuleto volta para a mão."),
+         p("A maldição", "", "O amuleto tem dono. Se cair, ele volta voando, atravessando parede, e quanto mais longe, mais rápido. De muito longe ele passa do som.\n\nMas se outra pessoa pegar, ele é dela. Aí é com ela que ele volta.")),
+      t("Itens míticos", "malho",
+         p("Quatro palavras", "i:malho,fisga,arco,ampulheta", "Cada item escreve uma palavra no inimigo: Brasa, Maré, Vidro e Tempo.\n\nDuas palavras diferentes no mesmo alvo explodem. Três explodem mais. As quatro formam a frase inteira.\n\nCom os quatro no inventário, as palavras duram quase o dobro, os itens descansam mais rápido e cada explosão devolve mana."),
+         p("O que cada um faz", "i:malho,fisga,arco,ampulheta", "Malho: salta e afunda o chão.\n\nFisga: puxa o inimigo, ou puxa você até a parede.\n\nArco: não gasta flecha. Carga cheia solta cacos que procuram outros alvos.\n\nAmpulheta: para o tempo em volta, escreve em todos e deixa os outros três prontos de novo. Fica no altar da catedral.")),
+      t("Verdete e tônicos", "verdete_lingote",
+         p("Lingote de Verdete", "r:verdete_lingote", "Junta um material de cada selo com Nulita e cobre.\n\nÉ o melhor material para gravar feitiços, acima da Nulita."),
+         p("Tônicos", "r:tonico_mana,tonico_pedra,tonico_eco,tonico_passo", "Mana: enche tudo e regenera.\nPedra: resistência e vida extra.\nEco: magias de graça por 15 segundos.\nPasso Leve: corre, pula e cai devagar."),
+         p("Sino do Retorno", "r:sino_retorno", "Abre uma passagem para a sua cama, de qualquer mundo. Descansa 30 segundos entre um toque e outro.")),
       t("Invasões", "brasa_viva",
          p("Rasgos", "", "De noite, a céu aberto, o ar pode rasgar perto de você. Vença as ondas e ele fecha e paga.\n\nSó começa depois que você já conjurou doze magias diferentes. Dá para desligar no arquivo de configuração do mod."),
          p("Brasa e âncora", "i:brasa_viva,ancora", "Brasa Viva: toque nela para começar. São quatro ondas, e nenhum inimigo pode ficar encostado nela.\n\nÂncora: tocar chama duas ondas, sempre com Copistas. Vença e ela se quebra.")),
       t("Contratos", "minecraft:paper",
          p("Serviço rápido", "", "Na aba História, com ou sem história começada, o Velino oferece tarefas: conjurar com uma runa, vencer inimigos com magia, gravar um item, fechar um rasgo.\n\nCada um paga de 2 a 4 Runitas e uma esfera.\n\nA cada três, vem um Lacre. A cada cinco, dois diamantes, ou dois lingotes de Estelita depois que você atravessar na história.\n\nNão gostou? Clique em Trocar."))
    );
+
+   private static int topic(String name) {
+      for (int i = 0; i < ALL.size(); i++) {
+         if (ALL.get(i).name().equals(name)) {
+            return i;
+         }
+      }
+
+      return -1;
+   }
 
    /** O assunto que explica um item do mod, ou -1. */
    public static int about(String item) {
@@ -99,6 +136,12 @@ public final class Guide {
          : item.equals("pena_margem") ? QUILL
          : item.equals("estelita_bruta") || item.equals("estelita_lingote") ? ESTELITA
          : item.equals("nulita_fragmento") || item.equals("nulita_lingote") ? NULITA
+         : item.equals("carta") || item.startsWith("chave_") ? topic("Masmorras")
+         : item.startsWith("fragmento_") || item.equals("porta_selo") ? topic("Os três selos")
+         : item.equals("altar_selo") ? topic("Chefes")
+         : item.equals("selo") ? topic("Selo de Verdete")
+         : item.equals("malho") || item.equals("fisga") || item.equals("arco") || item.equals("ampulheta") ? topic("Itens míticos")
+         : item.startsWith("tonico_") || item.startsWith("verdete") || item.equals("sino_retorno") || item.equals("escoria_viva") || item.equals("nacar_negro") || item.equals("vidro_zenite") ? topic("Verdete e tônicos")
          : item.startsWith("estelita_") || item.startsWith("nulita_") || item.startsWith("runita_") ? 12
          : -1;
    }

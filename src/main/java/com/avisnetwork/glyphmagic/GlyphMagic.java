@@ -20,6 +20,7 @@ public final class GlyphMagic {
    public GlyphMagic() {
       IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
       Things.register(bus);
+      com.avisnetwork.glyphmagic.world.Giant.register(bus);
       ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC, "glyphmagic.toml");
       bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(Net::register));
    }

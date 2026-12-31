@@ -597,7 +597,8 @@ public final class Story {
       }
 
       String name = names.get(p.getRandom().nextInt(names.size()));
-      if (best == null || flat(best, from) > 620.0) {
+      boolean giant = List.of(com.avisnetwork.glyphmagic.world.InkItems.Chart.PLACES).contains(place);
+      if (!giant && (best == null || flat(best, from) > 620.0)) {
          BlockPos at = build(l, from, name, Margin.is(l) ? 60 : 150, Margin.is(l) ? 190 : 230);
          best = at == null ? best : at;
       }

@@ -1,0 +1,14 @@
+{
+ "type": "glyphmagic:gigante",
+ "biomes": "#glyphmagic:masmorra_chao",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none",
+ "molde": "glyphmagic:fortaleza",
+ "lugar": "chao",
+ "origem": [
+  42,
+  22,
+  42
+ ]
+}

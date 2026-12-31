@@ -211,7 +211,7 @@ public final class InkItems {
             }
 
             p.getCooldowns().addCooldown(this, 40);
-            net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.locate(sp.serverLevel(), p.blockPosition(), PLACES[k], 60);
+            net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.locate(sp.serverLevel(), p.blockPosition(), PLACES[k], 24);
             if (at == null) {
                Casting.say(sp, "§7Nenhum lugar desses por aqui: ande para longe e tente de novo");
                return InteractionResultHolder.consume(s);

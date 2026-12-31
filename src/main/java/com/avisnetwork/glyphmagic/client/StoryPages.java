@@ -87,6 +87,10 @@ final class StoryPages {
          t.button(x, t.bottom() - 16, w, "Ver no guia", 0xE8A24A, () -> t.flipTo(-1, () -> TomeScreen.guide(c == Tale.MINE ? Guide.RUNITA : c == Tale.ENGRAVE ? Guide.TABLE : Guide.QUILL, 0)));
       }
 
+      if (c >= Tale.FORT) {
+         t.button(r, t.bottom() - 34, w, "Ler as Crônicas", 0x3AD096, () -> t.flipTo(1, TomeScreen::toLore));
+      }
+
       t.title(r, y + 2, "Relíquias", TomeScreen.GOLD);
       double cw = w / 5;
       int have = Mine.tale.getInt("reliquias");

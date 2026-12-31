@@ -152,6 +152,16 @@ final class GuidePages {
 
             return 72;
          }
+         case 's' -> {
+            for (int i = 0; i < 2; i++) {
+               double cx = x + w * (0.27 + 0.46 * i);
+               Ui.fx(t.g(), Shade.CIRCLE, cx, y + 22, 24, 1, t.fade() * 0.45, com.avisnetwork.glyphmagic.magic.Regalia.GREEN, com.avisnetwork.glyphmagic.magic.Regalia.PALE, 5, 0);
+               Ui.glyph(t.g(), com.avisnetwork.glyphmagic.recognizer.RuneShapes.points(i == 0 ? com.avisnetwork.glyphmagic.recognizer.RuneShapes.COROA : com.avisnetwork.glyphmagic.recognizer.RuneShapes.LACO), cx - 13, y + 9, 26, com.avisnetwork.glyphmagic.magic.Regalia.GREEN, com.avisnetwork.glyphmagic.magic.Regalia.PALE, t.fade(), Math.min(1, time % 3 / 1.6));
+               Ui.center(t.g(), i == 0 ? "Coroa: o elmo" : "Laço: tudo", cx, y + 50, t.al(TomeScreen.SOFT), 0.8F);
+            }
+
+            return 64;
+         }
          case 't' -> {
             String keys = Engrave.KEYS;
             int now = (int)(time * 1.6) % keys.length();

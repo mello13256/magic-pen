@@ -1,0 +1,14 @@
+{
+ "type": "glyphmagic:gigante",
+ "biomes": "#glyphmagic:masmorra_mar",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none",
+ "molde": "glyphmagic:galeao",
+ "lugar": "mar",
+ "origem": [
+  15,
+  10,
+  61
+ ]
+}

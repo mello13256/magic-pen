@@ -13,13 +13,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 
-/** O tomo aberto. Oito marcadores de pagina e pronto. */
+/** O livro aberto. Nove marcadores de pagina e pronto. */
 public final class TomeScreen extends Screen {
    static final int INK = 0xFFE9E2FF, SOFT = 0xFFA89CCB, GOLD = 0xFFE8C27A;
-   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Todas", "Criar", "História", "Config", "Guia"};
+   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Todas", "Criar", "História", "Config", "Guia", "Crônicas"};
    /** A ordem dos marcadores na tela. */
-   private static final int[] ORDER = {0, 7, 1, 2, 3, 4, 5, 6};
-   private static final int[] TAB_COLORS = {0xFFCB4F, 0xFF6A14, 0xE43FCB, 0x4FC3FF, 0x5FE0B4, 0x9A5CFF, 0xB8C0D8, 0xE8A24A};
+   private static final int[] ORDER = {0, 7, 1, 2, 3, 4, 5, 8, 6};
+   private static final int[] TAB_COLORS = {0xFFCB4F, 0xFF6A14, 0xE43FCB, 0x4FC3FF, 0x5FE0B4, 0x9A5CFF, 0xB8C0D8, 0xE8A24A, 0x3AD096};
    private static int tab, step, page;
    private static Rune rune = Rune.FOGO;
    private static final List<Rune> MIX = new ArrayList<>();
@@ -37,7 +37,7 @@ public final class TomeScreen extends Screen {
    private final List<Hot> hots = new ArrayList<>();
 
    public TomeScreen() {
-      super(Component.literal("Tomo de Magias"));
+      super(Component.literal("Grimório Velino"));
       Mine.load();
       Draw.sound(SoundEvents.BOOK_PAGE_TURN, 0.7F, 1.0F);
    }
@@ -88,6 +88,10 @@ public final class TomeScreen extends Screen {
 
    static void toGuide() {
       tab = 7;
+   }
+
+   static void toLore() {
+      tab = 8;
    }
 
    public static void guide(int t, int s) {
@@ -144,6 +148,7 @@ public final class TomeScreen extends Screen {
             case 3 -> this.all();
             case 5 -> StoryPages.render(this);
             case 7 -> GuidePages.render(this);
+            case 8 -> LorePages.render(this);
             default -> this.config();
          }
 
@@ -573,7 +578,7 @@ public final class TomeScreen extends Screen {
       }
       this.title(r, y + 2, "Teclas", GOLD);
       net.minecraft.client.KeyMapping[] keys = {ClientSide.DRAW, ClientSide.WIPE, ClientSide.UNDO, ClientSide.TOME};
-      String[] what = {"Desenhar e conjurar", "Apagar os riscos", "Desfazer magia", "Abrir o tomo"};
+      String[] what = {"Desenhar e conjurar", "Apagar os riscos", "Desfazer magia", "Abrir o grimório"};
       for (int i = 0; i < keys.length; i++) {
          double ky = y + 24 + i * 15;
          String n = ClientSide.name(keys[i]);
@@ -614,7 +619,7 @@ public final class TomeScreen extends Screen {
          if (p >= 0 && p <= Formula.all().size() / 18) {
             this.turn(d < 0 ? 1 : -1, () -> page = p);
          }
-      } else if (tab == 7 && this.flip >= 1 && GuidePages.scroll(d < 0 ? 1 : -1)) {
+      } else if (tab == 7 && this.flip >= 1 && GuidePages.scroll(d < 0 ? 1 : -1) || tab == 8 && this.flip >= 1 && LorePages.scroll(d < 0 ? 1 : -1)) {
          this.turn(d < 0 ? 1 : -1, () -> {
          });
       }

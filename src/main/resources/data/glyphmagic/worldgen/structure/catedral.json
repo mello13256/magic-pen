@@ -1,0 +1,14 @@
+{
+ "type": "glyphmagic:gigante",
+ "biomes": "#glyphmagic:masmorra_ceu",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none",
+ "molde": "glyphmagic:catedral",
+ "lugar": "ceu",
+ "origem": [
+  54,
+  36,
+  40
+ ]
+}

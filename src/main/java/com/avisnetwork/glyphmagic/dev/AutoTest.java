@@ -123,6 +123,56 @@ public final class AutoTest {
          GlyphMagic.LOGGER.info("AUTOTESTE {} gera {}: {} ({} ms)", ok ? "ok    " : "FALHOU", n, s, System.currentTimeMillis() - t);
       }
 
+      for (String n : com.avisnetwork.glyphmagic.world.InkItems.Chart.PLACES) {
+         long t = System.currentTimeMillis();
+         net.minecraft.core.BlockPos at = com.avisnetwork.glyphmagic.story.Story.locate(l, l.getSharedSpawnPos(), n, 24);
+         String s = "nao achei";
+         boolean ok = false;
+         if (at != null) {
+            int r = 4, doors = 0, chests = 0, throne = 0, cages = 0;
+            long g = System.currentTimeMillis();
+            for (int x = -r; x <= r; x++) {
+               for (int z = -r; z <= r; z++) {
+                  l.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
+               }
+            }
+
+            g = System.currentTimeMillis() - g;
+            for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(at.getX() - 56, at.getY() - 10, at.getZ() - 56, at.getX() + 56, Math.min(318, at.getY() + 90), at.getZ() + 56)) {
+               var b = l.getBlockState(q);
+               doors += b.is(com.avisnetwork.glyphmagic.world.Things.SEAL_DOOR.get()) ? 1 : 0;
+               throne += b.is(com.avisnetwork.glyphmagic.world.Things.THRONE.get()) ? 1 : 0;
+               chests += b.is(net.minecraft.world.level.block.Blocks.CHEST) ? 1 : 0;
+               cages += b.is(net.minecraft.world.level.block.Blocks.SPAWNER) ? 1 : 0;
+            }
+
+            s = at.toShortString() + " a " + (int)Math.sqrt(at.distSqr(l.getSharedSpawnPos())) + " blocos, portas=" + doors + " tronos=" + throne + " baus=" + chests + " gaiolas=" + cages + " gerar=" + g + " ms";
+            ok = chests >= 6 && cages >= 4 && (n.equals("castelo") ? throne == 1 : n.equals("catedral") || doors >= 9);
+         }
+
+         bad += ok ? 0 : 1;
+         GlyphMagic.LOGGER.info("AUTOTESTE {} masmorra {}: {} ({} ms)", ok ? "ok    " : "FALHOU", n, s, System.currentTimeMillis() - t);
+      }
+
+      for (int i = 0; i < 3; i++) {
+         ServerLevel w = srv.getLevel(com.avisnetwork.glyphmagic.story.Seals.KEYS[i]);
+         long t = System.currentTimeMillis();
+         boolean ok = w != null;
+         if (ok) {
+            for (int x = -3; x <= 3; x++) {
+               for (int z = -3; z <= 5; z++) {
+                  w.getChunk(x, z);
+               }
+            }
+
+            ok = com.avisnetwork.glyphmagic.story.Seals.raise(w) && w.getBlockState(new net.minecraft.core.BlockPos(0, com.avisnetwork.glyphmagic.story.Seals.FLOOR[i] + 1, 0)).is(com.avisnetwork.glyphmagic.world.Things.THRONE.get())
+               && w.isEmptyBlock(new net.minecraft.core.BlockPos(0, com.avisnetwork.glyphmagic.story.Seals.FLOOR[i] + 1, com.avisnetwork.glyphmagic.story.Seals.ARRIVE)) && !w.isEmptyBlock(new net.minecraft.core.BlockPos(0, com.avisnetwork.glyphmagic.story.Seals.FLOOR[i], com.avisnetwork.glyphmagic.story.Seals.ARRIVE));
+         }
+
+         bad += ok ? 0 : 1;
+         GlyphMagic.LOGGER.info("AUTOTESTE {} selo {} ({} ms)", ok ? "ok    " : "FALHOU", com.avisnetwork.glyphmagic.story.Seals.IDS[i], System.currentTimeMillis() - t);
+      }
+
       bad += places(srv);
       GlyphMagic.LOGGER.info("AUTOTESTE GERACAO FIM falhas={}", bad);
    }
