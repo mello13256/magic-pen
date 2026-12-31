@@ -65,8 +65,18 @@ public final class ClientAutoTest {
    private static void shot(String name) {
       step(1, () -> {
          Minecraft mc = Minecraft.getInstance();
-         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> {
-         });
+         if (net.minecraftforge.fml.ModList.get().isLoaded("vulkanmod")) { // la a foto so sai por fora, da tela mesmo
+            try {
+               new java.io.File(mc.gameDirectory, "screenshots").mkdirs();
+               new ProcessBuilder("import", "-window", "root", new java.io.File(mc.gameDirectory, "screenshots/" + name + ".png").getAbsolutePath()).start().waitFor();
+            } catch (java.io.IOException | InterruptedException e) {
+               throw new IllegalStateException(e);
+            }
+         } else {
+            Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> {
+            });
+         }
+
          GlyphMagic.LOGGER.info("FOTO {} fps={} efeitos={}", name, mc.getFps(), Fxs.count());
       });
    }

@@ -517,13 +517,19 @@ final class Gallery6 {
          int y = k == 0 ? 24 : k == 4 || k == 1 ? 10 : 40;
          for (int j = 0; j < v.length; j++) {
             double[] c = v[j];
-            on(j == 0 ? 160 : 30, () -> me.get().connection.teleport(o.getX() + c[0] + 0.5, floor.getAsDouble() - 1 + y + c[1], o.getZ() + c[2] + 0.5, (float)c[3], (float)c[4]));
+            on(j == 0 ? 160 : 30, () -> {
+               me.get().setGameMode(GameType.SPECTATOR);
+               me.get().connection.teleport(o.getX() + c[0] + 0.5, floor.getAsDouble() - 1 + y + c[1], o.getZ() + c[2] + 0.5, (float)c[3], (float)c[4]);
+            });
             shot.accept("d_" + n + "_" + j);
          }
       }
 
       step.accept(4, () -> Minecraft.getInstance().options.renderDistance().set(5));
-      on(2, () -> me.get().serverLevel().setDayTime(12900L));
+      on(2, () -> {
+         me.get().setGameMode(GameType.CREATIVE);
+         me.get().serverLevel().setDayTime(12900L);
+      });
    }
 
    // ---- os tres mundos ----
