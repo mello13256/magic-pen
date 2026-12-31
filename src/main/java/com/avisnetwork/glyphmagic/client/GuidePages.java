@@ -4,6 +4,7 @@ import com.avisnetwork.glyphmagic.GlyphMagic;
 import com.avisnetwork.glyphmagic.core.Guide;
 import com.avisnetwork.glyphmagic.core.Rune;
 import com.avisnetwork.glyphmagic.world.Engrave;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -147,7 +148,10 @@ final class GuidePages {
                e.tickCount = (int)(time * 20);
                int size = (int)Math.min(40, 46 / Math.max(e.getBbHeight(), e.getBbWidth()));
                int foot = (int)(y + 32 + e.getBbHeight() * size / 2);
+               float fog = RenderSystem.getShaderFogStart(); // a nevoa do mundo apagaria os olhos que brilham
+               RenderSystem.setShaderFogStart(Float.MAX_VALUE);
                InventoryScreen.renderEntityInInventoryFollowsMouse(t.g(), (int)(x + w / 2), foot, size, (float)(x + w / 2 - t.mouseX()), (float)(y + 20 - t.mouseY()), e);
+               RenderSystem.setShaderFogStart(fog);
             }
 
             return 72;

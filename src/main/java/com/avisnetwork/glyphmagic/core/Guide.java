@@ -44,7 +44,7 @@ public final class Guide {
          p("Onde achar", "i:runita_minerio,runita_minerio_ardosia", "Minério azul que brilha no escuro, no subsolo do mundo normal. Tem mais perto da altura 0.\n\nPrecisa de picareta de ferro ou melhor.\n\nSó nasce em terreno que ninguém tinha visitado antes da versão 5. Se o seu mundo é antigo, ande até um lugar novo.\n\nA Margem também tem."),
          p("Pó e bloco", "r:po_runita,runita_do_po,runita_bloco,runita_do_bloco,lampada_runica", "Uma Runita vira três pós, mas são precisos quatro pós para voltar.\n\nO pó faz Frasco de Tinta e Lâmpada Rúnica.")),
       t("Mesa de Gravar", "mesa_gravacao",
-         p("Como fazer", "r:mesa_gravacao_simples,mesa_gravacao", "São duas receitas para a mesma mesa: uma com bancada e pedra lisa, outra com obsidiana e ametista.\n\nTem uma pronta em cada ferraria abandonada."),
+         p("Como fazer", "r:mesa_gravacao_simples,mesa_gravacao", "São duas receitas para a mesma mesa. A mais barata usa bancada, pedra lisa e uma obsidiana só. A outra troca isso por ametista e mais obsidiana.\n\nTem uma pronta em cada ferraria abandonada."),
          p("Os quatro espaços", "i:runita_espada,magic_orb,estelita_lingote,lacre", "1. Item: arma, ferramenta, arco, armadura ou escudo.\n\n2. Esfera com a magia.\n\n3. Material: um para magia de uma runa, dois para duas, três para três.\n\n4. Lacre, se quiser proteger o item.")),
       t("Como gravar", "lacre",
          p("O minigame", "t:", "Aperte as teclas que aparecem no círculo, uma por vez, antes de o tempo acabar.\n\nCada acerto deixa a gravura mais forte. A partir de três, espaço sela quando você quiser.\n\nTrês erros selam sozinhos, do jeito que estiver. O máximo é 30 teclas."),
