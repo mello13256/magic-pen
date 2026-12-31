@@ -390,6 +390,8 @@ public final class Director {
          mc.setCameraEntity(eye);
       }
 
+      mc.player.clearFire(); // sem labareda na frente da lente
+      mc.player.setSharedFlagOnFire(false);
       if (!mc.options.getCameraType().isFirstPerson()) {
          mc.options.setCameraType(CameraType.FIRST_PERSON);
       }

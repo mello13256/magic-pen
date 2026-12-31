@@ -76,8 +76,8 @@ public final class Giant extends Structure {
 
          y = sea - 1;
       } else if (sky) {
-         y = Math.max(168 + c.random().nextInt(26), h[8] + 62);
-         if (y > 226) {
+         y = Math.max(200 + c.random().nextInt(6), h[8] + 62); // o conves e o chao da ilha ficam acima das nuvens (192 a 196)
+         if (y > 240) {
             return Optional.empty();
          }
       } else {

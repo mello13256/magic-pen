@@ -371,7 +371,8 @@ final class Script {
       mid = Math.max(mid, l.getSeaLevel() + 1);
       Random r = new Random(4);
       BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
-      BlockState air = Blocks.AIR.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState(), grass = Blocks.GRASS_BLOCK.defaultBlockState();
+      boolean sand = key.equals("patio6");
+      BlockState air = Blocks.AIR.defaultBlockState(), dirt = (sand ? Blocks.SANDSTONE : Blocks.DIRT).defaultBlockState(), grass = (sand ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();
       for (int x = -R; x <= R; x++) {
          for (int z = -R; z <= R; z++) {
             double d = Math.hypot(x, z);
@@ -400,7 +401,7 @@ final class Script {
 
             l.setBlock(q.set(X, want, Z), grass, 2);
             double u = r.nextDouble();
-            if (u < 0.16 && d > 3) {
+            if (u < 0.16 && d > 3 && !sand) {
                l.setBlock(q.set(X, want + 1, Z), (u < 0.13 ? Blocks.GRASS : u < 0.145 ? Blocks.ALLIUM : Blocks.OXEYE_DAISY).defaultBlockState(), 2);
             }
          }
