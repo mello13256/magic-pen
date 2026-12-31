@@ -4,6 +4,8 @@
 // entao cor com alfa zero e luz pura e cor com alfa um e materia solida.
 #moj_import <glyphmagic:magia_comum.glsl>
 
+uniform sampler2D Sampler0; // a camada de fumaca
+
 vec4 smoke() { // muitas baforadas de uma vez: a semente vem na casa inteira do uv
     vec2 cell = floor((uvIn + 2.0) / 4.0);
     vec2 q0 = mod(uvIn + 2.0, 4.0) - 2.0;
@@ -35,10 +37,14 @@ vec4 flake() { // estilhaco ou folha afiada
     return vec4(tint.rgb * k * side * tint.a, k * tint.a * 0.65);
 }
 
+vec4 layer() { // a fumaca foi desenhada pequena, num canto; aqui ela volta para a tela, macia
+    return texture(Sampler0, gl_FragCoord.xy / FxScreen);
+}
+
 void main() {
     int m = int(FxMode + 0.5);
     vec4 c;
-    if (m == 15) c = smoke(); else if (m == 19) c = dot1(); else c = flake();
+    if (m == 15) c = smoke(); else if (m == 19) c = dot1(); else if (m == 20) c = flake(); else c = layer();
     c *= FxFade;
     if (dot(c, vec4(1.0)) < 0.003) discard;
     fragColor = c;

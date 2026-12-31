@@ -23,12 +23,14 @@ vec4 hole() {
     vec3 nrm = normalize(FxP.xyz);
     vec3 glow = vec3(0.0); float dim = 1.0; bool fell = false; float near = 99.0;
     vec3 ux = normalize(cross(nrm, vec3(0.13, 0.97, 0.21))), uy = cross(nrm, ux);
-    for (int i = 0; i < 72; i++) {
+    if (r > 7.2) { near = r; ro.z = -99.0; } // tao longe do centro a luz mal desvia: nem precisa seguir o raio
+    else ro.z = min(11.0, sqrt(76.0 - r * r));
+    for (int i = 0; i < 56 && ro.z > -7.0; i++) {
         float d = length(ro);
         near = min(near, d);
         if (d < 1.0) { fell = true; break; }
-        if (d > 15.0 || (ro.z < -7.0 && rd.z < 0.0)) break;
-        float st = clamp(d * 0.12, 0.05, 1.1);
+        if (d > 15.0) break;
+        float st = clamp(d * 0.16, 0.07, 1.5);
         rd = normalize(rd - ro / (d * d * d) * 1.5 * st);
         vec3 nx = ro + rd * st;
         float h0 = dot(ro, nrm), h1 = dot(nx, nrm);

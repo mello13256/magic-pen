@@ -54,7 +54,7 @@ vec4 circle() {
         vec2 h1 = p * rot(t * 0.5), h2 = p * rot(t * 6.0);
         k += smoothstep(0.022, 0.008, seg(h1, vec2(0.0), vec2(0.0, 0.40))) * 1.4 + smoothstep(0.016, 0.006, seg(h2, vec2(0.0), vec2(0.0, 0.64))) * 1.4;
     }
-    float fill = (0.10 + 0.10 * soft(vec3(p * 3.0, t * 0.5))) * smoothstep(0.97, 0.3, r);
+    float fill = (0.11 + 0.09 * noise(vec3(p * 5.0, t * 0.5))) * smoothstep(0.97, 0.3, r);
     float pulse = 0.85 + 0.15 * sin(t * 4.0 - r * 9.0);
     vec3 col = mix(FxC1, FxC2, smoothstep(0.4, 1.3, k)) * k * 0.95 + vec3(1.0) * smoothstep(1.0, 2.2, k) * 0.4 + FxC1 * fill;
     return light(col, sweep * pulse * smoothstep(1.0, 0.985, r));

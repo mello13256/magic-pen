@@ -154,8 +154,20 @@ final class Dust {
       return !ALL.isEmpty();
    }
 
-   static void draw(double time, float pt) {
-      // Fumaca primeiro, de tras para a frente nao faz falta: e tudo macio.
+   /** Quanta tela a fumaca vai cobrir, contando as camadas; zero se nao tem fumaca a vista. */
+   static double cover(float pt) {
+      double n = 0;
+      for (P p : ALL) {
+         if (p.kind == 3) {
+            n += Fxs.area(at(p, pt), p.size) + 1.0E-6;
+         }
+      }
+
+      return n;
+   }
+
+   /** So a fumaca. De tras para a frente nao faz falta: e tudo macio. */
+   static void fog(double time, float pt) {
       Shade.begin(Shade.SMOKE, time, 0, 1, 1, 0x6A6A6A, 0xFFFFFF, 1, 0, 0, 0);
       for (P p : ALL) {
          if (p.kind == 3) {
@@ -167,9 +179,13 @@ final class Dust {
       }
 
       Shade.end();
+   }
+
+   static void draw(double time, float pt) {
+      Vec3 ahead = Shade.up.cross(Shade.right);
       Shade.begin(Shade.FLAKE, time, 0, 1, 1, 0, 0);
       for (P p : ALL) {
-         if (p.kind == 2) {
+         if (p.kind == 2 && seen(p, ahead)) {
             double t = (p.age + pt) / p.life, an = p.seed + (p.age + pt) * 0.25;
             Shade.tint(mix(p.c1, p.c2, (p.seed % 10) / 10), Math.min(1, (1 - t) * 3));
             Vec3 x = Shade.right.scale(Math.cos(an)).add(Shade.up.scale(Math.sin(an))), y = Shade.right.scale(-Math.sin(an)).add(Shade.up.scale(Math.cos(an)));
@@ -180,6 +196,10 @@ final class Dust {
       Shade.end();
       Shade.begin(Shade.DOT, time, 0, 1, 1, 0, 0);
       for (P p : ALL) {
+         if (p.kind > 1 || !seen(p, ahead)) {
+            continue;
+         }
+
          double t = (p.age + pt) / p.life;
          if (p.kind == 0) {
             Shade.tint(mix(p.c1, p.c2, t), 0.75 * Math.min(1, (1 - t) * 2) * near(p, 0.8));
@@ -195,6 +215,10 @@ final class Dust {
       }
 
       Shade.end();
+   }
+
+   private static boolean seen(P p, Vec3 ahead) {
+      return (p.pos.x - Shade.cam.x) * ahead.x + (p.pos.y - Shade.cam.y) * ahead.y + (p.pos.z - Shade.cam.z) * ahead.z > -1.5;
    }
 
    private static Vec3 at(P p, float pt) {

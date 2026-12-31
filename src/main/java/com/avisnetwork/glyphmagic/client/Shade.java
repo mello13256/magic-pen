@@ -20,7 +20,7 @@ import org.lwjgl.opengl.GL30;
 /** Pincel do mod: liga o shader das magias, junta quadrados e desenha. */
 public final class Shade {
    public static final int FIRE = 0, ICE = 1, BOLT_ORB = 2, SHADOW = 3, ARCANE = 4, LIGHT = 5, SUN = 6, HOLE = 7, CIRCLE = 8, SHOCK = 9, DOME = 10, BEAM = 11, BOLT = 12, SLASH = 13,
-      ROPE = 14, SMOKE = 15, WHIRL = 16, PILLAR = 17, PORTAL = 18, DOT = 19, FLAKE = 20, CRYSTAL = 21, TENDRIL = 22, GHOST = 23, FEATHER = 24, METAL = 25, BLOOD = 26;
+      ROPE = 14, SMOKE = 15, WHIRL = 16, PILLAR = 17, PORTAL = 18, DOT = 19, FLAKE = 20, CRYSTAL = 21, TENDRIL = 22, GHOST = 23, FEATHER = 24, METAL = 25, BLOOD = 26, LAYER = 27;
 
    /** Qual esfera combina com o estilo de um elemento. */
    static int orb(int style) {
@@ -36,7 +36,8 @@ public final class Shade {
    private static int mode;
    private static Matrix4f mat = new Matrix4f();
    static float r = 1, g = 1, b = 1, a = 1;
-   private static RenderTarget copy;
+   private static RenderTarget copy, layer;
+   private static boolean small;
    /** Onde esta a camera e para onde aponta, para virar os quadrados de frente. */
    static Vec3 cam = Vec3.ZERO, right = new Vec3(1, 0, 0), up = new Vec3(0, 1, 0);
 
@@ -56,7 +57,7 @@ public final class Shade {
    private static ShaderInstance family(int mode) {
       return SHADERS[switch (mode) {
          case FIRE, ICE, BOLT_ORB, SHADOW, ARCANE, LIGHT, SUN, METAL, BLOOD -> 1;
-         case SMOKE, DOT, FLAKE -> 2;
+         case SMOKE, DOT, FLAKE, LAYER -> 2;
          case HOLE, SHOCK -> 3;
          default -> 0;
       }];
@@ -122,7 +123,7 @@ public final class Shade {
       shader.safeGetUniform("FxC1").set((c1 >> 16 & 255) / 255F, (c1 >> 8 & 255) / 255F, (c1 & 255) / 255F);
       shader.safeGetUniform("FxC2").set((c2 >> 16 & 255) / 255F, (c2 >> 8 & 255) / 255F, (c2 & 255) / 255F);
       shader.safeGetUniform("FxP").set((float)p0, (float)p1, (float)p2, (float)p3);
-      RenderTarget t = Minecraft.getInstance().getMainRenderTarget();
+      RenderTarget t = small ? layer : Minecraft.getInstance().getMainRenderTarget();
       shader.safeGetUniform("FxScreen").set((float)t.width, (float)t.height);
       buf = Tesselator.getInstance().getBuilder();
       buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -208,6 +209,63 @@ public final class Shade {
          lastB = B;
          lu = u;
       }
+   }
+
+   /** Desenha um nada com cada programa ao entrar no mundo: o motorista de video monta tudo ai, e nao no meio da primeira magia. */
+   static void warm() {
+      on();
+      for (int solid = 0; solid < 2; solid++) {
+         RenderSystem.enableDepthTest();
+         RenderSystem.depthMask(solid == 1);
+         for (int m : new int[]{CRYSTAL, FIRE, DOT, HOLE}) {
+            begin(m, 0, 0, 1, 0, 0, 0);
+            board(cam.add(up.cross(right)), 1.0E-4);
+            end();
+         }
+      }
+
+      off();
+   }
+
+   /** Daqui ate shrunk() tudo sai numa tela `k` vezes menor: fumaca e borrada mesmo, e custa k*k vezes menos. */
+   static void shrink(int k) {
+      RenderTarget m = Minecraft.getInstance().getMainRenderTarget();
+      int w = Math.max(1, m.width / k), h = Math.max(1, m.height / k);
+      if (layer == null) {
+         layer = new TextureTarget(w, h, true, Minecraft.ON_OSX);
+      }
+
+      if (m.isStencilEnabled() && !layer.isStencilEnabled()) {
+         layer.enableStencil(); // a profundidade so copia entre formatos iguais
+      }
+
+      if (layer.width != w || layer.height != h) {
+         layer.resize(w, h, Minecraft.ON_OSX);
+      }
+
+      if (layer.filterMode != GL11.GL_LINEAR) {
+         layer.setFilterMode(GL11.GL_LINEAR);
+      }
+
+      RenderSystem.depthMask(true);
+      layer.setClearColor(0, 0, 0, 0);
+      layer.clear(Minecraft.ON_OSX);
+      layer.copyDepthFrom(m);
+      RenderSystem.depthMask(false);
+      layer.bindWrite(true);
+      small = true;
+   }
+
+   /** Devolve a tela pequena para a grande. */
+   static void shrunk(double time) {
+      small = false;
+      Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+      RenderSystem.setShaderTexture(0, layer.getColorTextureId());
+      RenderSystem.disableDepthTest();
+      begin(LAYER, time, 0, 1, 1, 0, 0);
+      quad(cam.add(up.cross(right).scale(1)), right.scale(9), up.scale(9), -1, -1, 1, 1);
+      end();
+      RenderSystem.enableDepthTest();
    }
 
    /** Guarda uma copia da tela para o buraco negro e as ondas dobrarem. */

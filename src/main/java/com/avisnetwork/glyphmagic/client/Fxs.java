@@ -24,6 +24,7 @@ import org.joml.Vector3f;
 public final class Fxs {
    private static final List<V> ALL = new ArrayList<>();
    private static double clock;
+   private static boolean warm;
    static double shake;
 
    private static final class V {
@@ -434,7 +435,17 @@ public final class Fxs {
 
    public static void render(PoseStack pose, Camera camera, float pt) {
       ClientLevel level = Minecraft.getInstance().level;
-      if (level == null || !Shade.ready() || !busy()) {
+      if (level == null || !Shade.ready()) {
+         return;
+      }
+
+      if (!warm) {
+         warm = true;
+         setup(camera, pose);
+         Shade.warm();
+      }
+
+      if (!busy()) {
          return;
       }
 
@@ -463,8 +474,31 @@ public final class Fxs {
       }
 
       RenderSystem.depthMask(false);
+      double fog = Dust.cover(pt);
       for (V v : ALL) {
-         glow(v, level, t, pt, false);
+         if (v.m.kind == FxMsg.WHIRL) {
+            fog += 4 * area(now(v, level, pt).add(0, v.m.p * 0.5, 0), Math.max(v.m.size, v.m.p * 0.5));
+         } else {
+            glow(v, level, t, pt, false);
+         }
+      }
+
+      if (fog > 0) {
+         int k = fog > 9 ? 4 : fog > 3 ? 3 : fog > 0.4 ? 2 : 1;
+         if (k > 1) {
+            Shade.shrink(k);
+         }
+
+         for (V v : ALL) {
+            if (v.m.kind == FxMsg.WHIRL) {
+               glow(v, level, t, pt, false);
+            }
+         }
+
+         Dust.fog(t, pt);
+         if (k > 1) {
+            Shade.shrunk(t);
+         }
       }
 
       if (Dust.any()) {
@@ -481,6 +515,18 @@ public final class Fxs {
       RenderSystem.depthMask(true);
       Shade.off();
       Meter.done(Dust.count(), ALL.size());
+   }
+
+   /** Quantas telas um quadrado de meio lado `half` cobre, mais ou menos. */
+   static double area(Vec3 at, double half) {
+      Vec3 d = at.subtract(Shade.cam);
+      double z = d.dot(Shade.up.cross(Shade.right));
+      if (z < -half) {
+         return 0;
+      }
+
+      double k = half / Math.max(0.3, z) * 1.1;
+      return Math.min(1, k * k * 0.6);
    }
 
    static Vec3 across(Vec3 dir, double roll) {
