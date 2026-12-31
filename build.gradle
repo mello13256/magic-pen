@@ -58,5 +58,5 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
 
-jar { exclude 'com/avisnetwork/glyphmagic/dev/**'
+jar { if (!project.hasProperty('comdev')) exclude 'com/avisnetwork/glyphmagic/dev/**'
     manifest { attributes(['Specification-Title': 'glyphmagic', 'Implementation-Title': 'Glyph Magic', 'Implementation-Version': version]) } }

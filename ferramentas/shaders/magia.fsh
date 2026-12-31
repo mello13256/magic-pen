@@ -1,0 +1,215 @@
+#version 150
+
+// Circulos, escudos, fitas, volumes e o portal. FxMode escolhe o desenho; a saida e em alfa pre-multiplicado,
+// entao cor com alfa zero e luz pura e cor com alfa um e materia solida.
+#moj_import <glyphmagic:magia_comum.glsl>
+
+uniform sampler2D Sampler1; // a vista do outro lado do portal
+
+float line(float d, float w) { return smoothstep(w, w * 0.25, abs(d)) + 0.35 * exp(-abs(d) * 26.0); }
+
+float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)); }
+
+float glyph(float a, float r, float r0, float n) { // letras inventadas em volta do anel
+    float k = 2.0 * PI / n, id = floor(a / k);
+    vec2 q = vec2((fract(a / k) - 0.5) * k * r0, r - r0) / (k * r0 * 0.36);
+    float h = hash(id + FxSeed * 3.0), g = hash(id * 1.7 + 4.0 + FxSeed);
+    float d = seg(q, vec2(mix(-0.6, 0.0, h), -0.9), vec2(mix(0.6, 0.0, g), 0.9));
+    if (h > 0.3) d = min(d, seg(q, vec2(-0.6, 0.9 * (g * 2.0 - 1.0)), vec2(0.6, 0.6 * (h - 0.5))));
+    d = min(d, g > 0.45 ? seg(q, vec2(-0.6, -0.8), vec2(0.6, -0.8)) : seg(q, vec2(-0.6, 0.8), vec2(0.6, 0.8)));
+    return smoothstep(0.26, 0.08, d);
+}
+
+float poly(float a, float r, float k, float R) { // em polar: um angulo so serve para o desenho inteiro
+    return cos(a - floor(a / k + 0.5) * k) * r - R;
+}
+
+vec4 circle() { // tudo em polar: este desenho cobre o chao inteiro nas magias grandes
+    vec2 p = uv; float r = length(p); float t = FxTime;
+    if (r > 1.0) discard;
+    float open = smoothstep(0.0, 0.22, FxAge); // desenha-se girando
+    float ang = atan(p.y, p.x);
+    float sweep = smoothstep(-0.1, 0.1, open * 1.15 - fract((ang + PI) / (2.0 * PI) + 0.25));
+    float w = 0.009, n = max(3.0, FxP.x), s = 2.0 * PI / n, in1 = cos(PI / n);
+    float k = line(r - 0.72, w);
+    if (r > 0.72) {
+        k += line(r - 0.96, w * 1.4) + line(r - 0.90, w * 0.6);
+        if (r < 0.90) k += glyph(ang + t * 0.22, r, 0.81, 26.0) * 0.9;
+    } else k += line(r - 0.36, w);
+    if (r > 0.3 && r < 0.73) k += line(poly(ang + t * 0.35, r, s, 0.71 * in1), w) + line(poly(ang - t * 0.35 + PI / n, r, s, 0.71 * in1), w);
+    if (r < 0.37) {
+        k += line(poly(ang - t * 0.8, r, s, 0.35 * in1), w * 0.8);
+        if (r > 0.1) k += glyph(ang - t * 0.7, r, 0.27, 9.0) * 0.8;
+    }
+    if (r > 0.6 && r < 0.82) { // selos menores: basta olhar o mais perto
+        float a = ang + t * 0.35; a -= floor(a / s + 0.5) * s;
+        float d = sqrt(max(0.0, r * r + 0.5041 - 1.42 * r * cos(a)));
+        k = mix(k, line(d - 0.085, w * 0.8) + smoothstep(0.03, 0.0, d) * 1.2, smoothstep(0.1, 0.095, d));
+    }
+    if (FxP.y > 0.5) { // relogio
+        vec2 h1 = p * rot(t * 0.5), h2 = p * rot(t * 6.0);
+        k += smoothstep(0.022, 0.008, seg(h1, vec2(0.0), vec2(0.0, 0.40))) * 1.4 + smoothstep(0.016, 0.006, seg(h2, vec2(0.0), vec2(0.0, 0.64))) * 1.4;
+    }
+    float fill = (0.11 + 0.09 * noise(vec3(p * 5.0, t * 0.5))) * smoothstep(0.97, 0.3, r);
+    float pulse = 0.85 + 0.15 * sin(t * 4.0 - r * 9.0);
+    vec3 col = mix(FxC1, FxC2, smoothstep(0.4, 1.3, k)) * k * 0.95 + vec3(1.0) * smoothstep(1.0, 2.2, k) * 0.4 + FxC1 * fill;
+    return light(col, sweep * pulse * smoothstep(1.0, 0.985, r));
+}
+
+vec4 dome() { // uv: longitude/latitude; tint.a: borda vista de lado
+    vec2 p = uv; float t = FxTime;
+    vec2 g = p * vec2(1.0, 1.7320508), s = vec2(1.0, 1.7320508);
+    vec2 a = mod(p, s) - s * 0.5, b = mod(p - s * 0.5, s) - s * 0.5;
+    vec2 h = dot(a, a) < dot(b, b) ? a : b;
+    vec2 id = p - h;
+    vec2 q = abs(h);
+    float d = 0.5 - max(q.x, dot(q, vec2(0.5, 0.8660254)));
+    float cell = hash2(id + FxSeed);
+    float edge = smoothstep(0.05, 0.0, d) + 0.25 * exp(-d * 14.0);
+    float flick = pow(max(0.0, sin(t * 1.4 + cell * 30.0)), 10.0);
+    float wave = pow(max(0.0, sin(id.y * 0.55 - t * 2.2)), 8.0);
+    float k = edge * (0.22 + 0.9 * tint.a + 0.6 * wave) + flick * 0.16 + tint.a * tint.a * 0.75 + wave * 0.10 + 0.025;
+    vec3 col = mix(FxC1, FxC2, clamp(edge * 0.6 + tint.a, 0.0, 1.0));
+    return light(col, k * FxFade);
+}
+
+vec4 beam() {
+    float y = abs(uv.y), t = FxTime;
+    float n = soft(vec3(uv.x * 1.6 - t * 7.0, uv.y * 1.8, FxSeed + t));
+    float n2 = soft(vec3(uv.x * 0.7 - t * 11.0, uv.y * 3.0, FxSeed + 5.0));
+    float core = exp(-pow(y * (8.5 - 3.0 * n), 2.0));
+    float aura = exp(-y * (2.6 + 2.0 * n2)) * smoothstep(1.0, 0.55, y);
+    vec3 col = vec3(1.0) * core * 1.3 + FxC2 * exp(-pow(y * 4.6, 2.0)) * 0.55 + FxC1 * aura * (0.35 + 0.8 * n2);
+    float strand = 0.02 / (abs(uv.y - 0.42 * sin(uv.x * 2.2 - t * 9.0)) + 0.03) + 0.02 / (abs(uv.y + 0.42 * sin(uv.x * 2.2 - t * 9.0)) + 0.03);
+    col += mix(FxC1, FxC2, 0.7) * strand * 0.3 * smoothstep(1.0, 0.6, y);
+    return light(col, tint.a);
+}
+
+vec4 bolt() { // o zigue-zague vem da geometria; aqui so o brilho
+    float y = abs(uv.y);
+    float k = exp(-pow(y * 15.0, 2.0)) * 1.4;
+    float g = exp(-y * 5.0) * smoothstep(1.0, 0.5, y);
+    return light(vec3(1.0) * k + mix(FxC1, FxC2, 0.35) * g * 1.15, tint.a);
+}
+
+vec4 slash() { // crescente: uv de -1 a 1, fio na borda de fora
+    float x = uv.x, taper = pow(max(0.0, 1.0 - x * x), 0.7);
+    float y = uv.y; // 0 = fio, 1 = cauda
+    float w = 0.05 + 0.95 * taper;
+    float d = y / w;
+    if (d > 1.0) discard; // atras da cauda nao tem nada
+    float edge = exp(-pow(d * 20.0, 2.0));
+    float tail = smoothstep(1.0, 0.0, d) * step(0.0, y);
+    float n = soft(vec3(x * 5.0, y * 2.0 - FxTime * 3.0, FxSeed));
+    float str = smoothstep(0.3, 0.8, soft(vec3(x * 22.0, y * 1.2 - FxTime * 1.5, FxSeed)));
+    vec3 col = vec3(1.0) * edge * 1.5 + FxC2 * pow(tail, 4.0) * (0.25 + 0.7 * str) + FxC1 * tail * tail * (0.15 + 0.6 * n);
+    return vec4(col, tail * tail * FxP.x) * tint.a * smoothstep(0.0, 0.06, taper);
+}
+
+vec4 rope() { // laco: corda de luz trancada
+    float y = uv.y, t = FxTime;
+    float a = sin(uv.x * 9.0 - t * 6.0), b = sin(uv.x * 9.0 - t * 6.0 + PI);
+    float s1 = exp(-pow((y - 0.32 * a) * 10.0, 2.0)) * (0.7 + 0.3 * cos(uv.x * 9.0 - t * 6.0));
+    float s2 = exp(-pow((y - 0.32 * b) * 10.0, 2.0)) * (0.7 - 0.3 * cos(uv.x * 9.0 - t * 6.0));
+    float glow = exp(-abs(y) * 3.0) * smoothstep(1.0, 0.5, abs(y));
+    float pulse = pow(max(0.0, sin(uv.x * 1.3 - t * 5.0)), 12.0);
+    vec3 col = mix(FxC2, vec3(1.0), 0.5) * (s1 + s2) * 1.1 + FxC1 * glow * (0.7 + 1.2 * pulse);
+    return light(col, tint.a);
+}
+
+vec4 whirl() { // paredes de tornado: uv.x volta (-1..1), uv.y altura 0..1
+    float t = FxTime, A = uv.x * PI;
+    float a1 = A - t * 5.0 - uv.y * 4.0, a2 = A - t * 7.5 - uv.y * 7.0;
+    float n = soft(vec3(cos(a1) * 1.5, sin(a1) * 1.5, uv.y * 4.0 - t * 1.4 + FxSeed));
+    float s = soft(vec3(cos(a2) * 2.2, sin(a2) * 2.2, uv.y * 13.0 + FxSeed));
+    float a = smoothstep(0.36, 0.68, n) * 0.85 + smoothstep(0.52, 0.72, s) * 0.55;
+    a *= smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.72, uv.y) * tint.a;
+    vec3 col = mix(FxC1, FxC2, smoothstep(0.3, 0.8, s)) + FxC2 * smoothstep(0.62, 0.8, s) * 0.5;
+    return vec4(col * a, a * FxP.x);
+}
+
+vec4 pillar() { // uv.x atravessado, uv.y altura 0..1
+    float x = abs(uv.x), t = FxTime;
+    float n = soft(vec3(uv.x * 4.0, uv.y * 3.0 - t * 2.0, FxSeed));
+    float s = soft(vec3(uv.x * 14.0, uv.y * 0.8 - t * 1.2, FxSeed + 2.0));
+    float k = exp(-pow(x * 6.0, 2.0)) * 0.8 + exp(-x * 3.4) * smoothstep(1.0, 0.4, x) * (0.12 + 0.95 * s) + 0.12 * n * smoothstep(1.0, 0.2, x);
+    float fade = smoothstep(1.0, 0.55, uv.y);
+    vec3 col = mix(FxC1, FxC2, clamp(k * 0.8, 0.0, 1.0)) + vec3(1.0) * exp(-pow(x * 13.0, 2.0)) * 0.6;
+    return light(col, k * fade * tint.a);
+}
+
+vec4 portal() {
+    float r = length(uv), t = FxTime, ang = atan(uv.y, uv.x);
+    if (r > 1.0) discard;
+    float n = fbm(vec3(cos(ang) * 1.8, sin(ang) * 1.8, t * 0.7 + FxSeed));
+    float n2 = fbm(vec3(cos(ang + r * 3.0 - t) * 3.0, sin(ang + r * 3.0 - t) * 3.0, r * 3.0 - t * 1.5));
+    float open = FxAge;
+    float R = (0.80 + 0.05 * n) * open;
+    vec2 sc = gl_FragCoord.xy / FxScreen;
+    sc.y = 0.5 + (sc.y - 0.5) * SOBE;
+    float inside = smoothstep(R + 0.01, R - 0.015, r);
+    vec2 dir = r > 0.0 ? uv / r : vec2(0.0);
+    float lens = smoothstep(R - 0.35, R, r) * inside;
+    vec3 swirl = mix(FxC1 * 0.18, FxC1, smoothstep(0.3, 0.8, n2)) + FxC2 * pow(n2, 5.0) * 1.5;
+    vec3 view = mix(swirl, texture(Sampler1, clamp(sc - dir * lens * 0.03, 0.001, 0.999)).rgb, FxP.x);
+    vec3 col = view * inside;
+    float d = r - R;
+    float rim = exp(-pow(d * 48.0, 2.0)) * 1.3 + exp(-abs(d) * 13.0) * (0.1 + 0.85 * n2);
+    float flame = smoothstep(0.35, 0.75, fbm(vec3(cos(ang) * 3.0, sin(ang) * 3.0, d * 6.0 - t * 1.6 + FxSeed))) * exp(-max(d, 0.0) * 11.0) * step(-0.02, d);
+    col += mix(FxC1, FxC2, clamp(rim, 0.0, 1.0)) * (rim + flame * 1.1) * smoothstep(1.0, 0.9, r) * step(0.02, open);
+    return vec4(col, inside);
+}
+
+vec4 crystal() { // faces de cristal ou pedra: uv.x atravessa a face, uv.y sobe; tint.r = luz da face
+    float e = smoothstep(0.80, 1.0, abs(uv.x));
+    float n = noise(vec3(uv * vec2(2.0, 5.0), FxSeed));
+    float streak = smoothstep(0.62, 0.70, soft(vec3(uv.x * 2.0 + uv.y * 3.0, uv.y * 1.3, FxSeed)));
+    vec3 col = mix(FxC1 * 0.42, FxC2, clamp(tint.r * 0.75 + uv.y * 0.22 + n * 0.12, 0.0, 1.0));
+    col += (e * 0.35 + streak * 0.22) * FxC2 + pow(max(0.0, sin(uv.y * 5.0 - FxTime * 1.6 + FxSeed)), 24.0) * 0.35;
+    float a = FxP.x * tint.a;
+    return vec4(col * (0.35 + 0.65 * a) * tint.a, a);
+}
+
+vec4 tendril() { // carne de sombra com fio brilhante
+    float y = abs(uv.y);
+    float n = soft(vec3(uv.x * 3.0 - FxTime * 1.5, uv.y * 1.5, FxSeed));
+    float body = smoothstep(0.78, 0.55, y + (n - 0.5) * 0.35);
+    float rim = smoothstep(0.38, 0.0, abs(y - 0.62 + (n - 0.5) * 0.3)) * smoothstep(1.0, 0.75, y);
+    vec3 col = FxC1 * 0.10 * body + mix(FxC1, FxC2, n) * rim * 0.95 + FxC2 * smoothstep(0.66, 0.8, n) * body * 0.5;
+    return vec4(col, body * 0.93) * tint.a;
+}
+
+vec4 ghost() { // silhueta de gente feita de fumaca
+    vec2 p = uv; p.x += (soft(vec3(p * 2.0, FxTime * 0.8)) - 0.5) * 0.10 * (1.2 - p.y);
+    float d = length((p - vec2(0.0, 0.70)) * vec2(1.0, 0.95)) - 0.20;
+    d = min(d, max(abs(p.x) - 0.30 + 0.06 * p.y, abs(p.y - 0.08) - 0.40));
+    d = min(d, max(abs(abs(p.x) - 0.14) - 0.115, abs(p.y + 0.62) - 0.36));
+    float n = soft(vec3(p * 3.0 + vec2(0.0, -FxTime * 0.7), FxSeed));
+    float body = smoothstep(0.03, -0.05, d + (n - 0.5) * 0.10);
+    float rim = exp(-abs(d) * 15.0);
+    vec3 col = FxC1 * 0.14 * body + mix(FxC1, FxC2, n) * rim * 0.95;
+    col += FxC2 * smoothstep(0.045, 0.02, length((vec2(abs(p.x), p.y) - vec2(0.085, 0.72)) * vec2(1.0, 1.6))) * 1.6;
+    return vec4(col, body * 0.8);
+}
+
+vec4 feather() { // pena de luz: uv.y da raiz (0) a ponta (1)
+    float y = clamp(uv.y, 0.0, 1.0);
+    float w = pow(y, 0.35) * pow(1.0 - y, 0.42) * 1.25;
+    float x = uv.x / max(w, 0.02);
+    float body = smoothstep(1.0, 0.72, abs(x));
+    float barb = 0.6 + 0.4 * sin((y * 46.0 - abs(uv.x) * 16.0));
+    float edge = smoothstep(0.55, 0.95, abs(x)) * body;
+    float shaft = exp(-pow(uv.x * 13.0, 2.0)) * (1.0 - y);
+    float shine = pow(max(0.0, sin(y * 3.0 - FxTime * 1.8 + FxSeed)), 10.0);
+    vec3 col = mix(FxC2, FxC1, y * 0.85) * (0.34 + 0.22 * barb + 0.35 * shine) * body + mix(FxC1, vec3(1.0), 0.45) * (edge * 0.55 + shaft * 0.8);
+    return vec4(col, body * 0.42);
+}
+
+void main() {
+    int m = int(FxMode + 0.5);
+    vec4 c;
+    if (m == 8) c = circle(); else if (m == 10) c = dome(); else if (m == 11) c = beam(); else if (m == 12) c = bolt(); else if (m == 13) c = slash(); else if (m == 14) c = rope(); else if (m == 16) c = whirl(); else if (m == 17) c = pillar(); else if (m == 18) c = portal(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else c = feather();
+    if (m != 10 && m != 18) c *= FxFade;
+    if (dot(c, vec4(1.0)) < 0.003) discard;
+    fragColor = c;
+}

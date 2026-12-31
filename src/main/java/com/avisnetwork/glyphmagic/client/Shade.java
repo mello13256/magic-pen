@@ -288,7 +288,7 @@ public final class Shade {
    }
 
    /** Guarda uma copia da tela para o buraco negro e as ondas dobrarem. */
-   static void copyScreen() {
+   static boolean copyScreen() {
       RenderTarget m = Minecraft.getInstance().getMainRenderTarget();
       if (copy == null) {
          copy = new TextureTarget(m.width, m.height, false, Minecraft.ON_OSX);
@@ -296,10 +296,21 @@ public final class Shade {
          copy.resize(m.width, m.height, Minecraft.ON_OSX);
       }
 
-      GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, m.frameBufferId);
-      GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
-      GlStateManager._glBlitFrameBuffer(0, 0, m.width, m.height, 0, 0, copy.width, copy.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-      m.bindWrite(false);
+      boolean ok = grab(m, copy);
       RenderSystem.setShaderTexture(0, copy.getColorTextureId());
+      return ok;
+   }
+
+   /** Copia a cor da tela principal. */
+   static boolean grab(RenderTarget m, RenderTarget to) {
+      if (Vulkan.ON) {
+         return Vulkan.grab(to);
+      }
+
+      GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, m.frameBufferId);
+      GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, to.frameBufferId);
+      GlStateManager._glBlitFrameBuffer(0, 0, m.width, m.height, 0, 0, to.width, to.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+      m.bindWrite(false);
+      return true;
    }
 }

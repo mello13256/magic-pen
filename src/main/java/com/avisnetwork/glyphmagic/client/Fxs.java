@@ -515,7 +515,7 @@ public final class Fxs {
       }
 
       if (fog > 0) {
-         int k = fog > 9 ? 4 : fog > 3 ? 3 : fog > 0.4 ? 2 : 1;
+         int k = Vulkan.ON ? 1 : fog > 9 ? 4 : fog > 3 ? 3 : fog > 0.4 ? 2 : 1;
          if (k > 1) {
             Shade.shrink(k);
          }
@@ -537,8 +537,7 @@ public final class Fxs {
       }
 
       Regal.light(t, pt);
-      if (lens) {
-         Shade.copyScreen();
+      if (lens && Shade.copyScreen()) {
          for (V v : ALL) {
             glow(v, level, t, pt, true);
          }

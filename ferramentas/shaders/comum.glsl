@@ -18,6 +18,11 @@ out vec4 fragColor;
 const float PI = 3.14159265;
 
 #define uv uvIn
+#ifdef VULKAN
+#define SOBE -1.0
+#else
+#define SOBE 1.0
+#endif
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 hash22(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }

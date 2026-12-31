@@ -369,9 +369,7 @@ final class Passage {
          still.resize(m.width, m.height, Minecraft.ON_OSX);
       }
 
-      GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, m.frameBufferId);
-      GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, still.frameBufferId);
-      GlStateManager._glBlitFrameBuffer(0, 0, m.width, m.height, 0, 0, still.width, still.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+      Shade.grab(m, still);
       m.bindWrite(true);
    }
 

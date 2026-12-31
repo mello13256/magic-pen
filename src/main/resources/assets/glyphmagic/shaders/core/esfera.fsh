@@ -1,9 +1,55 @@
 #version 150
-
-// As esferas de cada elemento. FxMode escolhe o desenho; a saida e em alfa pre-multiplicado,
-// entao cor com alfa zero e luz pura e cor com alfa um e materia solida.
-#moj_import <glyphmagic:magia_comum.glsl>
-
+uniform sampler2D Sampler3;
+uniform float FxMode;
+uniform float FxTime;
+uniform float FxSeed;
+uniform float FxAge;
+uniform float FxFade;
+uniform vec3 FxC1;
+uniform vec3 FxC2;
+uniform vec4 FxP;
+uniform vec2 FxScreen;
+in vec2 uvIn;
+in vec4 tint;
+out vec4 fragColor;
+const float PI = 3.14159265;
+#define uv uvIn
+#ifdef VULKAN
+#define SOBE -1.0
+#else
+#define SOBE 1.0
+#endif
+float hash(float n) { return fract(sin(n) * 43758.5453); }
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 hash22(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float noise(vec3 x) {
+    vec3 p = floor(x), f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    vec2 g = textureLod(Sampler3, (p.xy + 37.0 * vec2(1.0, 3.0) * p.z + f.xy + 0.5) / 256.0, 0.0).rg;
+    return mix(g.x, g.y, f.z);
+}
+float fbm(vec3 p) {
+    float a = 0.5, s = 0.016;
+    for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+    return s;
+}
+float soft(vec3 p) {
+    return 0.5 * noise(p) + 0.25 * noise(p * 2.03 + 17.1) + 0.14 * noise(p * 4.12 + 51.8) + 0.04;
+}
+float ridge(vec3 p) {
+    float a = 0.55, s = 0.0;
+    for (int i = 0; i < 4; i++) { s += a * (1.0 - abs(2.0 * noise(p) - 1.0)); p = p * 2.1 + 9.2; a *= 0.5; }
+    return s;
+}
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+vec3 ramp(float t) {
+    t = clamp(t, 0.0, 1.0);
+    vec3 a = mix(FxC1 * 0.12, FxC1, smoothstep(0.0, 0.45, t));
+    a = mix(a, FxC2, smoothstep(0.4, 0.75, t));
+    return mix(a, vec3(1.0), smoothstep(0.78, 1.0, t));
+}
+vec4 light(vec3 c, float k) { return vec4(c * k, 0.0); }
 vec4 orbFire() {
     float r = length(uv) * 2.0;
     float t = FxTime;
@@ -18,7 +64,7 @@ vec4 orbFire() {
         float heat = smoothstep(0.22, 0.72, f) * (0.55 + 0.6 * z);
         col = ramp(heat * 1.05) * body * 1.25; a = body * 0.95;
     }
-    if (r > 0.8) { // linguas de fogo ao redor
+    if (r > 0.8) {
         vec2 d = uv * 2.0 / r;
         float fl = fbm(vec3(d.x * 2.2, d.y * 2.2 - t * 1.5, r * 1.6 - t * 2.4 + FxSeed));
         float lick = smoothstep(0.0, 1.0, 1.0 - (r - 0.86) / (0.25 + 0.85 * fl));
@@ -28,7 +74,6 @@ vec4 orbFire() {
     col += FxC1 * 0.55 * exp(-r * 1.9) * smoothstep(2.0, 0.9, r);
     return vec4(col, a * 0.9);
 }
-
 vec4 orbSun() {
     float r = length(uv) * 2.0;
     float t = FxTime * 0.5;
@@ -55,13 +100,11 @@ vec4 orbSun() {
     }
     return vec4(col, body);
 }
-
 vec4 orbIce() {
     float r = length(uv) * 2.0;
     float z = sqrt(max(0.0, 1.0 - r * r));
     vec3 n = vec3(uv * 2.0, z);
     n.xz *= rot(FxTime * 0.5); n.xy *= rot(0.5);
-    // facetas: a direcao mais proxima entre varias normais fixas
     float b1 = -1.0, b2 = -1.0; float id = 0.0;
     if (r < 1.0) for (int i = 0; i < 22; i++) {
         float fi = float(i) + FxSeed;
@@ -81,7 +124,6 @@ vec4 orbIce() {
     col += FxC1 * halo * 0.9;
     return vec4(col, body * 0.72);
 }
-
 vec4 orbBolt() {
     float r = length(uv) * 2.0;
     float t = FxTime;
@@ -104,7 +146,6 @@ vec4 orbBolt() {
     col += FxC1 * exp(-r * 1.8) * 0.8 * smoothstep(2.0, 1.0, r);
     return vec4(col, body * 0.25);
 }
-
 vec4 orbShadow() {
     float r = length(uv) * 2.0;
     float t = FxTime;
@@ -119,7 +160,6 @@ vec4 orbShadow() {
     col += FxC2 * eye * 0.55;
     return vec4(col, clamp(body * 0.97 + wisp * 0.55, 0.0, 1.0));
 }
-
 vec4 orbArcane() {
     float r = length(uv) * 2.0;
     float t = FxTime;
@@ -130,7 +170,7 @@ vec4 orbArcane() {
     vec3 col = mix(FxC1 * 0.35, FxC2, smoothstep(0.35, 0.75, sw)) * body * 0.95;
     col += vec3(1.0) * exp(-r * r * 9.0) * 0.9;
     col += FxC2 * pow(1.0 - z, 3.0) * body * 0.9;
-    for (int i = 0; i < 3; i++) { // aneis girando
+    for (int i = 0; i < 3; i++) {
         float fi = float(i);
         vec2 q = uv * 2.0 * rot(fi * 1.05 + t * (0.5 + 0.2 * fi));
         q.y *= 2.6 + sin(t * 0.8 + fi * 2.0);
@@ -141,7 +181,6 @@ vec4 orbArcane() {
     col += FxC1 * exp(-r * 1.9) * 0.6 * smoothstep(2.0, 1.0, r);
     return vec4(col, body * 0.4);
 }
-
 vec4 orbLight() {
     float r = length(uv) * 2.0;
     float t = FxTime;
@@ -152,8 +191,7 @@ vec4 orbLight() {
     float ring = 0.012 / (abs(r - 0.92 - 0.03 * sin(t * 3.0)) + 0.014) * 0.35;
     return light(mix(FxC1, vec3(1.0), clamp(k, 0.0, 1.0)), k) + light(FxC1, ring * smoothstep(1.9, 1.0, r));
 }
-
-vec4 orbMetal() { // mercurio polido: reflexo falso de um horizonte
+vec4 orbMetal() {
     float r = length(uv) * 2.0;
     float t = FxTime;
     float z = sqrt(max(0.0, 1.0 - r * r));
@@ -171,8 +209,7 @@ vec4 orbMetal() { // mercurio polido: reflexo falso de um horizonte
     col += mix(FxC1, FxC2, 0.7) * ring * 0.9 + FxC1 * exp(-r * 2.1) * 0.5 * smoothstep(2.0, 1.0, r);
     return vec4(col, max(body, ring * 0.5));
 }
-
-vec4 orbBlood() { // gota viva: a borda pulsa e escorre
+vec4 orbBlood() {
     float t = FxTime;
     vec2 p = uv * 2.0;
     p.x *= 1.0 + 0.10 * sin(t * 6.0); p.y *= 1.0 - 0.10 * sin(t * 6.0);
@@ -189,7 +226,6 @@ vec4 orbBlood() { // gota viva: a borda pulsa e escorre
     col += FxC1 * drip * 0.8 + FxC1 * (0.55 + 0.6 * beat) * exp(-r * 1.8) * smoothstep(2.0, 0.95, r);
     return vec4(col, clamp(body * 0.96 + drip * 0.8, 0.0, 1.0));
 }
-
 void main() {
     if (dot(uv, uv) > 1.0) discard;
     int m = int(FxMode + 0.5);
