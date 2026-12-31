@@ -215,11 +215,11 @@ final class Passage {
          return false;
       }
 
-      for (int a = -35; a <= 35; a += 35) {
+      for (int a = -50; a <= 50; a += 25) { // tudo o que cabe na tela, do pe ate o fim da vista
          Vec3 look = Vec3.directionFromRotation(0.0F, p.getYRot() + a);
-         for (int d = 10; d <= 34; d += 12) {
+         for (int d = 4; d <= 34; d += 6) {
             BlockPos q = BlockPos.containing(p.getEyePosition().add(look.scale(d)));
-            if (!mc.level.hasChunkAt(q) || !mc.levelRenderer.isChunkCompiled(q)) {
+            if (!mc.level.hasChunkAt(q) || !mc.levelRenderer.isChunkCompiled(q) || !mc.levelRenderer.isChunkCompiled(q.below(4))) {
                return false;
             }
          }
