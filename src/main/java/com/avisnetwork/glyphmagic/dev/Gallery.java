@@ -127,7 +127,7 @@ final class Gallery {
    static void plan(BiConsumer<Integer, Runnable> step, Consumer<String> shot, Consumer<Runnable> server, Supplier<ServerPlayer> me, DoubleSupplier floor, Runnable arena, Shots.Scene scene) {
       Minecraft mc = Minecraft.getInstance();
       if (want("magias")) {
-         Object[][] l = {{"M", 9}, {"H", 5}, {"MM", 40}, {"HH", 14}, {"MH", 9, 34}, {"MMM", 22, 48}, {"HHH", 70}, {"FM", 26}, {"GM", 19, 26}, {"RM", 40}, {"VM", 11}, {"TM", 14, 18}, {"LM", 50}, {"SM", 30}, {"AM", 33}, {"FH", 30}, {"GH", 41}, {"RH", 14}, {"VH", 14}, {"TH", 50}, {"LH", 12}, {"SH", 28}, {"AH", 20}, {"FMH", 34}, {"LAM", 50}};
+         Object[][] l = {{"FGM", 34}, {"FSA", 40}, {"GVL", 74}, {"GTH", 26}, {"RAM", 60}, {"VSH", 90}, {"TLS", 60}, {"TLH", 60}, {"TSA", 32}, {"SMH", 40}, {"M", 9}, {"H", 5}, {"MM", 40}, {"HH", 14}, {"MH", 9, 34}, {"MMM", 22, 48}, {"HHH", 70}, {"FM", 26}, {"GM", 19, 26}, {"RM", 40}, {"VM", 11}, {"TM", 14, 18}, {"LM", 50}, {"SM", 30}, {"AM", 33}, {"FH", 30}, {"GH", 41}, {"RH", 14}, {"VH", 14}, {"TH", 50}, {"LH", 12}, {"SH", 28}, {"AH", 20}, {"FMH", 34}, {"LAM", 50}};
          for (Object[] o : l) {
             int[] t = new int[o.length - 1];
             for (int i = 1; i < o.length; i++) {
