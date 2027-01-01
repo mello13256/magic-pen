@@ -334,7 +334,7 @@ public final class AutoTest {
    }
 
    private static void plan() {
-      List<String> peace = List.of("A", "GL", "VL", "VS", "VA", "RA", "TL", "SSS", "SS", "RL", "L", "LL", "MM", "VH", "AH", "HH");
+      List<String> peace = List.of("A", "GL", "VL", "VS", "VA", "RA", "TL", "SSS", "SS", "RL", "L", "LL", "MM", "VH", "AH", "HH", "T", "S", "FH", "GV", "RH", "TM", "RVA");
       int[] n = {0};
       for (Formula f : Formula.all()) {
          if (!Magic.has(f.form)) {
@@ -345,7 +345,7 @@ public final class AutoTest {
          }
 
          if (f.infusion == null && !f.form.equals("VA")) {
-            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "FH").contains(f.form);
+            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "VM", "VLA", "LSA", "SAH", "FTM").contains(f.form);
             step(3, AutoTest::mobs);
             step(slow ? 150 : 75, () -> {
                if (List.of("VT", "VM", "RT").contains(f.form)) {

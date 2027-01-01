@@ -65,6 +65,7 @@ final class Script8 {
    static void write(List<Clip> l) {
       // primeira pessoa, com a tela de verdade: um triangulo e a bola que quica
       Clip a = night(l, "7a_abre", 6);
+      a.time = 12500;
       a.hud = true;
       double[] base = {0, 4};
       Script.mage(a, 0, 0, t -> t > 0.8 && t < 1.7 ? Script.tip("F", (t - 0.8) / 0.8, 0, 13, base) : base);
@@ -84,7 +85,7 @@ final class Script8 {
       b.cue(0.4, () -> Script.cast(b, Director.me(), "V", 0, 0, 9));
       b.cue(1.7, () -> Script.cast(b, Director.me(), "F", 0, 0, 9));
       b.cue(3.9, () -> Script.cast(b, Director.me(), "R", 0, 1.5, 12));
-      b.cam = (t, s) -> Script.set(b, s, 6.4 - t * 0.25, 2.3, 0.5 + t * 0.2, 0, 2.2, 9 + t * 0.4, 64);
+      b.cam = (t, s) -> Script.set(b, s, 5.6 - t * 0.2, 2.0, 2.2 + t * 0.3, 0, 2.2, 9 + t * 0.5, 62);
 
       // cinco armadilhas ligadas, a horda pisa na primeira
       Clip d = night(l, "7a_armadilha", 8);
@@ -114,7 +115,8 @@ final class Script8 {
       d.cam = (t, s) -> Script.set(d, s, 8.6 - t * 0.3, 3.4, 3.5 + t * 0.4, 0, 1.2, 11.5, 62);
 
       // a pagina flutuando, e o que aparece ao tocar nela
-      Clip p = night(l, "7a_pagina", 8);
+      Clip p = night(l, "7a_pagina", 9);
+      p.time = 11800;
       p.hud = true;
       Script.mage(p, 0, 0, t -> t < 2.4 ? new double[]{0, 10 + t * 3} : new double[]{0, 17});
       Runnable set = p.setup;
@@ -133,7 +135,7 @@ final class Script8 {
          t.putBoolean("nova", true);
          Minecraft.getInstance().setScreen(new PageScreen(t));
       });
-      p.cue(7.9, () -> Minecraft.getInstance().setScreen(null));
+      p.cue(8.9, () -> Minecraft.getInstance().setScreen(null));
       p.cam = (t, s) -> {
          s.self = true;
          s.fov = 62;
@@ -158,12 +160,13 @@ final class Script8 {
    private static void mythics(List<Clip> l) {
       Mythic hammer = (Mythic)Things.HAMMER.get(), glass = (Mythic)Things.HOURGLASS.get(), rope = (Mythic)Things.HARPOON.get();
       Clip a = night(l, "7e_malho", 5);
+      a.time = 12500;
       Script.mage(a, 0, 0, t -> Script.aimAt(a, 0, 1.2, 14));
       hold(a, hammer);
       Script.foes(a, 7, 9, 16, 2.4, false);
       a.cue(0.4, () -> swing(() -> Marks.hurl(Director.me(), hammer)));
       a.cue(2.3, () -> swing(() -> Marks.hurl(Director.me(), hammer)));
-      a.cam = (t, s) -> Script.set(a, s, 4.2, 1.9, -1.5 + t * 0.9, 0, 1.5, 9 - t * 0.5, 60);
+      a.cam = (t, s) -> Script.set(a, s, 5.4, 1.9, 0.5 + t * 0.6, 0, 1.3, 7.5, 62);
 
       Clip v = night(l, "7e_vulcao", 6);
       Script.mage(v, 0, -3, t -> new double[]{0, 4});
@@ -176,6 +179,7 @@ final class Script8 {
 
       // balanca de arvore em arvore: duas torres de pedra servem de gancho
       Clip f = night(l, "7e_corda", 6);
+      f.time = 11600;
       Script.mage(f, 0, 0, t -> t < 2.0 ? new double[]{0, -36} : new double[]{0, t < 2.5 ? -20 : -8});
       hold(f, rope);
       loose(f);
@@ -203,6 +207,7 @@ final class Script8 {
       };
 
       Clip g = night(l, "7e_mangual", 6);
+      g.time = 12300;
       Script.mage(g, 0, 0, t -> Script.aimAt(g, 0, 1.2, 9));
       hold(g, rope);
       Script.foes(g, 1, 9, 9.1, 0, false);
@@ -219,21 +224,21 @@ final class Script8 {
          }
       };
       use(g, 0.4, 4.0);
-      g.cam = (t, s) -> Script.set(g, s, 7.5, 4.0, -4.5 + t * 0.4, 0, 1.3, 1.5, 60);
+      g.cam = (t, s) -> Script.set(g, s, 6.6, 3.4, -4.4 + t * 0.4, 0, 1.2, 1.0, 56);
 
       Clip h = night(l, "7e_leviata", 5);
       Script.mage(h, 0, 0, t -> Script.aimAt(h, 0, 1.2, 14));
       hold(h, rope);
       Script.foes(h, 9, 8, 19, 3, false);
       h.cue(0.3, () -> swing(() -> Marks.leviathan(Director.me(), rope)));
-      h.cam = (t, s) -> Script.set(h, s, 8.5, 2.4, 1 + t, 0, 2.2, 8 + t * 1.2, 66);
+      h.cam = (t, s) -> Script.set(h, s, 7.4, 2.0, 2 + t, 0, 2.4, 8 + t * 1.4, 62);
 
       Clip b = night(l, "7e_arco", 6);
-      Script.mage(b, 0, 0, t -> t < 2.6 ? new double[]{Math.sin(t * 2.6) * 24, 1} : new double[]{0, 0});
+      Script.mage(b, 0, 0, t -> t < 2.6 ? new double[]{Math.sin(t * 2.6) * 26, 1} : new double[]{0, 0});
       hold(b, Things.BOW.get());
       Script.foes(b, 7, 13, 17, 7, false);
       use(b, 0.3, 2.9);
-      b.cam = (t, s) -> Script.set(b, s, 2.3, 2.1, -3.2 + t * 0.15, -0.6, 2.0, 9, 64);
+      b.cam = (t, s) -> Script.set(b, s, 1.7, 1.9, -2.5 + t * 0.15, -0.3, 2.0, 9, 54);
 
       Clip r = night(l, "7e_chuva", 6);
       Script.mage(r, 0, 0, t -> Script.aimAt(r, 0, 0.6, 14));
@@ -259,6 +264,6 @@ final class Script8 {
          Director.me().getCooldowns().removeCooldown(glass);
          Marks.moment(Director.me(), glass);
       }));
-      e.cam = (t, s) -> Script.set(e, s, 7.2 - t * 0.2, 2.6, -3.4, 0, 1.6, 6, 64);
+      e.cam = (t, s) -> Script.set(e, s, 6.2 - t * 0.2, 2.3, -2.8, 0.2, 1.5, 5, 60);
    }
 }

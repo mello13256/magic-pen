@@ -397,7 +397,7 @@ public final class TomeScreen extends Screen {
             Ui.fx(this.g, Shade.CIRCLE, cx, cy + w * 0.12, w * (0.1 + (q - 0.59) * 0.8), 1, this.fade * (1 - q) * 2, b.c1, a.c1, 5, 0);
          }
 
-         Ui.center(this.g, a.title + " + " + b.title, cx, cy + w * 0.52, this.al(INK), 1);
+         Ui.center(this.g, a.title + " + " + b.title, cx, cy - w * 0.38, this.al(INK), 1);
       }
    }
 

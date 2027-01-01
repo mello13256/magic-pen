@@ -45,7 +45,8 @@ def base(c,r):
         h=U(.25,.5); p=np.array([(0,0),(1,0),(1-h,-h*U(.7,1.2)),(1,0),(1-h,h*U(.7,1.2))]); a=r.choice([0,90,180,270,45,-45,135,-135]); a=math.radians(a); p=p@np.array([[math.cos(a),math.sin(a)],[-math.sin(a),math.cos(a)]])
     elif c=='!laco':
         t=np.linspace(-1,1,60)*U(3.6,4.3); k=U(.9,1.5); p=np.c_[t*U(.15,.32)-np.sin(t)*.9*k*np.exp(-(t/3.2)**2),-np.cos(t)*.9*np.exp(-(t/4)**2)*1.]
-        p[:,0]=p[:,0]; 
+        if r.random()<.6: # o desenho que o livro mostra
+            p=np.array([(0,1),(.2,.75),(.5,.45),(.68,.2),(.62,.03),(.5,0),(.38,.03),(.32,.2),(.5,.45),(.8,.75),(1,1)])*[U(.7,1.5),1]; p[3:8,0]=p[3:8].mean(0)[0]+(p[3:8,0]-p[3:8].mean(0)[0])*U(.8,1.7)
     elif c=='!coroa': m=U(.4,.7); p=[(0,1),(0,0),(.27,m),(.5,U(-.1,.1)),(.73,m),(1,0),(1,1),(0,1)]; closed=True
     else:
         k=r.random()

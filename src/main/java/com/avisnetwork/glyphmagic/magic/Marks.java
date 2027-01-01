@@ -469,7 +469,8 @@ public final class Marks {
          Vec3 at = from.add(flat.scale(far * q)).add(side.scale(Math.sin(q * 9) * 1.6));
          at = new Vec3(at.x, c.floor(at.add(0, 3, 0)).y - 0.8 + Math.abs(h) * (2.6 + 2.4 * q), at.z);
          Vec3 v = at.subtract(x.pos);
-         for (LivingEntity e : c.along(x.pos, at, 2.1)) {
+         Vec3 low = c.floor(at.add(0, 3, 0)).add(0, 1, 0);
+         for (LivingEntity e : c.living(low, 2.9)) {
             if (x.age - bit.getOrDefault(e, -99) > 14) {
                bit.put(e, x.age);
                c.poke(e, 13);

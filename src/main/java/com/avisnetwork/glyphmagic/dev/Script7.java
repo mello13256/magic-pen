@@ -31,7 +31,8 @@ final class Script7 {
       role("F G R V M FF FR GG GA RT RL VV VVV RS LS GH AH", 3.0, 5, 8, 11, 4, "perto");
       role("FL FM FV GT TT TS TH GM RM MH LL SM FG", 3.6, 5, 8, 11, 4, "meio");
       role("FA RR LA LM AA SA FGR FTM GS", 4.6, 8, 11, 17, 7, "ceu");
-      role("FFF RRR LLL AAA MMM HHH LSA", 6.0, 9, 13, 20, 9, "alto");
+      role("FFF RRR LLL AAA MMM HHH", 6.0, 9, 13, 20, 9, "alto");
+      role("LSA", 7.8, 9, 13, 18, 6, "alto");
       role("VLA", 7.0, 8, 14, 20, 9, "baleia");
       role("FT GR", 4.0, 6, 9, 13, 5, "meio");
       role("L", 3.6, 5, 7, 10, 4, "meio");
