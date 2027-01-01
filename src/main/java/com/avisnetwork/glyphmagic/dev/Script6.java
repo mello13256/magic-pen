@@ -52,7 +52,7 @@ final class Script6 {
 
    static void places(ServerLevel l) {
       String mode = System.getenv("TRAILER");
-      if (!mode.contains("6")) {
+      if (!mode.matches("(?s).*[67].*")) {
          return;
       }
 
