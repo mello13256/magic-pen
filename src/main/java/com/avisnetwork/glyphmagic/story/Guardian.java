@@ -38,6 +38,12 @@ public class Guardian extends Monster {
    private static final EntityDataAccessor<Integer> KEY = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Integer> RUNE = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Integer> WARD = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.INT);
+   private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.INT);
+   /** Gestos: recolhe a magia, solta, marca o chao, tonto, furia. */
+   public static final int CHARGE = 1, LOOSE = 2, STUNT = 3, DAZE = 4, RAGE = 5;
+   /** So no cliente: ha quantos ticks o gesto comecou. */
+   public int actAge = 1000;
+   private int seen, seq;
    private static final Set<String> NO = Set.of("A", "SS", "VL", "VA", "RA", "LS", "GL", "VS", "L", "RL", "MM", "HH", "VH", "LH", "SM", "AH", "GS");
    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Guardião"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
    private BlockPos home = BlockPos.ZERO;
@@ -127,6 +133,30 @@ public class Guardian extends Monster {
       this.entityData.define(RUNE, 0);
       this.entityData.define(WARD, 0);
       this.entityData.define(KEY, 0);
+      this.entityData.define(ACT, 0);
+   }
+
+   private void gesture(int kind, int length) {
+      this.entityData.set(ACT, kind + (Math.min(255, length) << 3) + ((++this.seq & 1023) << 11));
+   }
+
+   /** O gesto de agora, ou zero. */
+   public int act() {
+      return this.actAge <= this.actLength() ? this.entityData.get(ACT) & 7 : 0;
+   }
+
+   public int actLength() {
+      return this.entityData.get(ACT) >> 3 & 255;
+   }
+
+   @Override
+   public void tick() {
+      super.tick();
+      if (this.level().isClientSide) {
+         int now = this.entityData.get(ACT);
+         this.actAge = now != this.seen ? 0 : this.actAge + 1;
+         this.seen = now;
+      }
    }
 
    public int rune() {
@@ -216,6 +246,7 @@ public class Guardian extends Monster {
       if (want > this.phase) {
          this.phase = want;
          this.entityData.set(WARD, 100);
+         this.gesture(RAGE, 36);
          Rune r = runeOf(this.rune());
          this.entityData.set(KEY, (r != null ? against(r) : Rune.ALL[this.random.nextInt(Rune.ALL.length)]).ordinal());
          this.wardFor = 300;
@@ -288,12 +319,14 @@ public class Guardian extends Monster {
             Vec3 lead = Cast.center(foe).add(foe.getDeltaMovement().multiply(6.0, 0.0, 6.0)).add((this.random.nextDouble() - 0.5) * 1.6, 0.0, (this.random.nextDouble() - 0.5) * 1.6);
             c.look = lead.subtract(c.eye).normalize();
             Magic.cast(c);
+            this.gesture(LOOSE, 14);
             this.next = null;
             this.cool = (this.phase == 1 ? 62 : this.phase == 2 ? 50 : 42) + this.random.nextInt(18);
          }
       } else if (--this.cool <= (this.ward() > 0 ? -45 : 0)) {
          this.next = this.pick();
          this.windup = 18 + 5 * this.next.level();
+         this.gesture(CHARGE, this.windup + 2);
          Vec3 at = this.getEyePosition().add(look.normalize().scale(1.4));
          new Fx(FxMsg.CIRCLE, at).to(look.normalize()).size(0.9 + 0.5 * this.next.level()).p(2 + this.next.level()).color(this.next.c1(), this.next.c2()).life(this.windup).send(l);
          Fx.sound(l, at, SoundEvents.EVOKER_PREPARE_ATTACK, 1.2, 1.3 - 0.2 * this.next.level());
@@ -336,6 +369,10 @@ public class Guardian extends Monster {
 
    /** Cada um tem o seu jeito de tomar o chao. */
    private void stunt(ServerLevel l, Player foe) {
+      if (this.windup == 0) {
+         this.gesture(STUNT, 26);
+      }
+
       Vec3 at = this.under(l, foe.position());
       double hit = elemental(this.rune()) ? 6.0 : 8.0;
       Fx.sound(l, this.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.6, 0.7);
@@ -463,6 +500,7 @@ public class Guardian extends Monster {
       new Fx(FxMsg.SHOCK, at).size(4.0).color(this.key().c1, this.key().c2).life(10).send(l);
       if (left <= 0) {
          this.dazed = 75;
+         this.gesture(DAZE, 75);
          this.windup = 0;
          this.next = null;
          new Fx(FxMsg.BURST, at).size(3.0).p(1).color(this.key().c1, this.key().c2).life(36).send(l);

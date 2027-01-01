@@ -318,6 +318,7 @@ final class Script6 {
          seals(l);
          amulet(l);
          duel(l);
+         tests(l);
          coda(l);
       }
    }
@@ -789,6 +790,50 @@ final class Script6 {
       act(k, 0, Titan.OPEN, 0, 0, 3);
       k.cue(0.8, () -> swing(() -> boss.hurt(Director.me().damageSources().genericKill(), 1.0E9F)));
       k.cam = Script.move(k, 6, -1.9, 1.1, -8.2, 0, 1.6, 3, -1.3, 1.2, -7.4, 0, 2.0, 3, 56, 52);
+   }
+
+   // ---- prova de animacao: cada golpe de cada chefe, de perto ----
+
+   private static final int[][] LENGTHS = {{1, 46, 2, 52, 3, 66, 4, 60, 6, 44, 9, 90, 10, 44}, {1, 44, 2, 90, 3, 60, 4, 66, 5, 74, 9, 90, 10, 44}, {1, 52, 2, 96, 4, 84, 5, 48, 9, 90, 10, 44}, {1, 54, 2, 40, 3, 34, 4, 70, 5, 66, 6, 90, 9, 90, 10, 44}};
+
+   private static void tests(List<Clip> l) {
+      for (int k = 0; k < 4; k++) {
+         for (int i = 0; i < LENGTHS[k].length; i += 2) {
+            int a = LENGTHS[k][i];
+            double sec = LENGTHS[k][i + 1] / 20.0 + 0.6, z = k == 3 ? 3 : 4, y = k == 1 ? 5 : k == 2 ? 3 : 0;
+            String n = "7" + "mnsr".charAt(k) + "_" + a;
+            Clip c = k == 3 ? hall(l, n, sec, -3, 1, z) : arena(l, n, k, sec);
+            if (k < 3) {
+               Script.mage(c, 0, -6, t -> new double[]{0, 0});
+               titan(c, k, 1, 0, y, z);
+            }
+
+            act(c, 0.1, a, 0, y, z);
+            c.cam = k == 3 ? watch(c, sec, 4.4, 1.6, -1.2, 4.0, 1.6, -1.0, 1.3, 0.9, 52, 52) : k == 1 ? watch(c, sec, 9, 3, -8, 8, 3, -7, 0.6, 1, 66, 66) : watch(c, sec, 5.5, 2.0, -5.0, 5.0, 2.2, -4.6, k == 0 ? 2.6 : 1.4, 1, 60, 60);
+         }
+      }
+
+      Clip s = giant(l, "7x_sentinela", "fortaleza", 7, 12800, 7);
+      s.mortal = true;
+      Script.mage(s, 0, -4, t -> new double[]{0, 0});
+      foes(s, List.of(Things.SENTINELA.get()), new double[][]{{-0.3, 2.5}});
+      lamps(s, 13, new double[]{-4, 6, 0}, new double[]{4, 6, 4}, new double[]{0, 6, -3});
+      s.pre = 20;
+      s.cam = Script.move(s, 7, 4.2, 1.7, -3.4, -0.4, 1.2, -1.6, 4.0, 1.7, -3.2, -0.4, 1.2, -1.6, 62, 62);
+      Clip g = Script.field(l, "7x_guardiao", 10, 12700);
+      Script.boss(g);
+      g.mortal = true;
+      Script.mage(g, 0, -5, t -> new double[]{0, -10});
+      g.cam = (t, q) -> {
+         Script.set(g, q, 6, 3, -6, 0, 3, 3, 60);
+         for (var e : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (e instanceof com.avisnetwork.glyphmagic.story.Guardian x) {
+               Vec3 at = x.getPosition(Minecraft.getInstance().getFrameTime()).add(0, 1.9, 0), me = g.w(0, 2, -5).subtract(at).normalize();
+               q.look = at;
+               q.pos = at.add(me.scale(5.2)).add(me.z * 3, 0.6, -me.x * 3);
+            }
+         }
+      };
    }
 
    // ---- o fim e a piada ----
