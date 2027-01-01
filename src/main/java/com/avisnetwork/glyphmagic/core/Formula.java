@@ -126,7 +126,8 @@ public final class Formula {
       }
 
       Formula base = ALL.get(form);
-      return "É a magia " + base.name + " carregada de " + infusion.title + ". " + base.text + " " + charge(infusion);
+      String how = form.equals("RH") ? "Enquanto durar, as cinco magias dobradas saem com " + infusion.title + ". " : form.equals("FH") ? "Quando você renasce, o elemento estoura em volta. " : "";
+      return base.name + " + " + infusion.title + ". " + how + charge(infusion);
    }
 
    private static String charge(Rune r) {

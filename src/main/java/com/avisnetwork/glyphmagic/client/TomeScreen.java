@@ -598,6 +598,10 @@ public final class TomeScreen extends Screen {
 
       yy += z + 8;
       float k = f.infusion != null ? 0.82F : 0.95F;
+      while (k > 0.6F && this.font.split(net.minecraft.network.chat.Component.literal(f.text()), (int)(w / k)).size() * 10 * k > this.bottom() - 35 - yy) {
+         k -= 0.05F;
+      }
+
       this.text(x, yy, w, f.text(), INK, k);
       this.charges(f, x, this.bottom() - 31, w);
       this.button(x, this.bottom() - 16, w, n == 1 ? "Trocar o desenho" : own == null ? "Dar um desenho só para ela" : "Trocar o desenho dela", f.c1(), () -> Minecraft.getInstance().setScreen(new PadScreen(this, f.id)));
