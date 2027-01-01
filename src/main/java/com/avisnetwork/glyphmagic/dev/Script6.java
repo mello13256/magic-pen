@@ -563,17 +563,17 @@ final class Script6 {
       a5.cam = watch(a5, 5, 2.4, 1.7, -13.4, 1.9, 1.7, -12.6, 3.2, 0.75, 56, 54);
 
       Clip a6 = arena(l, "6c_mor_malho", 0, 4);
-      Script.mage(a6, 1.6, -3.4, t -> new double[]{0, -6});
+      Script.mage(a6, 7.4, -4.0, t -> new double[]{0, -6});
       loose(a6);
-      titan(a6, 0, 1, 0, 0, 3);
-      act(a6, 0.1, 1, 0, 0, 3);
+      titan(a6, 0, 1, 7, 0, 3);
+      act(a6, 0.1, 1, 7, 0, 3);
       push(a6, 1.05, 0.55, 0.42, -0.35);
-      a6.cam = watch(a6, 4, -4.6, 0.8, -5.4, -4.0, 1.0, -4.8, 2.6, 0.82, 62, 60);
+      a6.cam = watch(a6, 4, 2.2, 0.7, -5.4, 2.8, 0.9, -4.8, 2.6, 0.85, 62, 60);
       Clip a7 = arena(l, "6c_mor_pisao", 0, 4);
       Script.mage(a7, 0, -10, t -> new double[]{0, -6});
-      titan(a7, 0, 0.3, 0, 0, 4);
-      act(a7, 0.1, 2, 0, 0, 4);
-      a7.cam = watch(a7, 4, 2.0, 0.6, -3.8, 1.6, 0.7, -3.2, 2.4, 1, 62, 60);
+      titan(a7, 0, 1, 7, 0, 4);
+      act(a7, 0.1, 2, 7, 0, 4);
+      a7.cam = watch(a7, 4, 9.0, 0.5, -3.6, 8.6, 0.6, -3.0, 2.3, 1, 62, 60);
 
       // Nacar
       Clip b = arena(l, "6c_nac_rugido", 1, 5);
@@ -833,6 +833,32 @@ final class Script6 {
       act(k, 0, Titan.OPEN, 0, 0, 3);
       k.cue(0.8, () -> swing(() -> boss.hurt(Director.me().damageSources().genericKill(), 1.0E9F)));
       k.cam = Script.move(k, 6, -1.9, 1.1, -8.2, 0, 1.6, 3, -1.3, 1.2, -7.4, 0, 2.0, 3, 56, 52);
+      // de perto, para ver cada golpe
+      Clip c1 = hall(l, "6f_corte1", 4, -1.2, 1, 2.0);
+      act(c1, 0.1, 1, 0, 0, 2.0);
+      c1.cam = watch(c1, 4, -4.1, 1.0, -1.4, -3.5, 1.1, -0.8, 1.35, 0.72, 66, 64);
+      Clip c3 = hall(l, "6f_corte3", 4, -1.6, 1, 2.0);
+      act(c3, 0.1, 1, 0, 0, 2.0);
+      c3.cam = watch(c3, 4, 1.5, 0.35, -3.4, 1.2, 0.35, -3.0, 1.5, 0.95, 62, 62);
+      Clip c4 = hall(l, "6f_estocada", 4, 0, 1, 6);
+      act(c4, 0.1, 2, 0, 0, 6);
+      c4.cam = Script.move(c4, 4, 3.9, 1.2, -2.6, 0, 1.25, -1.4, 3.5, 1.15, -2.3, 0, 1.25, -1.3, 62, 58);
+      Clip c5 = hall(l, "6f_crava", 5, -4.5, 1, 3);
+      act(c5, 0.1, 4, 0, 0, 3);
+      c5.cam = watch(c5, 5, -2.8, 0.5, -0.9, -2.2, 0.7, -1.2, 1.2, 1, 64, 70);
+      Clip c6 = hall(l, "6f_gira", 6, -6, 1, 1);
+      act(c6, 0.1, 6, 0, 0, 1);
+      c6.cam = watch(c6, 6, 2.9, 0.9, -3.6, 2.3, 0.9, -3.2, 1.3, 1, 62, 68);
+      Clip c7 = hall(l, "6f_ceu", 5, -3, 1, 4);
+      act(c7, 0.1, 5, 0, 0, 4);
+      c7.cam = watch(c7, 5, -2.9, 0.8, -1.9, -2.4, 0.9, -1.3, 1.7, 0.9, 66, 64);
+      Clip c8 = hall(l, "6f_cai", 6, -3.4, 1, 2.5);
+      act(c8, 0, Titan.OPEN, 0, 0, 2.5);
+      c8.cue(1.3, () -> swing(() -> boss.hurt(Director.me().damageSources().genericKill(), 1.0E9F)));
+      c8.cam = watch(c8, 6, -2.6, 0.9, -2.0, -2.0, 1.0, -1.7, 1.2, 1, 60, 56);
+      Clip c9 = hall(l, "6f_rugido", 4, -7, 1, 2);
+      act(c9, 0.1, Titan.ROAR, 0, 0, 2);
+      c9.cam = watch(c9, 4, 1.4, 0.6, -2.6, 1.0, 0.7, -2.2, 1.5, 1, 60, 56);
    }
 
    // ---- prova de animacao: cada golpe de cada chefe, de perto ----
@@ -863,6 +889,12 @@ final class Script6 {
       lamps(s, 13, new double[]{-4, 6, 0}, new double[]{4, 6, 4}, new double[]{0, 6, -3});
       s.pre = 20;
       s.cam = Script.move(s, 7, 4.2, 1.7, -3.4, -0.4, 1.2, -1.6, 4.0, 1.7, -3.2, -0.4, 1.2, -1.6, 62, 62);
+      Clip m = Script.field(l, "7x_margem", 6, 12600);
+      m.mortal = true;
+      Script.mage(m, 0, -5, t -> new double[]{0, 0});
+      foes(m, List.of(Things.SCRIBE.get(), Things.BLOT.get(), Things.SCRIBE.get(), Things.CRANE.get(), Things.MOTH.get()), new double[][]{{0, 2}, {2, 1}, {-2, 2.5}, {3, 3}, {-3, 1}});
+      m.pre = 16;
+      m.cam = Script.move(m, 6, 3.4, 1.7, -2.6, -0.2, 1.3, 1.4, 3.0, 1.6, -2.2, -0.2, 1.3, 1.4, 56, 54);
       Clip g = Script.field(l, "7x_guardiao", 10, 12700);
       Script.boss(g);
       g.mortal = true;
