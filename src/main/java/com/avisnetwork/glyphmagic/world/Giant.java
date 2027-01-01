@@ -122,6 +122,24 @@ public final class Giant extends Structure {
       }
    }
 
+   /** Troca por magma as fogueiras empilhadas nas chamines, menos a de cima. So mexe no que e da fortaleza. */
+   public static int chimneys(net.minecraft.server.level.ServerLevel l, net.minecraft.world.level.chunk.LevelChunk c, java.util.List<BlockPos> fires) {
+      var reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE);
+      var fort = net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, GlyphMagic.id("fortaleza"));
+      int n = 0;
+      for (BlockPos p : fires) {
+         BlockState s = c.getBlockState(p);
+         if (!s.is(Blocks.CAMPFIRE) || s.getValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE) && l.isEmptyBlock(p.above()) && !l.getBlockState(p.north()).is(Blocks.CAMPFIRE) || !l.structureManager().getStructureWithPieceAt(p, fort).isValid()) {
+            continue;
+         }
+
+         l.setBlock(p, Blocks.MAGMA_BLOCK.defaultBlockState(), 2 | 16);
+         n++;
+      }
+
+      return n;
+   }
+
    /** Para os testes: quanto custa assentar um pedaco do mundo, do jeito antigo e do novo, e o corte. */
    public static long[] time(net.minecraft.server.level.ServerLevel l, ResourceLocation id) {
       BlockPos at = new BlockPos(600, 220, 600);

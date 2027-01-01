@@ -95,7 +95,7 @@ def fortaleza():
             for h in range(3): [s.set(*q, 'orange_stained_glass') for q in ((k + 2, y + h, -K), (k + 2, y + h, K), (-K, y + h, k + 2), (K, y + h, k + 2)) if abs(k + 2) < K - 1]; [s.set(*q, 'air') for q in ((k + 2, y + h, -K + 1), (k + 2, y + h, K - 1), (-K + 1, y + h, k + 2), (K - 1, y + h, k + 2)) if abs(k + 2) < K - 1]
     s.air(-2, 1, K - 1, 2, 5, K + 1); s.box(-3, 6, K + 1, 3, 6, K + 2, V); s.box(-K - 1, 35, -K - 1, K + 1, 35, K + 1, F); [s.box(a, 36, b, a + 1, 37, b + 1, W) for a in range(-16, 16, 4) for b in (-16, 15)]; [s.box(b, 36, a, b + 1, 37, a + 1, W) for a in range(-16, 16, 4) for b in (-16, 15)]
     for x, z, h in ((-8, -8, 16), (8, -8, 20), (0, 8, 12)):
-        for y in range(36, 36 + h): s.disc(y, 3.4 if y < 36 + h - 2 else 4.2, lambda a, b, d, y=y: V if y % 6 == 0 else W() if d > 2 else ('magma_block' if y < 36 + h - 3 else 'campfire') if y > 36 + h - 5 else 'magma_block', cx=x, cz=z)
+        for y in range(36, 36 + h): s.disc(y, 3.4 if y < 36 + h - 2 else 4.2, lambda a, b, d, y=y: V if y % 6 == 0 else W() if d > 2 else 'magma_block', cx=x, cz=z) # so UMA fogueira por chamine: a fumaca dela aparece de qualquer distancia, e cem delas comiam o jogo
         s.set(x, 36 + h, z, 'campfire', facing='north', lit='true', signal_fire='true', waterlogged='false')
     # escadas entre os andares: uma em cada canto oposto
     side = 1

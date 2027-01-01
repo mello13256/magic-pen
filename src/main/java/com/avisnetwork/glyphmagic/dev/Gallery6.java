@@ -159,22 +159,46 @@ final class Gallery6 {
       });
       step.accept(6, Sampler::start);
       for (int i = 0; i < 70; i++) {
-         boolean go = i % 2 == 0;
-         step.accept(3, () -> {
-            Minecraft.getInstance().options.keyUp.setDown(go);
-            Minecraft.getInstance().options.keyDown.setDown(!go);
-         });
+         step.accept(4, () -> Minecraft.getInstance().level.getEntitiesOfClass(com.avisnetwork.glyphmagic.world.PortalEntity.class, Minecraft.getInstance().player.getBoundingBox().inflate(4)).stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(Minecraft.getInstance().player))).ifPresent(e -> {
+            var p = Minecraft.getInstance().player;
+            p.setDeltaMovement(com.avisnetwork.glyphmagic.world.PortalEntity.facing(e.face()).scale(e.side(p.position()) >= 0 ? -0.3 : 0.3));
+         }));
          if (i == 20 || i == 41) {
             shot.accept("q_meio_" + i);
          }
       }
 
       step.accept(1, () -> {
-         Minecraft.getInstance().options.keyDown.setDown(false);
          Sampler.stop("no_meio");
          int[] n = Peek.passages();
          check("foi e voltou no meio do portal sem fechar o jogo", n[0] > 8, java.util.Arrays.toString(n));
       });
+      // a fumaca das chamines da fortaleza, vista de longe: o molde antigo contra o novo
+      BlockPos far = new BlockPos(-90, 0, 40);
+      on(20, () -> {
+         com.avisnetwork.glyphmagic.world.PortalEntity.dismiss(me.get(), true);
+         ServerPlayer p = me.get();
+         p.teleportTo(p.serverLevel(), 0.5, floor.getAsDouble(), 0.5, 66, -8);
+         for (int i = 0; i < 104; i++) {
+            BlockPos q = far.offset(i % 3 * 9 + i / 3 % 6, (int)floor.getAsDouble() + 30 + i / 18 * 2, i / 3 / 6 % 6);
+            p.serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState(), 2);
+         }
+      });
+      step.accept(260, () -> {
+      });
+      window("fogueiras_antes", 160);
+      step.accept(1, () -> GlyphMagic.LOGGER.info("AUTOTESTE PERFIL particulas com 104 fogueiras: {}", Minecraft.getInstance().particleEngine.countParticles()));
+      on(1, () -> {
+         for (BlockPos q : BlockPos.betweenClosed(far.offset(0, (int)floor.getAsDouble() + 30, 0), far.offset(30, (int)floor.getAsDouble() + 44, 8))) {
+            if (q.getX() % 9 != 0 || q.getZ() != far.getZ() || q.getY() != (int)floor.getAsDouble() + 30) {
+               me.get().serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+         }
+      });
+      step.accept(260, () -> {
+      });
+      window("fogueiras_agora", 160);
+      step.accept(1, () -> GlyphMagic.LOGGER.info("AUTOTESTE PERFIL particulas com uma por chamine: {}", Minecraft.getInstance().particleEngine.countParticles()));
       on(20, () -> {
          ServerLevel l = me.get().serverLevel();
          for (String n : new String[]{"castelo", "fortaleza", "catedral"}) {

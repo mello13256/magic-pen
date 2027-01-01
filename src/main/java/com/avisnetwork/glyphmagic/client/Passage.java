@@ -147,7 +147,7 @@ final class Passage {
       }
 
       for (PortalEntity o : mc.level.getEntitiesOfClass(PortalEntity.class, p.getBoundingBox().inflate(5.0))) {
-         near = true;
+         near |= Math.abs(o.side(at)) < 1.4 && o.within(at, 0.5);
          if (o.tickCount < 6) {
             continue;
          }

@@ -110,6 +110,25 @@ public final class ServerEvents {
       }
    }
 
+   /** Fortalezas de mundos antigos nasceram com cem fogueiras dentro das chamines, e a fumaca delas pesa de qualquer distancia. */
+   @SubscribeEvent
+   public static void chunk(net.minecraftforge.event.level.ChunkEvent.Load e) {
+      if (!(e.getLevel() instanceof ServerLevel l) || !(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk c)) {
+         return;
+      }
+
+      java.util.List<net.minecraft.core.BlockPos> fires = new java.util.ArrayList<>();
+      for (var b : c.getBlockEntities().entrySet()) {
+         if (b.getValue() instanceof net.minecraft.world.level.block.entity.CampfireBlockEntity) {
+            fires.add(b.getKey().immutable());
+         }
+      }
+
+      if (fires.size() >= 6) {
+         l.getServer().tell(new net.minecraft.server.TickTask(l.getServer().getTickCount() + 2, () -> com.avisnetwork.glyphmagic.world.Giant.chimneys(l, c, fires)));
+      }
+   }
+
    @SubscribeEvent
    public static void livingTick(LivingEvent.LivingTickEvent e) {
       LivingEntity v = e.getEntity();
