@@ -312,7 +312,7 @@ final class Script6 {
 
    static void write(List<Clip> l) {
       scout(l);
-      if (System.getenv("TRAILER").contains("6")) {
+      if (System.getenv("TRAILER").matches("(?s).*[67].*")) {
          prologue(l);
          dungeons(l);
          seals(l);
