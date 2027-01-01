@@ -96,7 +96,7 @@ public final class ItemLook implements IClientItemExtensions {
          pose.scale(1, -1, -1);
          float glow = 0.85F + 0.15F * (float)Math.sin(now * 0.12);
          switch (n) {
-            case "selo" -> Regal.rings(m, now, how == ItemDisplayContext.GUI ? 0.35 : 0.8, how == ItemDisplayContext.GROUND ? 1.6 : 0.5);
+            case "selo" -> Regal.rings(m, now, how == ItemDisplayContext.GUI ? 0.35 : 0.6, how == ItemDisplayContext.GROUND ? 1.6 : 0.5);
             case "malho" -> {
                m.get("chama").turn(0, now * 0.1, 0);
                m.get("chama").size = 1 + 0.12F * (float)Math.sin(now * 0.3);
@@ -112,6 +112,8 @@ public final class ItemLook implements IClientItemExtensions {
                   double k = Math.min(1, p.getTicksUsingItem() / 18.0);
                   m.get("gC").turn(-0.35 * k, 0, 0);
                   m.get("gB").turn(0.35 * k, 0, 0);
+                  m.get("fioC").turn(0.62 * k, 0, 0); // o fio abre para tras, na direcao da mao
+                  m.get("fioB").turn(-0.62 * k, 0, 0);
                   glow = (float)(0.6 + 0.4 * k);
                }
             }

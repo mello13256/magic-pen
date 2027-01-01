@@ -173,11 +173,17 @@ def fisga():
     P('ponta', 'tudo', (0, -13, 0)); B('ponta', -.9, -9, -.5, 1.8, 9.4, 1, nac('meio')); P('pontab', 'ponta', (0, -9, 0), (0, 0, 45)); B('pontab', -.9, -.9, -.45, 1.8, 1.8, .9, nac('cheio'))
     for w, k in (('D', -1), ('E', 1)): P('gancho' + w, 'ponta', (0, 0, 0), (0, 0, k * 46)); B('gancho' + w, -.7, -6, -.45, 1.4, 6.4, .9, nac()); P('gancho' + w + 'b', 'gancho' + w, (0, -5.6, 0), (0, 0, k * -56)); B('gancho' + w + 'b', -.55, -5.6, -.4, 1.1, 5.8, .8, per()); P('farpa' + w, 'gancho' + w + 'b', (0, -4.6, 0), (0, 0, k * -140)); B('farpa' + w, -.35, -2.6, -.3, .7, 2.8, .6, nac('cheio'))
     return m
-def arco():
-    m = Molde('arco', 128, 43, 6); P, B = m.part, m.box; P('tudo'); B('tudo', -1, -3, -1, 2, 6, 2, COURO); B('tudo', -1.3, -3.6, -1.3, 2.6, 1, 2.6, ou()); B('tudo', -1.3, 2.6, -1.3, 2.6, 1, 2.6, ou()); B('tudo', -.7, -.7, -1.8, 1.4, 1.4, 1, ou('cheio'))
-    for w, k in (('C', -1), ('B', 1)): # galhos curvos com penas de vidro
-        P('g' + w, 'tudo', (0, k * 3.2, 0), (k * 16, 0, 0)); B('g' + w, -.7, 0 if k > 0 else -7, -.8, 1.4, 7, 1.6, ou()); P('g' + w + 'b', 'g' + w, (0, k * 6.8, 0), (k * -34, 0, 0)); B('g' + w + 'b', -.55, 0 if k > 0 else -7, -.6, 1.1, 7, 1.2, ou()); P('g' + w + 'c', 'g' + w + 'b', (0, k * 6.8, 0), (k * 52, 0, 0)); B('g' + w + 'c', -.4, 0 if k > 0 else -3, -.4, .8, 3, .8, ou('cheio'))
-        [(P(f'v{w}{i}', 'g' + w + ('b' if i > 1 else ''), (0, k * (1.5 + (i % 2) * 3), -.6), (k * (62 - i * 8), 0, 0)), B(f'v{w}{i}', -.25, 0 if k > 0 else -5.5 + i * .5, -1.1, .5, 5.5 - i * .5, 2.2, vit(VID[i], VID[i + 1], VID[i + 2]))) for i in range(4)]
+def arco(): # dois ramos em curva que afinam ate a ponta, penas de vidro de uma cor so e um fio de luz
+    m = Molde('arco', 128, 43, 8); P, B = m.part, m.box; P('tudo'); B('tudo', -.95, -2.9, -1.0, 1.9, 5.8, 2.0, COURO); B('tudo', -1.2, -3.5, -1.3, 2.4, .9, 2.6, ou()); B('tudo', -1.2, 2.6, -1.3, 2.4, .9, 2.6, ou()); P('olho', 'tudo', (0, 0, -1.3), (0, 0, 45)); B('olho', -.8, -.8, -.5, 1.6, 1.6, .8, ou('cheio'))
+    vidro = lambda c: Mat(np.array([rgb(c) * .18, rgb(c) * .5, rgb(c) * .9, rgb(c) * .6 + 102]), c, 'cheio', rough=.10, spec=.5, forca=.62); G = (26, 9, 7, 5, -58); Ls = (3.8, 3.8, 3.6, 3.2, 2.2)
+    for w, k in (('C', -1), ('B', 1)):
+        pai, y, z, ang = 'tudo', 0., 0., 0.
+        for i, (g, L) in enumerate(zip(G, Ls)):
+            n = 'g' + w + ('' if i == 0 else str(i)); P(n, pai, (0, k * (3.0 if i == 0 else Ls[i - 1] - .15), 0), (k * g, 0, 0)); W = 1.5 - i * .19; D = 1.8 - i * .22; B(n, -W / 2, 0 if k > 0 else -L, -D / 2, W, L, D, ou() if i < 4 else ou('meio')); B(n, -W / 2 - .12, (L - .55) * k - (.5 if k < 0 else 0), -D / 2 - .12, W + .24, .5, D + .24, per())
+            if i in (1, 2, 3):
+                for q in (0, 1): a = f'v{w}{i}{q}'; E = 5.6 - i * .8 - q * .5; P(a, n, (0, k * (.3 + q * 1.7), -D / 2 + .3), (k * -(58 - i * 5), 0, 0)); B(a, -.22, 0 if k > 0 else -E, -.75, .44, E, 1.5, vidro(VID[(i * 2 + q) % 6]))
+            y0 = (3.0 if i == 0 else Ls[i - 1] - .15); a = math.radians(ang); y += y0 * math.cos(a); z += y0 * math.sin(a); ang += g; pai = n
+        a = math.radians(ang); y += (Ls[4] - .3) * math.cos(a); z += (Ls[4] - .3) * math.sin(a); H = math.hypot(y, 0); P('fio' + w, pai, (0, k * (Ls[4] - .3), 0), (k * -ang, 0, 0)); B('fio' + w, -.11, -H if k > 0 else 0, -.11, .22, H, .22, Mat(ramp(0xFFE9A0, 0xFFFFFF), 0xFFF2C0, 'cheio'))
     return m
 def ampulheta():
     m = Molde('ampulheta', 128, 47, 6); P, B = m.part, m.box; areia = Mat(ramp(0x0C2A1A, 0x1E7A48, 0x54D88A, 0xCCFFE0), JADE, 'cheio'); vidro = Mat(ramp(0x24443C, 0x4A7A6C, 0x9CD0BE, 0xEFFFF8), JADE, None, spec=.6, rough=.08)

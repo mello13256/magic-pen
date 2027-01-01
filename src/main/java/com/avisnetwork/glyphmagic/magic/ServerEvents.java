@@ -113,7 +113,7 @@ public final class ServerEvents {
    /** Fortalezas de mundos antigos nasceram com cem fogueiras dentro das chamines, e a fumaca delas pesa de qualquer distancia. */
    @SubscribeEvent
    public static void chunk(net.minecraftforge.event.level.ChunkEvent.Load e) {
-      if (!(e.getLevel() instanceof ServerLevel l) || !(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk c)) {
+      if (!(e.getLevel() instanceof net.minecraft.server.level.ServerLevel l) || !(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk c)) {
          return;
       }
 
