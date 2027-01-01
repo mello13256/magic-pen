@@ -23,7 +23,8 @@ public final class Probing {
       return Works.charged(who) ? Works.spice(new Cast(who, Formula.of(id), who.getLookAngle(), 1.0)).inf : null;
    }
 
+   /** As do Coracao ficam de fora: nelas o extra vai para a proxima magia, e isso tem teste proprio. */
    public static List<String> silent() {
-      return Formula.all().stream().filter(f -> f.infusion != null && !Cast.SPICED.contains(f.id)).map(f -> f.id).toList();
+      return Formula.all().stream().filter(f -> f.infusion != null && !f.form.equals("RH") && !Cast.SPICED.contains(f.id)).map(f -> f.id).toList();
    }
 }

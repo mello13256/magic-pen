@@ -324,6 +324,8 @@ public final class AutoTest {
       return c;
    }
 
+   private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
+
    private static float hurt() {
       float s = 0;
       for (Mob m : MOBS) {
@@ -435,18 +437,19 @@ public final class AutoTest {
       }
 
       step(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE carga sem agir na primeira rodada: {}", com.avisnetwork.glyphmagic.magic.Probing.silent()));
-      for (int i = 0; i < 50; i++) {
+      for (int i = 0; i < 76; i++) {
          step(3, () -> {
             Magic.clear();
             if (!com.avisnetwork.glyphmagic.magic.Probing.silent().isEmpty()) {
                mobs();
             }
          });
-         int k = i;
-         step(70, () -> {
-            List<String> l = com.avisnetwork.glyphmagic.magic.Probing.silent();
-            if (!l.isEmpty()) {
-               cast(l.get(k % l.size()));
+         step(64, () -> {
+            for (String id : com.avisnetwork.glyphmagic.magic.Probing.silent()) {
+               if (TRIED.add(id)) {
+                  cast(id);
+                  break;
+               }
             }
          });
       }
