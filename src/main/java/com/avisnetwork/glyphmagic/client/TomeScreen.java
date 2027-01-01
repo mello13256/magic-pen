@@ -543,8 +543,9 @@ public final class TomeScreen extends Screen {
          boolean on = q.id.equals(f.id);
          if (this.spot(x0 - 1, y - 1, z + 2, z + 2, () -> {
             picked = on ? q.form : q.id;
-            for (int i = 0; i < 3; i++) {
-               mix[i] = i < q.runes.size() && tab == 2 ? q.runes.get(i) : mix[i];
+            if (tab == 2) {
+               MIX.clear();
+               MIX.addAll(Formula.of(picked).runes);
             }
 
             Draw.sound(SoundEvents.AMETHYST_BLOCK_HIT, 1.6F, 0.6F);
@@ -623,7 +624,7 @@ public final class TomeScreen extends Screen {
             this.g.fill((int)cx, (int)cy, (int)(cx + c), (int)(cy + c), this.al(0x60503080));
          }
 
-         if (f.id.equals(picked)) {
+         if (Formula.of(picked) != null && f.form.equals(Formula.of(picked).form)) {
             this.g.renderOutline((int)cx, (int)cy, (int)c, (int)c, this.al(GOLD));
          }
 
