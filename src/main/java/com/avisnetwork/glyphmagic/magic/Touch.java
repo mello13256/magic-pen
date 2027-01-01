@@ -90,12 +90,55 @@ public final class Touch {
          }
 
          if (c.inf != null) {
-            Cast.SPICED.add(c.f.id);
+            c.spiced();
             rune(c, c.inf, e, 1.2);
          }
       }
 
       return ok;
+   }
+
+   /** O elemento extra nao depende de a magia bater: enquanto ela durar, ele estoura sozinho em quem estiver perto. */
+   static void spark(Cast c) {
+      Live w = c.live(620, c.eye, x -> {
+         if (x.age % 8 != 0 || x.age < 16) {
+            return;
+         }
+
+         boolean boon = Boons.holds(c);
+         Vec3 from = boon ? Cast.center(c.caster) : null;
+         for (Live l : Magic.LIVE) {
+            if (l.cast == c && l != x && !l.dead) {
+               from = l.pos;
+               break;
+            }
+         }
+
+         if (from == null && x.age > 40) {
+            x.kill();
+            return;
+         }
+
+         if (c.level.getGameTime() - c.lastExtra < 48L) {
+            return;
+         }
+
+         List<LivingEntity> near = from == null ? List.of() : c.nearest(from, 7.0);
+         if (near.isEmpty()) {
+            near = c.nearest(from == null ? c.ground(30.0) : Cast.center(c.caster), 7.0);
+         }
+
+         if (!near.isEmpty()) {
+            LivingEntity e = near.get(0);
+            Vec3 at = Cast.center(e);
+            if (from != null && from.distanceTo(at) > 1.5) {
+               new Fx(FxMsg.BEAM, from).to(at).size(0.07).color(c.inf.c1, c.inf.c2).life(8).send(c.level);
+            }
+
+            impact(c, c.inf, at);
+         }
+      });
+      w.dismissable = false;
    }
 
    static void slow(LivingEntity e, int ticks, int level) {
@@ -178,7 +221,7 @@ public final class Touch {
 
    static void impact(Cast c, Rune r, Vec3 at) {
       if (r == c.inf) {
-         Cast.SPICED.add(c.f.id);
+         c.spiced();
       }
 
       Vec3 floor = c.floor(at);

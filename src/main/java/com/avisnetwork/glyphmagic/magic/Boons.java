@@ -34,6 +34,12 @@ public final class Boons {
    private Boons() {
    }
 
+   /** Esta magia ainda esta vestida em quem a conjurou? */
+   static boolean holds(Cast c) {
+      UUID id = c.caster.getUUID();
+      return PACT.get(id) == c || MIST.get(id) == c || ARMOR.get(id) == c;
+   }
+
    static void clear() {
       PACT.clear();
       MIST.clear();

@@ -69,6 +69,10 @@ public final class Magic {
                Echoes.cast(c);
             }
 
+            if (c.inf != null && !c.f.form.equals("FH") && !c.f.form.equals("RH")) {
+               Touch.spark(c);
+            }
+
             return true;
          }
       } catch (RuntimeException e) {

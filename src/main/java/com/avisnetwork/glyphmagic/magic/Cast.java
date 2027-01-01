@@ -52,7 +52,8 @@ public final class Cast {
    public String failed;
    final RandomSource rnd;
    final Map<Live, Runnable> quiet = new HashMap<>();
-   private long lastImpact = -99L;
+   long lastImpact = -99L;
+   long lastExtra = -99L;
    private long lastStrike = -99L;
    private int impacts;
    int chain;
@@ -262,6 +263,12 @@ public final class Cast {
 
    /** Formulas cujo elemento extra ja agiu de verdade (para o teste). */
    static final java.util.Set<String> SPICED = new java.util.HashSet<>();
+
+   /** O elemento extra agiu agora. */
+   void spiced() {
+      SPICED.add(this.f.id);
+      this.lastExtra = this.level.getGameTime();
+   }
 
    void charge(Rune r) {
       this.inf = r;

@@ -434,6 +434,24 @@ public final class AutoTest {
          step(3, Magic::clear);
       }
 
+      step(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE carga sem agir na primeira rodada: {}", com.avisnetwork.glyphmagic.magic.Probing.silent()));
+      for (int i = 0; i < 50; i++) {
+         step(3, () -> {
+            Magic.clear();
+            if (!com.avisnetwork.glyphmagic.magic.Probing.silent().isEmpty()) {
+               mobs();
+            }
+         });
+         int k = i;
+         step(70, () -> {
+            List<String> l = com.avisnetwork.glyphmagic.magic.Probing.silent();
+            if (!l.isEmpty()) {
+               cast(l.get(k % l.size()));
+            }
+         });
+      }
+
+      check("o elemento extra age nas 185 combinacoes", () -> com.avisnetwork.glyphmagic.magic.Probing.silent().isEmpty());
       step(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE carga sem agir nesta rodada: {}", com.avisnetwork.glyphmagic.magic.Probing.silent()));
       check("285 combinacoes, 185 com carga", () -> n[0] == 185 && Formula.all().size() == 285);
       step(3, AutoTest::mobs);

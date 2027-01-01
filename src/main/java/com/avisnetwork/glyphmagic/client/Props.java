@@ -132,36 +132,43 @@ final class Props {
    }
 
    private static void jaws(double age, double left) {
-      double open = age < 24 ? ease((age - 4) / 16) : Math.max(0, 1 - (age - 24) / 3), up = ease(age / 12);
-      double chew = age > 36 && age < 54 ? 0.16 * Math.abs(Math.sin((age - 36) * 0.52)) : 0;
-      open = age > 57 ? ease((age - 57) / 3) * 0.9 : open + chew;
-      push(0, -2.6 * (1 - up) - (left < 12 ? (1 - left / 12) * 3.2 : 0), 0);
-      for (int k = 0; k < 2; k++) {
-         push(0, -0.2, 0);
+      double shut = age < 24 ? 0 : Math.min(1, (age - 24) / 3), up = ease(age / 12);
+      shut -= age > 36 && age < 56 ? 0.2 * Math.pow(Math.abs(Math.sin((age - 38) * 0.39)), 2) : 0;
+      shut = age > 57 ? Math.max(0, 1 - (age - 57) / 3) : shut;
+      push(0, -1.6 * (1 - up) - (left < 12 ? (1 - left / 12) * 3.2 : 0), 0);
+      for (int k = 0; k < 2; k++) { // as duas metades dobram para cima como armadilha de urso
+         push(0, 0.1, 0);
          ry(k * 180);
-         rx(8 + 62 * open);
-         // meia mandibula: arco de pedra com gengiva e dentes, dobra no meio
+         pose.translate(0, 0, 0.12);
+         rx(-(3 + 84 * shut));
          for (int i = 0; i <= 8; i++) {
-            double a = Math.PI * i / 8, x = Math.cos(a) * 4.0, z = Math.sin(a) * 4.0;
-            push(x, 0.2, z);
+            double a = Math.PI * i / 8;
+            push(Math.cos(a) * 4.0, 0, Math.sin(a) * 4.0);
             ry(-Math.toDegrees(a) + 90);
-            b(i % 2 == 0 ? Blocks.BLACKSTONE : Blocks.DEEPSLATE, 0, -0.1, 0.1, 1.75, 1.3, 1.3);
-            b(Blocks.NETHER_WART_BLOCK, 0, 0.55, -0.2, 1.55, 0.35, 0.9);
-            double h = i % 2 == 0 ? 2.1 : 1.3;
-            b(Blocks.BONE_BLOCK, 0, 0.6 + h * 0.3, -0.25, 0.72, h * 0.6, 0.6);
-            b(Blocks.BONE_BLOCK, 0, 0.6 + h * 0.75, -0.3, 0.42, h * 0.4, 0.36);
+            b(i % 2 == 0 ? Blocks.BLACKSTONE : Blocks.DEEPSLATE, 0, -0.1, 0.1, 1.75, 1.1, 1.2);
+            b(Blocks.NETHER_WART_BLOCK, 0, 0.5, -0.1, 1.55, 0.3, 0.9);
+            double h = (i + k) % 2 == 0 ? 2.5 : 1.5;
+            rx(-8);
+            b(Blocks.BONE_BLOCK, 0, 0.5 + h * 0.3, -0.2, 0.8, h * 0.6, 0.62);
+            b(Blocks.BONE_BLOCK, 0, 0.5 + h * 0.72, -0.2, 0.46, h * 0.5, 0.36);
             pose.popPose();
          }
 
-         b(Blocks.NETHER_WART_BLOCK, 0, -0.35, 1.9, 6.4, 0.5, 3.7);
-         b(Blocks.BLACKSTONE, 0, -0.85, 1.9, 7.2, 0.6, 4.2);
-         if (k == 0) { // lingua
+         b(Blocks.NETHER_WART_BLOCK, 0, -0.25, 1.9, 6.6, 0.3, 3.7);
+         b(Blocks.BLACKSTONE, 0, -0.75, 1.9, 7.3, 0.8, 4.2);
+         b(Blocks.DEEPSLATE, 0, -1.4, 1.9, 5.4, 0.7, 3.4);
+         b(Blocks.BLACKSTONE, 0, -1.95, 1.8, 3.2, 0.6, 2.3);
+         for (int i = -1; i <= 1; i++) { // espinhos nas costas
+            b(Blocks.CRYING_OBSIDIAN, i * 1.1, -2.5, 1.5 + (i == 0 ? 0.5 : 0), 0.5, 0.9, 0.5);
+         }
+
+         if (k == 0) {
             b(Blocks.CRIMSON_PLANKS, 0, 0.05, 2.0, 1.9, 0.4, 3.0);
-         } else { // olhos
-            for (int s = -1; s <= 1; s += 2) {
-               b(Blocks.PEARLESCENT_FROGLIGHT, s * 2.1, -1.15, 2.6, 0.9, 0.5, 0.9, GLOW);
-               b(Blocks.BLACK_CONCRETE, s * 2.1, -1.35, 2.6, 0.28, 0.3, 0.7);
-            }
+         }
+
+         for (int s = -1; s <= 1; s += 2) {
+            b(Blocks.PEARLESCENT_FROGLIGHT, s * 2.3, -1.35, 3.1, 1.2, 0.95, 0.7, GLOW);
+            b(Blocks.BLACK_CONCRETE, s * 2.3, -1.6, 3.15, 0.3, 0.6, 0.75);
          }
 
          pose.popPose();
@@ -203,15 +210,18 @@ final class Props {
          }
 
          double br = 1 + 0.02 * Math.sin(age * 0.09);
-         for (int i = 0; i < 26; i++) {
-            double h = 1 - 2 * (i + 0.5) / 26, a = i * 2.39996, r = Math.sqrt(1 - h * h), k = 3.3 * crown * br;
-            Block leaf = i % 5 == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : i % 3 == 0 ? Blocks.AZALEA_LEAVES : Blocks.MOSS_BLOCK;
-            b(leaf, Math.cos(a) * r * k, y + 1.6 * crown + h * k * 0.62, Math.sin(a) * r * k, 2.0 * crown, 1.7 * crown, 2.0 * crown);
+         for (int i = 0; i < 46; i++) {
+            double h = 1 - 2 * (i + 0.5) / 46, a = i * 2.39996, r = Math.sqrt(1 - h * h), k = 3.1 * crown * br;
+            Block leaf = i % 4 == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : i % 4 == 2 ? Blocks.AZALEA_LEAVES : i % 7 == 1 ? Blocks.CHERRY_LEAVES : Blocks.MOSS_BLOCK;
+            double z = (1.35 + 0.75 * ((i * 7) % 5) / 4.0) * crown;
+            b(leaf, Math.cos(a) * r * k, y + 1.7 * crown + h * k * 0.74, Math.sin(a) * r * k, z, z * 0.85, z);
          }
 
-         b(Blocks.MOSS_BLOCK, 0, y + 1.7 * crown, 0, 4.6 * crown, 3.0 * crown, 4.6 * crown);
+         b(Blocks.MOSS_BLOCK, 0, y + 1.7 * crown, 0, 3.9 * crown, 3.1 * crown, 3.9 * crown);
+         b(Blocks.MOSS_BLOCK, 0, y + 1.6 * crown, 0, 5.2 * crown, 1.5 * crown, 2.9 * crown);
+         b(Blocks.MOSS_BLOCK, 0, y + 1.6 * crown, 0, 2.9 * crown, 1.5 * crown, 5.2 * crown);
          for (int i = 0; i < 9; i++) { // frutas de luz penduradas
-            double a = i * 2.1 + 0.4, r = (1.8 + (i % 3) * 0.75) * crown, d = 0.5 + 0.35 * (i % 2) + 0.06 * Math.sin(age * 0.12 + i);
+            double a = i * 2.1 + 0.4, r = (1.3 + (i % 3) * 0.7) * crown, d = 0.75 + 0.35 * (i % 2) + 0.06 * Math.sin(age * 0.12 + i);
             b(Blocks.SHROOMLIGHT, Math.cos(a) * r, y + (0.05 - d) * crown, Math.sin(a) * r, 0.46 * crown, 0.5 * crown, 0.46 * crown, GLOW);
          }
       }
@@ -223,7 +233,7 @@ final class Props {
       shrink(left, 8);
       push(0, fall(age, 9, 26) - 0.7, 0);
       rz(11);
-      Block m = Blocks.NETHERITE_BLOCK, n = Blocks.POLISHED_DEEPSLATE;
+      Block m = Blocks.OXIDIZED_COPPER, n = Blocks.IRON_BLOCK;
       b(n, 0, 3.3, 0, 0.8, 6.4, 0.8);
       b(Blocks.GOLD_BLOCK, 0, 5.3, 0, 1.0, 0.3, 1.0);
       b(m, 0, 5.75, 0, 4.4, 0.55, 0.6);

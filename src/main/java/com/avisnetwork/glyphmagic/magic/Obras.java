@@ -181,6 +181,11 @@ final class Obras {
          }
 
          x.moveTo(now, c.look);
+         if (x.age > 3 && from.distanceTo(now) > 0.2) { // a cauda
+            boolean hot = x.age % 2 == 0;
+            new Fx(FxMsg.BEAM, from).to(now).size(hot ? 0.85 : 0.5).color(hot ? 0x5A8CFF : 0xFF9A3C, hot ? 0xBFE0FF : 0xFFF0C0).life(22).send(c.level);
+         }
+
          for (LivingEntity e : c.along(from, now.add(c.look), 1.7)) {
             if (done.add(e)) {
                c.hit(e, 9.0);
@@ -446,7 +451,7 @@ final class Obras {
       }
 
       for (int i = 0; i < 4; i++) {
-         c.live(92, k[i], null).show(new Fx(FxMsg.BEAM, k[i]).to(k[(i + 1) % 4]).size(0.10).color(0xFFFFFF, 0xFFF6DC).life(94));
+         c.live(92, k[i], null).show(new Fx(FxMsg.BEAM, k[i]).to(k[(i + 1) % 4]).size(0.24).color(0xFFFFFF, 0xFFF6DC).life(94));
       }
 
       new Fx(FxMsg.SHOCK, mid).size(14.0).color(0xFFFFFF, 0xFFFFFF).life(9).send(c.level);
@@ -781,8 +786,8 @@ final class Obras {
       List<LivingEntity> eaten = new ArrayList<>();
       Live l = c.live(76, at, x -> {
          if (x.age < 24) {
-            for (LivingEntity e : c.living(at, 7.5)) {
-               c.pull(e, at.add(0.0, 0.3, 0.0), 0.28);
+            for (LivingEntity e : c.living(at, 10.0)) {
+               c.pull(e, at.add(0.0, 0.3, 0.0), 0.30);
             }
 
             if (x.age % 4 == 0) {
@@ -791,7 +796,7 @@ final class Obras {
                c.shake(at, 0.4);
             }
          } else if (x.age == 27) { // fecha a boca
-            for (LivingEntity e : c.living(at.add(0.0, 1.0, 0.0), 4.4)) {
+            for (LivingEntity e : c.living(at.add(0.0, 1.0, 0.0), 6.0)) {
                c.hit(e, 12.0);
                if (!heavy(e) && e.isAlive()) {
                   eaten.add(e);
@@ -800,8 +805,8 @@ final class Obras {
                }
             }
 
-            c.shock(at, 7.0);
-            c.shake(at, 1.5);
+            c.shock(at, 11.0);
+            c.shake(at, 1.8);
             c.impact(at);
             c.sound(at, SoundEvents.WARDEN_ATTACK_IMPACT, 2.4, 0.5);
             c.sound(at, SoundEvents.EVOKER_FANGS_ATTACK, 2.0, 0.5);
@@ -818,15 +823,15 @@ final class Obras {
             }
 
             c.living(at, 5.0).stream().filter(e -> heavy(e)).forEach(e -> c.hit(e, 14.0));
-            new Fx(FxMsg.BURST, at.add(0.0, 1.0, 0.0)).size(3.0).p(3).color(Rune.SOMBRA.c1, Rune.ARCANO.c1).life(30).send(c.level);
+            new Fx(FxMsg.BURST, at.add(0.0, 1.0, 0.0)).size(4.5).p(3).color(Rune.SOMBRA.c1, Rune.ARCANO.c1).life(30).send(c.level);
             new Fx(FxMsg.CLOUD, at).size(1.6).color(0x3A2C4E, 0x8C6AD0).life(26).send(c.level);
             c.impact(at.add(0.0, 1.0, 0.0));
             c.sound(at, SoundEvents.PLAYER_BURP, 3.0, 0.35);
             c.sound(at, SoundEvents.LLAMA_SPIT, 2.0, 0.5);
          }
       });
-      l.show(prop(c, JAWS, at, flat(c.look), 1.0, 80));
-      l.show(new Fx(FxMsg.CIRCLE, at.add(0.0, 0.1, 0.0)).size(5.0).p(3).color(Rune.ARCANO.c1, Rune.SOMBRA.c1).life(30));
+      l.show(prop(c, JAWS, at, flat(c.look), 1.5, 80));
+      l.show(new Fx(FxMsg.CIRCLE, at.add(0.0, 0.1, 0.0)).size(7.0).p(3).color(Rune.ARCANO.c1, Rune.SOMBRA.c1).life(30));
       Runnable free = () -> eaten.forEach(TimeStop::release);
       c.onDismiss(l, free);
       c.sound(at, SoundEvents.WARDEN_EMERGE, 1.6, 0.8);
