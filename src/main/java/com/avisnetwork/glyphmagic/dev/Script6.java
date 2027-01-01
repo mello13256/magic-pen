@@ -263,6 +263,14 @@ final class Script6 {
       c.setup = () -> {
          before.run();
          boss.setNoAi(on);
+         Vec3 to = Director.me().position().subtract(boss.position());
+         float yaw = (float)Math.toDegrees(Math.atan2(-to.x, to.z));
+         boss.setYRot(yaw);
+         boss.yRotO = yaw;
+         boss.setYBodyRot(yaw);
+         boss.yBodyRotO = yaw;
+         boss.setYHeadRot(yaw);
+         boss.yHeadRotO = yaw;
          act(0);
       };
    }
@@ -334,7 +342,7 @@ final class Script6 {
       Clip r = Script.field(l, "6a_runa", 7, 13150);
       Script.mage(r, 0, 0, t -> new double[]{0, 2});
       Script.strokes(r, "H", 0.8, 2.8, 0, 21);
-      r.cam = Script.move(r, 7, 0.75, 1.72, -0.75, 0.12, 1.95, 6, 0.0, 1.66, 0.46, 0, 2.0, 6, 62, 58);
+      r.cam = Script.move(r, 7, 0, 1.66, 0.46, 0, 1.95, 6, 0, 1.66, 0.86, 0, 2.0, 6, 62, 58);
 
       Clip r2 = Script.field(l, "6a_runas", 6, 13150);
       Script.mage(r2, 0, 0, t -> new double[]{0, 2});
@@ -532,7 +540,7 @@ final class Script6 {
       titan(b, 1, 1, -14, 8, 10);
       b.pre = 48;
       act(b, 0.4, Titan.ROAR, 0, 5, 3);
-      b.cam = watch(b, 5, 3.0, 2.4, -5.6, 2.2, 2.8, -4.2, 0.8, 1, 46, 44);
+      b.cam = watch(b, 5, 2.6, 3.6, -3.6, 2.0, 4.0, -2.6, 0.8, 1, 44, 42);
       Clip b2 = arena(l, "6c_nac_espiral", 1, 6);
       Script.mage(b2, 0, -2, t -> new double[]{t * 60, -6});
       titan(b2, 1, 1, 13, 3, -2);
@@ -731,12 +739,12 @@ final class Script6 {
    }
 
    private static void duel(List<Clip> l) {
-      Clip a = hall(l, "6f_encara", 5, -5, 1, 4);
+      Clip a = hall(l, "6f_encara", 5, -3.4, 1, 2.4);
       freeze(a, true);
-      a.cam = Script.move(a, 5, -7.4, 1.25, -0.5, 0, 1.6, -0.5, -6.4, 1.2, -0.5, 0, 1.6, -0.5, 60, 54);
+      a.cam = Script.move(a, 5, -5.6, 1.1, -0.5, 0, 1.5, -0.5, -5.0, 1.1, -0.5, 0, 1.5, -0.5, 56, 52);
       Clip a2 = hall(l, "6f_rosto", 4, -4, 1, 6);
       freeze(a2, true);
-      a2.cam = Script.move(a2, 4, 1.0, 1.6, -7.2, -0.1, 1.7, 2, 0.7, 1.65, -6.4, 0, 1.7, 2, 46, 42);
+      a2.cam = Script.move(a2, 4, 1.7, 1.7, -6.6, -0.3, 1.6, 6, 1.4, 1.7, -5.8, -0.2, 1.7, 6, 42, 36);
       Clip a3 = hall(l, "6f_olhos", 4, -4, 1, 6);
       freeze(a3, true);
       a3.cam = Script.move(a3, 4, -0.9, 1.7, 2.6, 0, 1.75, 6, -0.4, 1.7, 3.5, 0, 1.8, 6, 44, 40);
