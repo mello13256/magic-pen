@@ -164,7 +164,7 @@ final class Gallery6 {
          p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "glyph desbloquear");
          check("comando abre todas", com.avisnetwork.glyphmagic.core.Formula.book().stream().allMatch(f -> Mage.of(p).found.contains(f.id)), Mage.of(p).found.size());
       });
-      for (String id : new String[]{"SA", "FTM"}) {
+      for (String id : new String[]{"SA", "FFG"}) {
          step.accept(8, () -> {
             com.avisnetwork.glyphmagic.client.Peek.spell(id);
             Minecraft.getInstance().setScreen(new TomeScreen());
