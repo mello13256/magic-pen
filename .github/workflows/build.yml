@@ -73,7 +73,7 @@ jobs:
           key: forge-1.20.1-47.2.0-v1
       - name: Compilar e criar o mundo de teste
         run: |
-          gradle build || for i in 1 2 3 4 5 6 7 8; do sleep 20; gradle build --refresh-dependencies && break; done
+          for i in 1 2 3 4 5 6 7 8; do gradle build 2>&1 | tee compila.log; [ "${PIPESTATUS[0]}" = 0 ] && break; grep -q "Compilation failed" compila.log && exit 1; sleep 20; done
           mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
           cp -r run-server/world run/saves/autoteste
@@ -117,7 +117,7 @@ jobs:
           key: jogo-1.20.1-47.4.10-v1
       - name: Compilar e criar o mundo de teste
         run: |
-          gradle build -Pcomdev || for i in 1 2 3 4 5 6 7 8; do sleep 20; gradle build -Pcomdev --refresh-dependencies && break; done
+          for i in 1 2 3 4 5 6 7 8; do gradle build -Pcomdev 2>&1 | tee compila.log; [ "${PIPESTATUS[0]}" = 0 ] && break; grep -q "Compilation failed" compila.log && exit 1; sleep 20; done
           mkdir -p run-server jogo/saves jogo/mods && echo eula=true > run-server/eula.txt && echo "$PROPS" > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log
           cp -r run-server/world jogo/saves/autoteste && cp build/libs/*.jar jogo/mods/
@@ -171,7 +171,7 @@ jobs:
       - name: Compilar e criar o mundo
         if: env.VAI
         run: |
-          gradle build || for i in 1 2 3 4 5 6 7 8; do sleep 20; gradle build --refresh-dependencies && break; done
+          for i in 1 2 3 4 5 6 7 8; do gradle build 2>&1 | tee compila.log; [ "${PIPESTATUS[0]}" = 0 ] && break; grep -q "Compilation failed" compila.log && exit 1; sleep 20; done
           mkdir -p run-server run/saves && echo eula=true > run-server/eula.txt
           echo "$PROPS" | sed 's/level-type=.*/level-type=minecraft\\:normal/; $ a level-seed=20261230' > run-server/server.properties
           gradle runServer -Pautoteste=mundo > mundo.log 2>&1 || tail -40 mundo.log

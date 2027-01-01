@@ -132,7 +132,7 @@ final class Gallery6 {
 
          p.getInventory().selected = 5;
          Mage g = Mage.of(p);
-         BlockPos at = Story.build(p.serverLevel(), new BlockPos(70, 0, 0), "cripta", 0, 0);
+         BlockPos at = com.avisnetwork.glyphmagic.story.Story.build(p.serverLevel(), new BlockPos(70, 0, 0), "cripta", 0, 0);
          g.story = true;
          g.chapter = Tale.CRYPT;
          g.goal = com.avisnetwork.glyphmagic.world.PortalEntity.place("cripta", net.minecraft.world.level.Level.OVERWORLD, Vec3.atBottomCenterOf(at), 0);
