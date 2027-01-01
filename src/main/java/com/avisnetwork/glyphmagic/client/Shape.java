@@ -69,6 +69,11 @@ final class Shape {
          this.shown = true;
       }
 
+      /** Altura de descanso. */
+      float home() {
+         return this.ay;
+      }
+
       boolean solid() {
          return !this.faces.isEmpty();
       }
@@ -141,12 +146,10 @@ final class Shape {
    }
 
    private Shape(String name) {
-      this.skin = GlyphMagic.id("textures/entity/" + name + ".png");
-      this.glow = GlyphMagic.id("textures/entity/" + name + "_brilho.png");
-      this.body = RenderType.entityCutoutNoCull(this.skin);
-      this.light = RenderType.eyes(this.glow);
+      String pele = name;
       try (InputStreamReader in = new InputStreamReader(Shape.class.getResourceAsStream("/assets/glyphmagic/modelos/" + name + ".json"), StandardCharsets.UTF_8)) {
          JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
+         pele = o.has("pele") ? o.get("pele").getAsString() : name;
          float w = o.get("w").getAsFloat(), h = o.get("h").getAsFloat();
          for (JsonElement e : o.getAsJsonArray("partes")) {
             JsonObject j = e.getAsJsonObject();
@@ -161,6 +164,11 @@ final class Shape {
       } catch (Exception e) {
          GlyphMagic.LOGGER.error("Modelo {} nao abriu", name, e);
       }
+
+      this.skin = GlyphMagic.id("textures/entity/" + pele + ".png");
+      this.glow = GlyphMagic.id("textures/entity/" + pele + "_brilho.png");
+      this.body = RenderType.entityCutoutNoCull(this.skin);
+      this.light = RenderType.eyes(this.glow);
    }
 
    private static float[] three(JsonObject o, String k) {

@@ -171,7 +171,7 @@ final class Models {
    }
 
    private static final class Scribe extends Body<Critters.Scribe> {
-      private final ModelPart body, robe, head, l, r;
+      private final ModelPart body, robe, head, l, r, quill;
 
       Scribe(ModelPart root) {
          super(root);
@@ -180,6 +180,7 @@ final class Models {
          this.head = this.body.getChild("cabeca");
          this.r = this.body.getChild("bracoD");
          this.l = this.body.getChild("bracoE");
+         this.quill = this.r.getChild("pena");
       }
 
       @Override
@@ -197,6 +198,7 @@ final class Models {
             this.r.zRot = -0.2F + Mth.cos(age * 0.5F) * 0.12F;
          }
 
+         this.quill.xRot = e.casting() ? 2.5F : 0.7F; // com o braco para cima, a pena aponta para a frente
          this.l.xRot = -0.8F;
          this.l.zRot = 0.15F;
       }

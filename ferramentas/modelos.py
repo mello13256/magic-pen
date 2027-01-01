@@ -115,21 +115,37 @@ def serafel():
             [(P(f'{n}p{q}', n, (k * (3 + q * 3.2) * L, .4, 0), (0, 0, k * (-6 - q * 4))), B(f'{n}p{q}', -1.6, 0, -.3, 3.2, (11 + q * 2.4) * sz, .6, vit(*(VID[(j + q) % 6], VID[(j + q + 2) % 6], 0xF6F0FF)))) for q in range(4)]
             [(P(f'{n}r{q}', n + 'b', (k * (1.4 + q * 3.2) * L, .4, 0), (0, 0, k * (-14 - q * 9))), B(f'{n}r{q}', -1.5, 0, -.3, 3.0, (20 - q * 1.6) * sz, .6, vit(*(VID[(j + q + 1) % 6], VID[(j + q + 3) % 6])))) for q in range(4)]
     return m
+def humano(P, k=1.): # esqueleto com cintura, cotovelo e joelho: raiz no quadril, tudo de cima preso ao tronco
+    P('raiz', None, (0, 12, 0)); P('tronco', 'raiz'); P('corpo', 'tronco', (0, -12, 0)); P('cabeca', 'tronco', (0, -12, 0))
 def rei(): # o corpo que ninguem ve dentro da armadura, a espada e o manto
-    m = Molde('rei', 128, 17, 6); P, B = m.part, m.box; v = Mat(NEGRO, JADE, 'veias', rough=.12, bevel=.02, spec=0)
-    for n, at, b in (('cabeca', (0, 0, 0), (-3.8, -7.8, -3.8, 7.6, 7.6, 7.6)), ('corpo', (0, 0, 0), (-3.8, .2, -1.8, 7.6, 11.6, 3.6)), ('bracoD', (-5, 2, 0), (-2.8, -1.8, -1.8, 3.6, 11.6, 3.6)), ('bracoE', (5, 2, 0), (-.8, -1.8, -1.8, 3.6, 11.6, 3.6)), ('pernaD', (-1.9, 12, 0), (-1.8, 0, -1.8, 3.6, 11.8, 3.6)), ('pernaE', (1.9, 12, 0), (-1.8, 0, -1.8, 3.6, 11.8, 3.6))): P(n, None, at); B(n, *b, v)
+    m = Molde('rei', 128, 17, 6); P, B = m.part, m.box; v = Mat(NEGRO, JADE, 'veias', rough=.12, bevel=.02, spec=0); humano(P)
+    B('cabeca', -3.8, -7.8, -3.8, 7.6, 7.6, 7.6, v); B('corpo', -3.8, .2, -1.8, 7.6, 11.6, 3.6, v)
+    for w, k in (('D', -1), ('E', 1)):
+        P('braco' + w, 'tronco', (k * 5, -10, 0)); B('braco' + w, k - 1.8, -1.8, -1.8, 3.6, 6.4, 3.6, v); P('anteb' + w, 'braco' + w, (k, 3.6, 0)); B('anteb' + w, -1.75, -1.2, -1.75, 3.5, 7.4, 3.5, v)
+        P('perna' + w, 'raiz', (k * 1.9, 0, 0)); B('perna' + w, -1.8, 0, -1.8, 3.6, 6.4, 3.6, v); P('canela' + w, 'perna' + w, (0, 5.8, 0)); B('canela' + w, -1.75, -.6, -1.75, 3.5, 6.6, 3.5, v)
     pano = Mat(ramp(0x07100C, 0x0E2018, 0x173528, 0x24503C), JADE, 'veias', rough=.3, bevel=.05, spec=.05, forca=.7); P('manto', 'corpo', (0, .2, 3.2), (8, 0, 0)); B('manto', -6, 0, 0, 12, 11, .5, pano); P('mantob', 'manto', (0, 11, 0), (8, 0, 0)); B('mantob', -7, 0, 0, 14, 12, .5, pano)
-    P('espada', 'bracoD', (-1, 9.5, -1), (90, 0, 0)); B('espada', -.8, -5, -.8, 1.6, 9, 1.6, bronze()); B('espada', -4.5, 3.6, -1.1, 9, 1.8, 2.2, bronze('ponto')); B('espada', -2.0, 5, -.5, 4, 24, 1.0, {'*': ferro(), 'frente': ferro('runas'), 'tras': ferro('runas')}); P('espadap', 'espada', (0, 29, 0), (0, 0, 45)); B('espadap', -1.45, -1.45, -.45, 2.9, 2.9, .9, ferro('cheio')); B('espada', -1.1, -7, -1.1, 2.2, 2.2, 2.2, bronze('cheio'))
+    # a lamina sai da mao para a FRENTE (-90) e o fio fica em pe, como numa espada segurada de verdade
+    P('espada', 'antebD', (0, 5.6, -.4), (-90, 0, 0)); P('lamina', 'espada', (0, 0, 0), (0, 90, 0)); B('lamina', -.8, -5, -.8, 1.6, 9, 1.6, bronze()); B('lamina', -4.5, 3.6, -1.1, 9, 1.8, 2.2, bronze('ponto')); B('lamina', -2.0, 5, -.5, 4, 24, 1.0, {'*': ferro(), 'frente': ferro('runas'), 'tras': ferro('runas')}); P('espadap', 'lamina', (0, 29, 0), (0, 0, 45)); B('espadap', -1.45, -1.45, -.45, 2.9, 2.9, .9, ferro('cheio')); B('lamina', -1.1, -7, -1.1, 2.2, 2.2, 2.2, bronze('cheio'))
+    return m
+def armadura_rei(): # a mesma armadura, montada no esqueleto do rei (cotovelo, joelho e cintura)
+    m = armadura(); m.name = 'armadura_rei'; old = m.parts; m.parts = {}; humano(m.part)
+    for w, k in (('D', -1), ('E', 1)): m.part('braco' + w, 'tronco', (k * 5, -10, 0)); m.part('anteb' + w, 'braco' + w, (k, 3.6, 0)); m.part('perna' + w, 'raiz', (k * 1.9, 0, 0)); m.part('canela' + w, 'perna' + w, (0, 5.8, 0))
+    for n, q in old.items():
+        if n in m.parts: m.parts[n]['c'] = q['c']; continue
+        if n[:-1] == 'manopla': q['pai'] = 'anteb' + n[-1]; q['at'] = [-v for v in m.parts[q['pai']]['at']]
+        if n[:-1] in ('greva', 'bota'): q['pai'] = 'canela' + n[-1]; q['at'] = [-v for v in m.parts[q['pai']]['at']]
+        m.parts[n] = q
     return m
 # ---- criaturas ----
 def sentinela():
     m = Molde('sentinela', 128, 19, 5); P, B = m.part, m.box
-    P('cabeca'); B('cabeca', -4, -8, -4, 8, 8, 8, {'*': ferro(), 'frente': ferro()}); B('cabeca', -4.6, -8.8, -4.6, 9.2, 3, 9.2, bronze()); B('cabeca', -.7, -12, -4.9, 1.4, 5, 9.8, bronze()); B('cabeca', -3.4, -4.6, -4.5, 6.8, 1.2, .8, luz); B('cabeca', -.7, -5.6, -5.1, 1.4, 6, 1.2, bronze())
-    P('corpo'); B('corpo', -4.6, 0, -2.6, 9.2, 8, 5.2, ferro('linha')); B('corpo', -4, 8, -2.2, 8, 4, 4.4, malha); B('corpo', -4.6, 9.6, -2.7, 9.2, 1.6, 5.4, bronze('ponto')); [(P(f'aba{i}', 'corpo', (x, 11, z), (0, ry, 0)), P(f'aba{i}x', f'aba{i}', (0, 0, 0), (-10, 0, 0)), B(f'aba{i}x', -2.1, 0, -.4, 4.2, 5.5, .8, ferro('linha'))) for i, (x, z, ry) in enumerate(((-2.4, -2.7, 0), (2.4, -2.7, 0), (-2.4, 2.7, 180), (2.4, 2.7, 180)))]
+    humano(P); B('cabeca', -4, -8, -4, 8, 8, 8, {'*': ferro(), 'frente': ferro()}); B('cabeca', -4.6, -8.8, -4.6, 9.2, 3, 9.2, bronze()); B('cabeca', -.7, -12, -4.9, 1.4, 5, 9.8, bronze()); B('cabeca', -3.4, -4.6, -4.5, 6.8, 1.2, .8, luz); B('cabeca', -.7, -5.6, -5.1, 1.4, 6, 1.2, bronze())
+    B('corpo', -4.6, 0, -2.6, 9.2, 8, 5.2, ferro('linha')); B('corpo', -4, 8, -2.2, 8, 4, 4.4, malha); B('corpo', -4.6, 9.6, -2.7, 9.2, 1.6, 5.4, bronze('ponto')); [(P(f'aba{i}', 'corpo', (x, 11, z), (0, ry, 0)), P(f'aba{i}x', f'aba{i}', (0, 0, 0), (-10, 0, 0)), B(f'aba{i}x', -2.1, 0, -.4, 4.2, 5.5, .8, ferro('linha'))) for i, (x, z, ry) in enumerate(((-2.4, -2.7, 0), (2.4, -2.7, 0), (-2.4, 2.7, 180), (2.4, 2.7, 180)))]
     for w, k in (('D', -1), ('E', 1)):
-        P('braco' + w, None, (k * 5.6, 2, 0)); c = k * .8; B('braco' + w, c - 1.8, -1, -1.8, 3.6, 11, 3.6, malha); B('braco' + w, c - 2.8, -2.8, -2.8, 5.6, 3.6, 5.6, bronze(rivet=True)); B('braco' + w, c - 2.2, 4.4, -2.2, 4.4, 4.4, 4.4, ferro('linha'))
-        P('perna' + w, None, (k * 2.1, 12, 0)); B('perna' + w, -1.9, 0, -1.9, 3.8, 6, 3.8, malha); B('perna' + w, -2.3, 5, -2.3, 4.6, 5.4, 4.6, ferro('linha')); B('perna' + w, -2.4, 10, -3.2, 4.8, 2, 5.6, bronze())
-    P('alabarda', 'bracoD', (-1, 8.6, -1.5), (90, 0, 0)); B('alabarda', -.6, -14, -.6, 1.2, 34, 1.2, Mat(ramp(0x1C120A, 0x3C2814, 0x5C4022))); B('alabarda', -.5, 16, -6, 1.0, 7, 6, {'*': ferro(), 'dir': ferro('ponto'), 'esq': ferro('ponto')}); B('alabarda', -.5, 17.5, .5, 1.0, 3, 4, ferro()); B('alabarda', -.7, 20, -.7, 1.4, 7, 1.4, luz)
+        P('braco' + w, 'tronco', (k * 5.6, -10, 0)); c = k * .8; B('braco' + w, c - 1.8, -1, -1.8, 3.6, 6, 3.6, malha); B('braco' + w, c - 2.8, -2.8, -2.8, 5.6, 3.6, 5.6, bronze(rivet=True)); P('anteb' + w, 'braco' + w, (c, 3.9, 0)); B('anteb' + w, -1.7, -1, -1.7, 3.4, 7.1, 3.4, malha); B('anteb' + w, -2.2, .5, -2.2, 4.4, 4.4, 4.4, ferro('linha'))
+        P('perna' + w, 'raiz', (k * 2.1, 0, 0)); B('perna' + w, -1.9, 0, -1.9, 3.8, 6, 3.8, malha); P('canela' + w, 'perna' + w, (0, 5.4, 0)); B('canela' + w, -2.3, -.4, -2.3, 4.6, 5.4, 4.6, ferro('linha')); B('canela' + w, -2.4, 4.6, -3.2, 4.8, 2, 5.6, bronze())
+    # a ponta da alabarda vai para a FRENTE da mao (-90) e o machado olha para baixo
+    P('alabarda', 'antebD', (0, 5.0, -.4), (-90, 0, 0)); P('haste', 'alabarda', (0, 0, 0), (0, 180, 0)); B('haste', -.6, -14, -.6, 1.2, 34, 1.2, Mat(ramp(0x1C120A, 0x3C2814, 0x5C4022))); B('haste', -.5, 16, -6, 1.0, 7, 6, {'*': ferro(), 'dir': ferro('ponto'), 'esq': ferro('ponto')}); B('haste', -.5, 17.5, .5, 1.0, 3, 4, ferro()); B('haste', -.7, 20, -.7, 1.4, 7, 1.4, luz)
     return m
 def fagulha():
     m = Molde('fagulha', 128, 23, 5); P, B = m.part, m.box
@@ -175,14 +191,14 @@ def selo(): # tres aneis soltos girando em volta de um cristal
     anel('anelA', 5.6, 1.5, 12, ferro('runas'), bronze()); anel('anelB', 4.1, .9, 10, bronze(), bronze('ponto')); anel('anelC', 2.9, .7, 8, ferro(), ferro('cheio'))
     [(P(f'pino{i}', 'anelA', (0, 0, 0), (0, 0, i * 90 + 45)), B(f'pino{i}', -.7, -7.8, -.7, 1.4, 1.8, 1.4, bronze())) for i in range(4)]; P('cristal'); P('cristalx', 'cristal', (0, 0, 0), (0, 45, 0)); B('cristalx', -1.0, -1.5, -1.0, 2, 3, 2, luz); P('cristaly', 'cristal', (0, 0, 0), (45, 0, 45)); B('cristaly', -1.05, -1.05, -1.05, 2.1, 2.1, 2.1, luz); return m
 
-ALL = [armadura, morvane, nacar, serafel, rei, sentinela, fagulha, lanterna, estilhaco, malho, fisga, arco, ampulheta, selo]
+ALL = [armadura, armadura_rei, morvane, nacar, serafel, rei, sentinela, fagulha, lanterna, estilhaco, malho, fisga, arco, ampulheta, selo]
 if __name__ == '__main__':
     want = [a for a in sys.argv[1:] if a != 'previa']; os.makedirs('/tmp/previa', exist_ok=True)
     for f in ALL:
         if want and f.__name__ not in want: continue
-        m = f(); m.save()
+        m = f(); m.save('armadura' if f is armadura_rei else None)
         if 'previa' in sys.argv:
             ms = [(m, {}, (0, 0, 0))]
             if f is armadura: b = boneco(); b.paint(); ms = [(b, {}, (0, 0, 0))] + ms
-            if f is rei: a = armadura(); a.paint(); ms = [(a, {}, (0, 0, 0))] + ms
+            if f is rei: a = armadura_rei(); a.paint(); ms = [(a, {}, (0, 0, 0))] + ms
             previa(ms, f'/tmp/previa/{m.name}.jpg', angles=(28, 150), S=520)

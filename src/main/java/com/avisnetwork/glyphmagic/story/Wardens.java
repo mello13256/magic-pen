@@ -39,7 +39,13 @@ public final class Wardens {
    /** Armadura vazia de alabarda. De tempos em tempos fecha a guarda: espere ou bata pelas costas. */
    public static final class Sentry extends Monster {
       private static final EntityDataAccessor<Boolean> GUARD = SynchedEntityData.defineId(Sentry.class, EntityDataSerializers.BOOLEAN);
-      private int stance = 80;
+      private static final EntityDataAccessor<Integer> STRIKE = SynchedEntityData.defineId(Sentry.class, EntityDataSerializers.INT);
+      /** Duracao do golpe e o tique em que a lamina chega. */
+      public static final int SWING = 24, HIT = 9;
+      private int stance = 80, blow = -1, seq;
+      /** So no cliente: ha quantos ticks o golpe comecou. */
+      public int strikeAge = SWING;
+      private int seen;
 
       public Sentry(EntityType<? extends Monster> t, Level l) {
          super(t, l);
@@ -54,6 +60,46 @@ public final class Wardens {
       protected void defineSynchedData() {
          super.defineSynchedData();
          this.entityData.define(GUARD, false);
+         this.entityData.define(STRIKE, 0);
+      }
+
+      /** 1 estocada, 2 machadada, 3 varrida. */
+      public int strike() {
+         return this.entityData.get(STRIKE) & 3;
+      }
+
+      public int run() {
+         return this.entityData.get(STRIKE);
+      }
+
+      @Override
+      public void tick() {
+         super.tick();
+         if (this.level().isClientSide) {
+            int now = this.run();
+            this.strikeAge = now != this.seen ? 0 : Math.min(SWING, this.strikeAge + 1);
+            this.seen = now;
+         }
+      }
+
+      /** Ergue a arma agora; o dano so vem quando ela desce. */
+      public void swingAt(LivingEntity foe) {
+         this.blow = 0;
+         double d = this.distanceTo(foe);
+         this.entityData.set(STRIKE, (d > 2.9 ? 1 : 2 + this.random.nextInt(2)) + 4 * (++this.seq & 1023));
+         this.playSound(SoundEvents.ARMOR_EQUIP_CHAIN, 1.0F, 0.6F);
+      }
+
+      private void land() {
+         int kind = this.strike();
+         Vec3 f = Vec3.directionFromRotation(0, this.getYRot());
+         this.playSound(kind == 2 ? SoundEvents.ANVIL_LAND : SoundEvents.PLAYER_ATTACK_SWEEP, kind == 2 ? 0.4F : 1.0F, kind == 1 ? 1.3F : 0.7F);
+         for (LivingEntity v : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.2), v -> v == this.getTarget() || v instanceof Player && kind == 3)) {
+            Vec3 to = v.position().subtract(this.position()).multiply(1, 0, 1);
+            if (v != this && to.length() < (kind == 1 ? 4.1 : 3.5) && (to.lengthSqr() < 1 || to.normalize().dot(f) > (kind == 3 ? 0 : 0.72))) {
+               this.doHurtTarget(v);
+            }
+         }
       }
 
       public boolean guard() {
@@ -68,6 +114,14 @@ public final class Wardens {
             protected double getAttackReachSqr(LivingEntity e) {
                return 11.0 + e.getBbWidth(); // alabarda comprida
             }
+
+            @Override
+            protected void checkAndPerformAttack(LivingEntity e, double far) {
+               if (far <= this.getAttackReachSqr(e) && this.getTicksUntilNextAttack() <= 0 && !Sentry.this.guard() && Sentry.this.blow < 0) {
+                  this.resetAttackCooldown();
+                  Sentry.this.swingAt(e);
+               }
+            }
          });
          this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
          this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
@@ -79,6 +133,23 @@ public final class Wardens {
       @Override
       protected void customServerAiStep() {
          super.customServerAiStep();
+         if (this.blow >= 0) { // planta os pes enquanto golpeia
+            this.getNavigation().stop();
+            LivingEntity foe = this.getTarget();
+            if (foe != null && this.blow < HIT - 2) {
+               this.getLookControl().setLookAt(foe, 60, 60);
+               Vec3 d = foe.position().subtract(this.position());
+               this.setYRot((float)Math.toDegrees(Math.atan2(-d.x, d.z)));
+               this.yBodyRot = this.getYRot();
+            }
+
+            if (++this.blow == HIT) {
+               this.land();
+            } else if (this.blow >= SWING - 4) {
+               this.blow = -1;
+            }
+         }
+
          if (--this.stance <= 0) {
             boolean now = !this.guard() && this.getTarget() != null;
             this.entityData.set(GUARD, now);
@@ -240,6 +311,7 @@ public final class Wardens {
          this.drift(foe != null ? foe.position().add(0, 2.2, 0) : this.roam(), foe != null ? 0.016 : 0.006, 0.2);
          if (foe != null && this.busy == 0 && Cast.center(foe).distanceTo(this.position()) < 4.2 && this.level() instanceof ServerLevel l) {
             this.busy = 70;
+            this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
             new Fx(FxMsg.BOLT, Cast.center(this)).to(Cast.center(foe)).size(0.12).color(0x2EC4C8, 0xD8FFF6).life(9).send(l);
             Fx.sound(l, this.position(), SoundEvents.GUARDIAN_ATTACK, 0.7, 1.6);
             foe.hurt(l.damageSources().mobAttack(this), (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE));

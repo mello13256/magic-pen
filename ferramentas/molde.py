@@ -83,9 +83,10 @@ class Molde:
                 if m is None: continue
                 c, g, a = m.paint(n, fw, fh, s.rs, s.k); im[y0:y0 + fh, x0:x0 + fw, :3] = c; im[y0:y0 + fh, x0:x0 + fw, 3] = a; gl[y0:y0 + fh, x0:x0 + fw, :3] = g
         s.tex, s.glow = Image.fromarray(im.astype('u1')), Image.fromarray(gl.astype('u1'))
-    def save(s):
+    def save(s, pele=None): # pele: usa a textura de outro modelo com as mesmas caixas
         s.paint(); os.makedirs(R + 'modelos', exist_ok=True); os.makedirs(R + 'textures/entity', exist_ok=True)
-        json.dump(dict(w=s.size, h=s.H, partes=[dict(n=p['n'], pai=p['pai'], at=p['at'], rot=p['rot'], c=[dict(o=b['o'], s=list(b['t']), uv=b['uv'], i=b['inf'], **({'m': 1} if b['mir'] else {})) for b in p['c']]) for p in s.parts.values()]), open(R + f'modelos/{s.name}.json', 'w'), separators=(',', ':'))
+        json.dump(dict(w=s.size, h=s.H, **({'pele': pele} if pele else {}), partes=[dict(n=p['n'], pai=p['pai'], at=p['at'], rot=p['rot'], c=[dict(o=b['o'], s=list(b['t']), uv=b['uv'], i=b['inf'], **({'m': 1} if b['mir'] else {})) for b in p['c']]) for p in s.parts.values()]), open(R + f'modelos/{s.name}.json', 'w'), separators=(',', ':'))
+        if pele: return
         s.tex.save(R + f'textures/entity/{s.name}.png', optimize=True); s.glow.save(R + f'textures/entity/{s.name}_brilho.png', optimize=True)
         print(s.name, 'caixas', len(s.boxes), 'textura', s.size, 'x', s.H, 'usado', round(s.used))
     # ---- previa ----
@@ -105,13 +106,13 @@ class Molde:
         return out
 
 _ctx = None
-def previa(ms, path, angles=(25, 205), S=700, zoom=1., mid=None, bg=(44, 48, 58)):
+def previa(ms, path, angles=(25, 205), S=700, zoom=1., mid=None, bg=(44, 48, 58), size=None):
     """ms: lista de (molde, pose, deslocamento). Desenha de alguns angulos lado a lado."""
     global _ctx
     import moderngl
     c = _ctx = _ctx or moderngl.create_context(standalone=True, backend='egl')
     pr = c.program(vertex_shader='#version 330\nin vec3 p;in vec2 t;in vec3 n;uniform mat4 M;out vec2 T;out vec3 N;void main(){gl_Position=M*vec4(p,1);T=t;N=n;}', fragment_shader='#version 330\nin vec2 T;in vec3 N;uniform sampler2D A,G;uniform vec3 V;out vec4 o;void main(){vec4 a=texture(A,T);if(a.a<.1)discard;vec3 n=normalize(N);float l=.42+.42*max(0,dot(n,normalize(vec3(.25,-1,-.7))))+.30*max(0,dot(n,normalize(vec3(-.6,-.5,.5))))+.16*max(0,dot(n,V));o=vec4(a.rgb*l+texture(G,T).rgb*1.0,1);}')
-    fb = c.framebuffer([c.texture((S * 2, S * 2), 4)], c.depth_renderbuffer((S * 2, S * 2))); W = Image.new('RGB', (S * len(angles), S)); pts = np.array([np.array(q) + np.array(o) for m, ps, o in ms for f in m.quads(ps) for q in f[0]]); lo, hi = pts.min(0), pts.max(0); mid = (lo + hi) / 2 if mid is None else np.array(mid); size = np.linalg.norm(hi - lo) * .53 / zoom
+    fb = c.framebuffer([c.texture((S * 2, S * 2), 4)], c.depth_renderbuffer((S * 2, S * 2))); W = Image.new('RGB', (S * len(angles), S)); pts = np.array([np.array(q) + np.array(o) for m, ps, o in ms for f in m.quads(ps) for q in f[0]]); lo, hi = pts.min(0), pts.max(0); mid = (lo + hi) / 2 if mid is None else np.array(mid); size = size or np.linalg.norm(hi - lo) * .53 / zoom
     for k, ang in enumerate(angles):
         a, e = math.radians(ang), math.radians(14); f = np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]); r = np.cross([0, 1, 0], f); r /= np.linalg.norm(r); u = np.cross(f, r)
         V = np.eye(4); V[0, :3] = r / size; V[1, :3] = -u / size; V[2, :3] = f / (size * 6); V[:3, 3] = -V[:3, :3] @ mid

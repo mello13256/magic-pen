@@ -98,6 +98,11 @@ public class Titan extends Monster {
       return this.entityData.get(ACT) & 15;
    }
 
+   /** Muda a cada golpe novo, mesmo repetido. */
+   public int run() {
+      return this.entityData.get(ACT);
+   }
+
    public int phase() {
       return this.entityData.get(PHASE);
    }
@@ -907,7 +912,7 @@ public class Titan extends Monster {
             }
 
             if (q == 8 && k < 3) {
-               new Fx(FxMsg.SLASH, at.add(0, 1.5, 0).add(f.scale(1.4))).to(f).size(3.0 + k * 0.6).p(k == 1 ? -0.5 : k == 0 ? 0.5 : 0).color(this.c1(), this.c2()).life(-9).send(l);
+               new Fx(FxMsg.SLASH, at.add(0, 1.5, 0).add(f.scale(1.4))).to(f).size(3.0 + k * 0.6).p(k == 0 ? 0.75 : k == 1 ? 0 : 1.5).color(this.c1(), this.c2()).life(-9).send(l);
                Fx.sound(l, at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6, 0.6 + k * 0.1);
                for (ServerPlayer p : this.near(l, 5.4 + k * 0.6)) {
                   Vec3 d = p.position().subtract(at).multiply(1, 0, 1).normalize();
@@ -948,7 +953,8 @@ public class Titan extends Monster {
             }
 
             if (t == 23) {
-               new Fx(FxMsg.SLASH, at.add(0, 1.4, 0).add(f.scale(1.6))).to(f).size(3.4).p(1.4).color(this.c1(), this.c2()).life(-9).send(l);
+               new Fx(FxMsg.BEAM, at.add(0, 1.5, 0).add(f.scale(2.2))).to(at.add(0, 1.45, 0).add(f.scale(6.4))).size(0.22).color(this.c1(), this.c2()).life(6).send(l); // estocada
+               new Fx(FxMsg.SHOCK, at.add(0, 1.45, 0).add(f.scale(5.4))).to(f).size(2.4).color(this.c1(), this.c2()).life(9).send(l);
                Fx.sound(l, at, SoundEvents.TRIDENT_THROW, 2.0, 0.6);
                for (ServerPlayer p : this.near(l, 5.5)) {
                   if (p.position().subtract(at).multiply(1, 0, 1).normalize().dot(f) > 0.2) {
