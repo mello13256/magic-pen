@@ -58,12 +58,16 @@ public final class Formula {
 
    /** Magias de Sangue puro cobram vida, nao mana. */
    public int blood() {
-      return form.equals("H") ? 3 : form.equals("HH") ? 8 : 0;
+      return form.equals("H") ? 2 : form.equals("HH") ? 8 : 0;
    }
 
    public int cost() {
       if (this.blood() > 0 && infusion == null) {
          return 0;
+      }
+
+      if (this.work()) {
+         return 65;
       }
 
       int base = level() == 1 ? 10 : level() == 2 ? 24 : 42;
@@ -90,7 +94,21 @@ public final class Formula {
       return second() == main() ? main().c2 : second().c1;
    }
 
+   /** Obra: tres runas diferentes que viram uma magia so delas. */
+   public boolean work() {
+      return level() == 3 && infusion == null && runes.get(0) != runes.get(2);
+   }
+
+   /** As que entram na conta do livro: as versoes carregadas sao a mesma magia com outro tempero. */
+   public static List<Formula> book() {
+      return ALL.values().stream().filter(f -> f.infusion == null).toList();
+   }
+
    public String kind() {
+      if (this.work()) {
+         return "Obra";
+      }
+
       if (level() == 1) {
          return "Magia simples";
       }

@@ -16,7 +16,7 @@ import net.minecraft.util.FormattedCharSequence;
 /** O livro aberto. Nove marcadores de pagina e pronto. */
 public final class TomeScreen extends Screen {
    static final int INK = 0xFFE9E2FF, SOFT = 0xFFA89CCB, GOLD = 0xFFE8C27A;
-   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Todas", "Criar", "História", "Config", "Guia", "Crônicas"};
+   private static final String[] TABS = {"Começar", "Runas", "Misturar", "Magias", "Criar", "História", "Config", "Guia", "Crônicas"};
    /** A ordem dos marcadores na tela. */
    private static final int[] ORDER = {0, 7, 1, 2, 3, 4, 5, 8, 6};
    private static final int[] TAB_COLORS = {0xFFCB4F, 0xFF6A14, 0xE43FCB, 0x4FC3FF, 0x5FE0B4, 0x9A5CFF, 0xB8C0D8, 0xE8A24A, 0x3AD096};
@@ -281,8 +281,10 @@ public final class TomeScreen extends Screen {
       String[][] s = {
          {"Desenhe no ar", "Segure " + ClientSide.name(ClientSide.DRAW) + ".\n\nAgora segure o botão esquerdo do mouse e mexa a mira: o risco fica brilhando no ar.\n\nSolte " + ClientSide.name(ClientSide.DRAW) + " e a magia sai para onde você estiver olhando.\n\nPrefere não segurar? Toque " + ClientSide.name(ClientSide.DRAW) + " para começar e toque de novo para conjurar."},
          {"Um risco, uma runa", "São dez desenhos, e cada um é um elemento. Todos já são seus.\n\nTriângulo é fogo. Risco reto é vento. Círculo é luz.\n\nNão precisa caprichar nem fazer em ordem: chegou perto, valeu."},
-         {"Repita para evoluir", "Um triângulo: Bola de Fogo.\nDois triângulos: Dragão de Fogo.\nTrês triângulos: um Sol caindo do céu.\n\nVale para as dez runas."},
-         {"Misture para criar", "Sombra com Arcano dá Buraco Negro. Fogo com Vento dá um tornado em chamas.\n\nAté três runas por magia, em qualquer ordem. São " + Formula.all().size() + " magias."},
+         {"Repita para evoluir", "Um triângulo: Bola de Fogo.\nDois triângulos: Dragão de Fogo.\nTrês triângulos? Descubra.\n\nVale para as dez runas."},
+         {"Misture para descobrir", "Até três runas por magia, em qualquer ordem. O livro não entrega as misturas: desenhe e veja o que sai.\n\nTem outro caminho. Páginas arrancadas flutuam pelo mundo, ficam em baús e caem de monstros. Cada uma ensina uma magia, com um vídeo dela."},
+         {"Uma magia mexe na outra", "Toda magia de uma runa deixa um rastro no chão. Acerte o rastro com outro elemento e os dois reagem na hora.\n\nMagias que duram também engolem elementos. Acerte o seu tornado com fogo e ele passa a queimar."},
+         {"Arme o chão", "Desenhe a runa e depois uma seta para baixo. A magia fica no chão esperando alguém pisar.\n\nDá para ter seis de uma vez. Armadilhas perto umas das outras disparam em corrente. Acertar a sua própria armadilha com uma magia também dispara."},
          {"Guarde para depois", "Desenhou e ainda está segurando " + ClientSide.name(ClientSide.DRAW) + "? Aperte o botão direito.\n\nA magia vira uma esferinha no inventário. Usar a esfera solta a magia na hora, sem desenhar e sem gastar mana."},
          {"Grave em itens", "Com Runita, minério azul do subsolo, você faz a Mesa de Gravação.\n\nPonha uma arma, ferramenta ou armadura, uma esfera e um material. Depois acerte as teclas que aparecem.\n\nMais teclas, mais força, mais risco: o item pode quebrar! Item e material bons aumentam a chance. O Lacre protege o item."},
          {"Atravesse a página", "A Pena da Margem abre passagem para outra dimensão: ilhas de papel sobre um mar de tinta.\n\nLá tem Estelita e Nulita, os melhores materiais para gravar, e gente que não gosta de visita.\n\nUse a Pena lá dentro para voltar. Todas as receitas estão na aba Guia."},
@@ -311,10 +313,16 @@ public final class TomeScreen extends Screen {
                }
 
                this.g.drawString(this.font, "=", (int)(r + 58), (int)yy - 4, this.al(SOFT));
-               this.gem(f, r + 84, yy, 8 + i * 1.8);
-               this.text(r + 112, yy - 8, w - 112, f.name, INK, 1);
+               boolean know = i < 2 || Mine.has(f);
+               if (know) {
+                  this.gem(f, r + 84, yy, 8 + i * 1.8);
+                  this.text(r + 112, yy - 8, w - 112, f.name, INK, 1);
+               } else {
+                  Ui.center(this.g, "?", r + 84, yy - 7, this.al(GOLD), 1.8F);
+               }
             }
          }
+         case 4, 5 -> this.weave(step == 5, r, w, cx, cy, t);
          case 3 -> {
             String[] ids = {"AS", "FV", "GS"};
             for (int i = 0; i < 3; i++) {
@@ -324,11 +332,15 @@ public final class TomeScreen extends Screen {
                this.g.drawString(this.font, "+", (int)(r + 24), (int)yy - 4, this.al(SOFT));
                Ui.rune(this.g, f.runes.get(1), r + 34, yy - 9, 17);
                this.g.drawString(this.font, "=", (int)(r + 57), (int)yy - 4, this.al(SOFT));
-               this.gem(f, r + 86, yy, 12);
-               this.text(r + 112, yy - 8, w - 112, f.name, INK, 1);
+               if (Mine.has(f)) {
+                  this.gem(f, r + 86, yy, 12);
+                  this.text(r + 112, yy - 8, w - 112, f.name, INK, 1);
+               } else {
+                  Ui.center(this.g, "?", r + 88, yy - 7, this.al(GOLD), 1.8F);
+               }
             }
          }
-         case 4 -> {
+         case 6 -> {
             for (int i = 0; i < 6; i++) {
                Formula f = Formula.of(new String[]{"S", "FV", "GR", "LA", "FFF", "RT"}[i]);
                f = f == null ? Formula.of("F") : f;
@@ -336,7 +348,7 @@ public final class TomeScreen extends Screen {
                Ui.orb(this.g, f, cx + Math.cos(a) * w * 0.32, cy + Math.sin(a) * w * 0.32, 9);
             }
          }
-         case 5 -> {
+         case 7 -> {
             String keys = com.avisnetwork.glyphmagic.world.Engrave.KEYS;
             int now = (int)(t * 1.6) % keys.length();
             GuidePages.recipe(this, "mesa_gravacao_simples", cx, this.top() + this.ph * 0.20);
@@ -347,7 +359,7 @@ public final class TomeScreen extends Screen {
                Ui.center(this.g, String.valueOf(keys.charAt(i)), kx + 0.5, ky - 4, this.al(0xFFFFFFFF), 1.1F);
             }
          }
-         case 6 -> {
+         case 8 -> {
             Ui.fx(this.g, Shade.CIRCLE, cx, cy, w * 0.46, 1, this.fade * 0.6, 0x8A5CFF, 0xE8D8FF, 7, 0);
             GuidePages.recipe(this, "pena_margem", cx, cy);
          }
@@ -362,6 +374,30 @@ public final class TomeScreen extends Screen {
          this.button(r + w - 72, this.bottom() - 16, 72, "Continuar", 0xFFCB4F, () -> this.turn(1, () -> step++));
       } else {
          this.button(r + w - 84, this.bottom() - 16, 84, "Ver as runas", 0xFFCB4F, () -> this.go(1));
+      }
+   }
+
+   /** Desenhos dos passos da trama: rastro + outro elemento, e runa + seta. */
+   private void weave(boolean trap, double r, double w, double cx, double cy, double t) {
+      int k = (int)(t / 2.4) % 3;
+      Rune a = new Rune[]{Rune.VENTO, Rune.GELO, Rune.SOMBRA}[k], b = new Rune[]{Rune.FOGO, Rune.RAIO, Rune.ARCANO}[k];
+      double q = t % 2.4 / 2.4, z = w * 0.2;
+      if (trap) {
+         Ui.fx(this.g, Shade.CIRCLE, cx, cy + w * 0.2, w * 0.3, 1, this.fade * 0.7, b.c1, b.c2, 3, 0);
+         Ui.rune(this.g, b, cx - z * 1.35, cy - w * 0.34, z);
+         Ui.glyph(this.g, com.avisnetwork.glyphmagic.recognizer.RuneShapes.points(com.avisnetwork.glyphmagic.recognizer.RuneShapes.SETA), cx + z * 0.35, cy - w * 0.34, z, 0xFFC24A, 0xFFF3C4, this.fade, Math.min(1, q * 2));
+         this.gem(Formula.of(String.valueOf(b.letter)), cx, cy + w * 0.2, w * (q > 0.75 ? 0.07 + (q - 0.75) * 0.4 : 0.05));
+      } else {
+         Ui.fx(this.g, Shade.CIRCLE, cx, cy + w * 0.12, w * 0.36, 1, this.fade * 0.55, a.c1, a.c2, a.style, 0);
+         Ui.rune(this.g, a, cx - z / 2, cy + w * 0.12 - z / 2, z);
+         double d = Math.max(0, 1 - q * 1.7);
+         if (d > 0) {
+            this.gem(Formula.of(String.valueOf(b.letter)), cx + d * w * 0.42, cy + w * 0.12 - d * w * 0.5, w * 0.06);
+         } else {
+            Ui.fx(this.g, Shade.CIRCLE, cx, cy + w * 0.12, w * (0.1 + (q - 0.59) * 0.8), 1, this.fade * (1 - q) * 2, b.c1, a.c1, 5, 0);
+         }
+
+         Ui.center(this.g, a.title + " + " + b.title, cx, cy + w * 0.52, this.al(INK), 1);
       }
    }
 
@@ -409,7 +445,7 @@ public final class TomeScreen extends Screen {
             Ui.rune(this.g, r, q + 4 + k * 12, cy + 4, 10);
          }
 
-         this.g.drawString(this.font, f.name, (int)(q + 46), (int)cy + 5, this.al(INK));
+         this.g.drawString(this.font, Mine.has(f) ? f.name : "Ainda não descoberta", (int)(q + 46), (int)cy + 5, this.al(Mine.has(f) ? INK : 0xFF6E6290));
          yy += 21;
       }
 
@@ -467,13 +503,50 @@ public final class TomeScreen extends Screen {
       }
    }
 
+   /** O que o livro mostra de uma magia que ninguem anotou: quantas runas, uma delas, e so. */
+   private void locked(Formula f, double x) {
+      double y = this.top(), w = this.inner(), vh = Math.min(w * 0.5, this.ph * 0.33);
+      boolean mixing = tab == 2;
+      this.title(x, y + 2, "Página arrancada", 0xFF9A8CB8);
+      this.g.fill((int)x + 6, (int)y + 22, (int)(x + w) - 6, (int)(y + 22 + vh), this.al(0x70080312));
+      for (int i = 0; i < 9; i++) {
+         this.g.fill((int)x + 6, (int)(y + 24 + i * vh / 9), (int)(x + 12 + 5 * Math.sin(i * 2.7)), (int)(y + 24 + (i + 1) * vh / 9), this.al(0x50E8C27A));
+      }
+
+      Ui.center(this.g, "?", x + w / 2, y + 22 + vh / 2 - 13, this.al(0xFFE8C27A), 3);
+      double z = 18, yy = y + 32 + vh, x0 = x + w / 2 - (f.level() * (z + 14) - 14) / 2.0;
+      for (int i = 0; i < f.level(); i++) {
+         if (i == 0 || mixing) {
+            Ui.rune(this.g, f.runes.get(i), x0 + i * (z + 14), yy, z);
+         } else {
+            Ui.center(this.g, "?", x0 + i * (z + 14) + z / 2, yy + 3, this.al(SOFT), 1.4F);
+         }
+      }
+
+      this.text(x, yy + z + 9, w, mixing ? "Ninguém anotou essa mistura no seu livro. Desenhe no ar para ver o que acontece, ou ache a página dela." : f.kind() + ", e uma das runas é " + f.runes.get(0).title + ". Teste misturas ou procure a página dela: flutuando pelo mundo, em baús ou com monstros.", SOFT, 0.9F);
+   }
+
+   @Override
+   public void removed() {
+      Reel.drop();
+   }
+
    private void detail(Formula f, double x) {
+      if (!Mine.has(f)) {
+         this.locked(f, x);
+         return;
+      }
+
       double y = this.top(), w = this.inner();
       this.title(x, y + 2, f.name, 0xFF000000 | Dust.mix(f.c1(), 0xFFFFFF, 0.4));
       Ui.center(this.g, f.kind(), x + w / 2, y + 18, this.al(SOFT), 0.85F);
-      double r = Math.min(w * 0.12, this.ph * 0.085);
-      this.gem(f, x + w / 2, y + 31 + r * 1.6, r);
+      double r = Math.min(w * 0.12, this.ph * 0.085), vh = Math.min(w * 0.48, this.ph * 0.31), vw = vh * 16 / 9;
       double yy = y + 36 + r * 3.4;
+      if (Reel.draw(this.g, f, x + w / 2 - vw / 2, y + 30, vw, vh, this.fade)) {
+         yy = y + 37 + vh;
+      } else {
+         this.gem(f, x + w / 2, y + 31 + r * 1.6, r);
+      }
       int n = f.runes.size();
       double z = 18, x0 = x + w / 2 - (n * (z + 14) - 14) / 2.0;
       for (int i = 0; i < n; i++) {
@@ -492,18 +565,18 @@ public final class TomeScreen extends Screen {
       yy += z + 8;
       float k = f.infusion != null ? 0.82F : 0.95F;
       this.text(x, yy, w, f.text(), INK, k);
-      this.text(x, this.bottom() - 28, w, (f.infusion == null && f.blood() > 0 ? f.blood() / 2.0 + " corações" : f.cost() + " de mana") + (Mine.found.contains(f.id) ? "   já conjurada" : ""), Mine.found.contains(f.id) ? 0xFF7FE8C0 : SOFT, 0.85F);
+      this.text(x, this.bottom() - 28, w, (f.infusion == null && f.blood() > 0 ? f.blood() / 2.0 + " corações" : f.cost() + " de mana") + (Mine.found.contains(f.id) && f.infusion != null ? "   já conjurada" : ""), Mine.found.contains(f.id) ? 0xFF7FE8C0 : SOFT, 0.85F);
       this.button(x, this.bottom() - 16, w, n == 1 ? "Trocar o desenho" : own == null ? "Dar um desenho só para ela" : "Trocar o desenho dela", f.c1(), () -> Minecraft.getInstance().setScreen(new PadScreen(this, f.id)));
    }
 
    private void all() {
-      List<Formula> l = Formula.all();
+      List<Formula> l = Formula.book();
       double x = this.left(), y = this.top(), w = this.inner();
       int cols = 6, rows = Math.max(3, (int)((this.bottom() - y - 48) / (w / cols)));
       int per = cols * rows, pages = (l.size() + per - 1) / per;
       page = Math.max(0, Math.min(pages - 1, page));
-      this.title(x, y + 2, "Todas as magias", GOLD);
-      Ui.center(this.g, Mine.found.size() + " de " + l.size() + " já conjuradas", x + w / 2, y + 17, this.al(SOFT), 0.8F);
+      this.title(x, y + 2, "Magias", GOLD);
+      Ui.center(this.g, Mine.known() + " de " + l.size() + " descobertas", x + w / 2, y + 17, this.al(SOFT), 0.8F);
       double c = w / cols;
       String over = null;
       for (int i = 0; i < per && page * per + i < l.size(); i++) {
@@ -513,7 +586,7 @@ public final class TomeScreen extends Screen {
             picked = f.id;
             Draw.sound(SoundEvents.AMETHYST_BLOCK_HIT, 1.4F, 0.6F);
          })) {
-            over = f.name;
+            over = Mine.has(f) ? f.name : "Ainda não descoberta";
             this.g.fill((int)cx, (int)cy, (int)(cx + c), (int)(cy + c), this.al(0x60503080));
          }
 
@@ -521,9 +594,11 @@ public final class TomeScreen extends Screen {
             this.g.renderOutline((int)cx, (int)cy, (int)c, (int)c, this.al(GOLD));
          }
 
-         Ui.orb(this.g, f, cx + c / 2, cy + c / 2, c * (0.16 + 0.035 * f.level()));
-         if (Mine.found.contains(f.id)) {
-            this.g.fill((int)(cx + c - 5), (int)(cy + 3), (int)(cx + c - 3), (int)(cy + 5), this.al(0xFF7FE8C0));
+         if (Mine.has(f)) {
+            Ui.orb(this.g, f, cx + c / 2, cy + c / 2, c * (0.16 + 0.035 * f.level()));
+         } else {
+            this.g.renderOutline((int)(cx + c * 0.24), (int)(cy + c * 0.2), (int)(c * 0.52), (int)(c * 0.6), this.al(0x607A6AA8));
+            Ui.center(this.g, "?", cx + c / 2, cy + c / 2 - 4, this.al(0xFF6E6290), 1);
          }
       }
 
@@ -616,7 +691,7 @@ public final class TomeScreen extends Screen {
    public boolean mouseScrolled(double x, double y, double d) {
       if (tab == 3 && this.flip >= 1) {
          int p = page - (int)Math.signum(d);
-         if (p >= 0 && p <= Formula.all().size() / 18) {
+         if (p >= 0 && p <= Formula.book().size() / 18) {
             this.turn(d < 0 ? 1 : -1, () -> page = p);
          }
       } else if (tab == 7 && this.flip >= 1 && GuidePages.scroll(d < 0 ? 1 : -1) || tab == 8 && this.flip >= 1 && LorePages.scroll(d < 0 ? 1 : -1)) {

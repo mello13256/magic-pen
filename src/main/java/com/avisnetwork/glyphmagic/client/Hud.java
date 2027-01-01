@@ -89,7 +89,7 @@ public final class Hud {
          case "falhou" -> Draw.say(t.getString("t"));
          case "nova" -> {
             Formula f = Formula.of(t.getString("id"));
-            announce("Nova magia: " + t.getString("t"), Mine.found.size() + " de " + Formula.all().size() + " descobertas", f == null ? 0xFFFFFF : f.c1());
+            announce("Nova magia: " + t.getString("t"), Mine.known() + " de " + Formula.book().size() + " no livro", f == null ? 0xFFFFFF : f.c1());
          }
          default -> {
          }
@@ -272,7 +272,8 @@ public final class Hud {
    private static void drawing(GuiGraphics g, Font font, int w, int h, float pt) {
       List<Rune> l = Draw.runes();
       int y = h / 2 + 34;
-      if (l.isEmpty() && Draw.program() == null) {
+      boolean trap = Draw.trap();
+      if (l.isEmpty() && Draw.program() == null && !trap) {
          if (Mine.tipsDraw) {
             hint(g, font, w / 2, h - 88, "Segure o botão esquerdo e risque o ar com a mira");
          }
@@ -315,13 +316,18 @@ public final class Hud {
 
       Formula f = Draw.formula();
       CompoundTag p = Draw.program();
-      String name = f != null ? f.name : p != null ? p.getString("nome") : "";
+      boolean secret = f != null && !Mine.has(f);
+      String name = secret ? "Mistura desconhecida" : f != null ? trap ? "Armadilha: " + f.name : f.name : trap ? "Armadilha: desenhe a runa" : p != null ? p.getString("nome") : "";
+      if (trap) {
+         Ui.glyph(g, com.avisnetwork.glyphmagic.recognizer.RuneShapes.points(com.avisnetwork.glyphmagic.recognizer.RuneShapes.SETA), w / 2.0 + 46, y + 2, 16, 0xFFC24A, 0xFFF3C4, 1, 1);
+      }
+
       int c = f != null ? Dust.mix(f.c1(), 0xFFFFFF, 0.4) : 0xFFFFFF;
       boolean ok = Mine.free || Mine.mana >= Draw.cost();
       Ui.center(g, name, w / 2.0, y + 26, 0xFF000000 | c, 1.25F);
       String cost = Mine.free ? "" : ok ? "   " + (int)Draw.cost() + " de mana" : "   falta mana";
       if (Mine.tipsDraw) {
-         hint(g, font, w / 2, y + 42, (Draw.tapping() ? "Aperte " : "Solte ") + ClientSide.name(ClientSide.DRAW) + ": conjurar   Botão direito: guardar numa esfera" + cost);
+         hint(g, font, w / 2, y + 42, (Draw.tapping() ? "Aperte " : "Solte ") + ClientSide.name(ClientSide.DRAW) + (trap ? ": armar no chão" : secret ? ": descobrir" : ": conjurar") + (trap ? "" : "   Botão direito: guardar numa esfera") + cost);
       } else if (!ok) {
          hint(g, font, w / 2, y + 42, "Falta mana");
       }

@@ -233,10 +233,61 @@ vec4 feather() {
     vec3 col = mix(FxC2, FxC1, y * 0.85) * (0.34 + 0.22 * barb + 0.35 * shine) * body + mix(FxC1, vec3(1.0), 0.45) * (edge * 0.55 + shaft * 0.8);
     return vec4(col, body * 0.42);
 }
+vec4 mark(vec2 p, float r, float t) {
+    float ang = atan(p.y, p.x), k = line(r - 0.95, 0.012) + line(r - 0.80, 0.006);
+    if (r > 0.80 && r < 0.95) k += glyph(ang + t * 0.25, r, 0.875, 18.0) * 0.9;
+    if (FxP.y > 0.5) {
+        float v = fract(p.y * 1.5 - abs(p.x) * 1.1 - t * 1.5);
+        if (r < 0.72) k += smoothstep(0.16, 0.02, abs(v - 0.5)) * smoothstep(0.62, 0.40, abs(p.x)) * 1.1;
+    } else {
+        vec2 q = p * (1.0 + 0.05 * sin(t * 3.0));
+        float d = min(seg(q, vec2(0.0, 0.55), vec2(0.0, -0.5)), min(seg(q, vec2(0.0, -0.5), vec2(-0.32, -0.12)), seg(q, vec2(0.0, -0.5), vec2(0.32, -0.12))));
+        k += smoothstep(0.045, 0.015, d) * 1.5 + smoothstep(0.22, 0.0, d) * 0.25;
+    }
+    float fill = 0.16 * smoothstep(0.95, 0.2, r);
+    vec3 col = mix(FxC1, FxC2, smoothstep(0.5, 1.5, k)) * k + FxC1 * fill;
+    return light(col, smoothstep(1.0, 0.97, r) * smoothstep(0.0, 0.1, FxAge));
+}
+vec4 field() {
+    vec2 p = uv; float r = length(p), t = FxTime, s = FxP.x;
+    if (r > 1.0) discard;
+    if (s > 19.5) return mark(p, r, t);
+    float ang = atan(p.y, p.x), n = noise(vec3(p * 2.6, FxSeed + t * 0.15));
+    float e = smoothstep(0.98, 0.55, r + (n - 0.5) * 0.55) * smoothstep(0.0, 0.12, FxAge);
+    float k = 0.0, dark = 0.0;
+    if (s < 0.5) { k = pow(fbm(vec3(p * 3.6, t * 0.9 + FxSeed)) * 1.55, 2.2); dark = 0.35; }
+    else if (s < 1.5) { k = pow(ridge(vec3(p * 2.2, FxSeed)), 7.0) * 1.6 + 0.34 + 0.2 * n; dark = 0.42; }
+    else if (s < 2.5) { k = pow(ridge(vec3(p * 2.6, FxSeed + floor(t * 9.0) * 3.7)), 11.0) * 2.4 + 0.07; }
+    else if (s < 3.5) { k = pow(ridge(vec3(p * 2.0, t * 0.35 + FxSeed)), 5.0) * 0.8; dark = 0.86; }
+    else if (s < 4.5) { k = pow(0.5 + 0.5 * sin(ang * 3.0 + log(r + 0.08) * 6.0 + t * 3.5), 4.0) * 0.9 + 0.1; }
+    else if (s < 5.5) { k = pow(0.5 + 0.5 * sin(ang * 9.0 + n * 5.0 + t * 0.6), 2.0) * (1.0 - r) * 1.1 + 0.16; }
+    else if (s < 6.5) { k = 0.30 * n + pow(ridge(vec3(p * 2.8, FxSeed)), 8.0) * 0.7; dark = 0.72; }
+    else if (s < 7.5) { k = pow(0.5 + 0.5 * sin(ang * 4.0 + r * 9.0 - t * 7.0 + n * 3.0), 5.0) * 0.8 * smoothstep(0.1, 0.5, r); }
+    else if (s < 10.5) { k = pow(noise(vec3(p * 13.0, FxSeed + t * 0.5)), 7.0) * 5.0 + 0.1; dark = 0.45; }
+    else { k = pow(noise(vec3(p * 3.0 + vec2(t * 0.1), FxSeed)), 3.0) * 1.1 + 0.16; dark = 0.78; }
+    vec3 c = mix(FxC1 * 0.25, FxC1, smoothstep(0.0, 0.5, k)) * k * 1.3 + FxC2 * smoothstep(0.65, 1.3, k);
+    float rim = smoothstep(0.16, 0.0, abs(e - 0.5) ) * 0.35;
+    return vec4((c + FxC1 * rim) * e, dark * e * 0.85);
+}
+vec4 eye() {
+    vec2 p = uv * vec2(1.0, 1.25); float t = FxTime, open = smoothstep(0.02, 0.3, FxAge) * (1.0 - 0.9 * smoothstep(0.97, 1.0, sin(t * 0.9 + FxSeed)));
+    float lid = (1.0 - p.x * p.x) * 0.66 * open, d = lid - abs(p.y);
+    float glow = exp(-max(0.0, -d) * 7.0) * step(abs(p.x), 1.0) * smoothstep(1.0, 0.7, abs(p.x));
+    if (d < 0.0) return light(mix(FxC1, FxC2, 0.2), glow * 0.75);
+    vec2 q = p - FxP.xy * vec2(0.34, 0.20); float r = length(q), a = atan(q.y, q.x);
+    float fib = ridge(vec3(cos(a) * 3.0, sin(a) * 3.0, r * 2.5 - t * 0.12 + FxSeed)), iris = smoothstep(0.47, 0.44, r);
+    float slit = smoothstep(0.02, 0.055, abs(q.x) + max(0.0, abs(q.y) - 0.33) * 0.6 + 0.02 * sin(t * 2.0) - 0.028);
+    vec3 white = vec3(0.10, 0.02, 0.04) + FxC1 * 0.35 * pow(ridge(vec3(p * 2.4, FxSeed)), 9.0);
+    vec3 ir = mix(FxC1 * 0.35, mix(FxC1, FxC2, 0.45), pow(fib, 3.0) * 1.3) * (0.7 + 0.9 * smoothstep(0.45, 0.12, r)) + FxC2 * smoothstep(0.05, 0.0, abs(r - 0.43)) * 0.6;
+    vec3 c = mix(white, ir, iris) * mix(1.0, slit, iris) + FxC2 * smoothstep(0.05, 0.0, d) * 0.7;
+    c += vec3(0.9) * smoothstep(0.06, 0.02, length(q - vec2(-0.13, 0.16)));
+    c *= 0.35 + 0.65 * smoothstep(0.0, 0.16, d);
+    return vec4(c, 1.0);
+}
 void main() {
     int m = int(FxMode + 0.5);
     vec4 c;
-    if (m == 8) c = circle(); else if (m == 10) c = dome(); else if (m == 11) c = beam(); else if (m == 12) c = bolt(); else if (m == 13) c = slash(); else if (m == 14) c = rope(); else if (m == 16) c = whirl(); else if (m == 17) c = pillar(); else if (m == 18) c = portal(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else c = feather();
+    if (m == 8) c = circle(); else if (m == 28) c = field(); else if (m == 29) c = eye(); else if (m == 10) c = dome(); else if (m == 11) c = beam(); else if (m == 12) c = bolt(); else if (m == 13) c = slash(); else if (m == 14) c = rope(); else if (m == 16) c = whirl(); else if (m == 17) c = pillar(); else if (m == 18) c = portal(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else c = feather();
     if (m != 10 && m != 18) c *= FxFade;
     if (dot(c, vec4(1.0)) < 0.003) discard;
     fragColor = c;

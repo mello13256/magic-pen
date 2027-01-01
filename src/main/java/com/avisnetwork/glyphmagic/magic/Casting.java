@@ -135,14 +135,7 @@ public final class Casting {
          return;
       }
 
-      if (m.found.add(f.id)) {
-         m.sync(p);
-         CompoundTag t = new CompoundTag();
-         t.putString("t", f.name);
-         t.putString("id", f.id);
-         Net.toPlayer(p, "nova", t);
-      }
-
+      Weave.learn(p, f);
       m.last = f.id;
       com.avisnetwork.glyphmagic.story.Story.cast(p, f, store);
       if (store) {
@@ -159,6 +152,31 @@ public final class Casting {
       }
 
       c.strokes = strokes;
+      if (d.getBoolean("armadilha")) {
+         String no = Weave.trap(p, c);
+         if (no != null) {
+            m.gain(f.cost());
+            if (blood > 0 && !p.isCreative()) {
+               p.heal(blood);
+            }
+
+            fail(p, no);
+         }
+
+         return;
+      }
+
+      boolean again = Works.charged(p);
+      if (again) {
+         m.gain(f.cost());
+         c.delay(6, () -> {
+            Cast two = new Cast(p, f, p.getLookAngle(), Boons.power(p, f) * 0.8);
+            two.strokes = strokes;
+            two.repeat = 1;
+            Magic.cast(two);
+         });
+      }
+
       if (!Magic.cast(c)) {
          m.gain(f.cost());
          if (blood > 0 && !p.isCreative()) {

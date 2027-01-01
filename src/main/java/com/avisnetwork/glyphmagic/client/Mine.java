@@ -24,7 +24,7 @@ public final class Mine {
    private static final Map<String, List<double[]>> DRAWINGS = new HashMap<>();
    public static final List<CompoundTag> PROGRAMS = new ArrayList<>();
    private static final Map<Rune, List<double[]>> DEFAULTS = new HashMap<>();
-   private static PointCloudRecognizer rec, sealed;
+   private static PointCloudRecognizer rec;
    private static boolean loaded;
    // vindo do servidor
    public static float mana = 100, maxMana = 120, style;
@@ -40,6 +40,15 @@ public final class Mine {
    public static final List<CompoundTag> places = new ArrayList<>();
 
    private Mine() {
+   }
+
+   /** Esta magia ja esta no livro? As de uma runa so sempre estao; as carregadas seguem a magia de base. */
+   public static boolean has(Formula f) {
+      return f.level() == 1 || found.contains(f.form);
+   }
+
+   public static int known() {
+      return (int)Formula.book().stream().filter(Mine::has).count();
    }
 
    private static File file() {
@@ -106,7 +115,7 @@ public final class Mine {
    }
 
    public static void save() {
-      rec = sealed = null;
+      rec = null;
       CompoundTag t = new CompoundTag(), d = new CompoundTag();
       DRAWINGS.forEach((k, v) -> {
          ListTag l = new ListTag();
@@ -192,17 +201,17 @@ public final class Mine {
          rec = RuneShapes.build(DRAWINGS);
       }
 
-      return RuneShapes.recognize(rec, pts, !changed("V"));
+      return RuneShapes.recognize(rec, pts, DRAWINGS.keySet(), false);
    }
 
    /** O mesmo, mas com as duas runas do Selo valendo. */
    static String recognizeSealed(List<double[]> pts) {
       load();
-      if (sealed == null) {
-         sealed = RuneShapes.sealed(DRAWINGS);
+      if (rec == null) {
+         rec = RuneShapes.build(DRAWINGS);
       }
 
-      return RuneShapes.recognize(sealed, pts, !changed("V"));
+      return RuneShapes.recognize(rec, pts, DRAWINGS.keySet(), true);
    }
 
    /** Parecido demais com outro desenho? Devolve o nome do outro. */

@@ -32,7 +32,10 @@ public final class Cast {
    public final LivingEntity caster;
    public final ServerLevel level;
    public final Formula f;
-   public final Rune inf;
+   /** Elemento extra. Nasce com a formula, mas uma magia viva troca de carga quando outra encosta nela. */
+   public Rune inf;
+   /** 1: esta guardada numa armadilha. */
+   int trap;
    public final double power;
    public final int serial = serials++;
    /** Cor do Selo de Verdete: ver Regalia.jade. */
@@ -50,6 +53,7 @@ public final class Cast {
    final RandomSource rnd;
    final Map<Live, Runnable> quiet = new HashMap<>();
    private long lastImpact = -99L;
+   private long lastStrike = -99L;
    private int impacts;
    int chain;
    long chainTick;
@@ -244,11 +248,23 @@ public final class Cast {
    /** A carga extra acontece em cada impacto, com folego para nao virar bagunca. */
    public void impact(Vec3 at) {
       long now = this.level.getGameTime();
+      if (now - this.lastStrike >= 4L) {
+         this.lastStrike = now;
+         Weave.strike(this, at);
+      }
+
       if (this.inf != null && this.impacts < 14 && now - this.lastImpact >= 5L) {
          this.lastImpact = now;
          this.impacts++;
          Touch.impact(this, this.inf, at);
       }
+   }
+
+   void charge(Rune r) {
+      this.inf = r;
+      this.impacts = 0;
+      this.lastImpact = -99L;
+      this.c2 = r.c1;
    }
 
    // ---- coisas vivas ----

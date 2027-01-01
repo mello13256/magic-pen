@@ -442,11 +442,16 @@ public final class BlocksScreen extends Screen {
 
    // ---- cardapio de escolhas ----
 
+   /** So as que o jogador ja descobriu. */
+   private static List<Formula> spells() {
+      return Formula.all().stream().filter(Mine::has).toList();
+   }
+
    private int menuCount() {
       return switch (this.menu.kind.pick) {
          case RUNA -> 8;
          case CONDICAO -> Block.CONDITIONS.length;
-         case MAGIA -> Formula.all().size();
+         case MAGIA -> spells().size();
          case NADA -> 0;
       };
    }
@@ -477,7 +482,7 @@ public final class BlocksScreen extends Screen {
          } else if (this.menu.kind.pick == Block.Pick.CONDICAO) {
             s = Block.CONDITIONS[k];
          } else {
-            Formula f = Formula.all().get(k);
+            Formula f = spells().get(k);
             s = f.name;
             c = Dust.mix(f.c1(), 0xFFFFFF, 0.45);
          }
@@ -492,7 +497,7 @@ public final class BlocksScreen extends Screen {
       this.menu.choice = switch (this.menu.kind.pick) {
          case RUNA -> String.valueOf(Rune.ALL[k].letter);
          case CONDICAO -> String.valueOf(k);
-         case MAGIA -> Formula.all().get(k).id;
+         case MAGIA -> spells().get(k).id;
          case NADA -> "";
       };
       this.menu = null;

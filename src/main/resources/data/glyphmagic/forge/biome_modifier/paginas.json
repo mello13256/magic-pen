@@ -1,0 +1,9 @@
+{
+ "type": "forge:add_features",
+ "biomes": "#minecraft:is_overworld",
+ "features": [
+  "glyphmagic:pagina_solta",
+  "glyphmagic:pagina_caverna"
+ ],
+ "step": "top_layer_modification"
+}

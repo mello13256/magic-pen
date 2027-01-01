@@ -27,6 +27,8 @@ public final class Draw {
       List<Rune> runes = List.of();
       CompoundTag program;
       String title;
+      /** A seta: a magia fica no chao esperando alguem pisar. */
+      boolean trap;
       boolean done;
       double age;
       /** Quando foi reconhecido: dai em diante encolhe e apaga um pouco, para nao tapar a tela. */
@@ -194,8 +196,8 @@ public final class Draw {
          finish();
       }
 
-      if (MARKS.stream().filter(m -> !m.runes.isEmpty()).mapToInt(m -> m.runes.size()).sum() >= 3 || program() != null) {
-         say("Já são três runas: solte a tecla para conjurar");
+      if (program() != null || trap() && runes().size() >= 3) {
+         say("Já está pronta: solte a tecla para conjurar");
          return;
       }
 
@@ -277,7 +279,15 @@ public final class Draw {
 
       int have = runes().size();
       Rune only = k != null && k.length() == 1 ? Rune.of(k.charAt(0)) : null;
-      if (k == null) {
+      if ("^".equals(k)) {
+         if (trap()) {
+            say("Já é uma armadilha");
+         } else {
+            m.trap = true;
+         }
+      } else if (k != null && have >= 3) {
+         say("Já são três runas. Dá só para fazer a seta da armadilha");
+      } else if (k == null) {
          say("Não entendi esse risco. Tente de novo, sem pressa");
       } else if (only != null) {
          if (Mine.knows(only)) {
@@ -299,7 +309,7 @@ public final class Draw {
          }
       }
 
-      if (m.runes.isEmpty() && m.program == null) {
+      if (m.runes.isEmpty() && m.program == null && !m.trap) {
          MARKS.remove(m);
          m.gone = 0;
          FADING.add(m);
@@ -316,6 +326,10 @@ public final class Draw {
          sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F + 0.25F * runes().size(), 1.0F);
          noteAge = 99;
       }
+   }
+
+   static boolean trap() {
+      return MARKS.stream().anyMatch(m -> m.trap);
    }
 
    static List<Rune> runes() {
@@ -376,6 +390,7 @@ public final class Draw {
          }
 
          t.put("riscos", l);
+         t.putBoolean("armadilha", trap() && !store);
       }
 
       Net.toServer("conjurar", t);
@@ -430,7 +445,7 @@ public final class Draw {
       }
 
       boolean ok = !m.runes.isEmpty() || m.program != null;
-      int c1 = ok ? m.runes.isEmpty() ? m.program.getInt("cor") : m.runes.get(0).c1 : m.done ? 0x777788 : 0xE43FCB;
+      int c1 = m.trap ? 0xFFC24A : ok ? m.runes.isEmpty() ? m.program.getInt("cor") : m.runes.get(0).c1 : m.done ? 0x777788 : 0xE43FCB;
       int c2 = ok && !m.runes.isEmpty() ? m.runes.get(0).c2 : 0xFFFFFF;
       Shade.jade = Regal.mine();
       c1 = Shade.verde(c1);

@@ -59,6 +59,15 @@ public final class Things {
    /** Tudo o que entra na aba do criativo, na ordem em que nasceu. */
    private static final List<RegistryObject<Item>> SHOWN = new ArrayList<>();
 
+   private static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> SPOTS = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, GlyphMagic.MODID);
+   private static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> LOOT = DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, GlyphMagic.MODID);
+   public static final RegistryObject<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> PAGE_LOOT = LOOT.register("paginas", () -> Pages.Loot.CODEC);
+
+   // ---- paginas arrancadas ----
+   public static final RegistryObject<Item> PAGE = show(ITEMS.register("pagina", () -> new Pages.Page(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON))));
+   public static final RegistryObject<Block> LOOSE = BLOCKS.register("pagina_solta", () -> new Pages.Loose(BlockBehaviour.Properties.of().noCollission().instabreak().noLootTable().sound(SoundType.AZALEA_LEAVES).lightLevel(s -> 9).pushReaction(PushReaction.DESTROY)));
+   public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<Pages.Spot>> PAGE_SPOT = SPOTS.register("pagina_solta", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(Pages.Spot::new, LOOSE.get()).build(null));
+
    // ---- o que ja existia ----
    public static final RegistryObject<Item> TOME = ITEMS.register("spell_tome", () -> new TomeItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
    public static final RegistryObject<Item> ORB = ITEMS.register("magic_orb", () -> new OrbItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
@@ -112,6 +121,8 @@ public final class Things {
    public static final RegistryObject<Block> SAPLING = block("muda_tinta", () -> new MagicBlocks.Sapling(plant().randomTicks()));
    public static final RegistryObject<Block> SCRIBBLE = block("capim_rabisco", () -> new MagicBlocks.Weed(plant().replaceable()));
    public static final RegistryObject<Block> COMMA = block("flor_virgula", () -> new MagicBlocks.Weed(plant().lightLevel(s -> 9)));
+   public static final RegistryObject<Block> FADING_STONE = BLOCKS.register("pedra_fugaz", () -> new MagicBlocks.Fading(230, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.5F, 12.0F).noLootTable().sound(SoundType.DEEPSLATE)));
+   public static final RegistryObject<Block> FADING_ICE = BLOCKS.register("gelo_fugaz", () -> new MagicBlocks.Fading(50, BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.3F).friction(0.985F).noLootTable().noOcclusion().sound(SoundType.GLASS).isValidSpawn((s, g, p, e) -> false)));
    public static final RegistryObject<Block> LAMP = block("lampada_runica", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5F).sound(SoundType.GLASS).lightLevel(s -> 15)));
    public static final RegistryObject<Block> EMBER = block("brasa_viva", () -> new MagicBlocks.Ember(tough(MapColor.FIRE).lightLevel(s -> 15).randomTicks()));
    public static final RegistryObject<Block> PEDESTAL = block("pedestal", () -> new MagicBlocks.Pedestal(tough(MapColor.STONE).lightLevel(s -> s.getValue(MagicBlocks.Pedestal.LIT) ? 14 : 4)));
@@ -289,6 +300,8 @@ public final class Things {
       ITEMS.register(bus);
       ENTITIES.register(bus);
       MENUS.register(bus);
+      SPOTS.register(bus);
+      LOOT.register(bus);
       TABS.register(bus);
       bus.addListener((EntityAttributeCreationEvent e) -> {
          e.put(GUARDIAN.get(), Guardian.attributes().build());

@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_all", "textures": {"all": "glyphmagic:block/gelo_fugaz"}, "render_type": "minecraft:translucent"}

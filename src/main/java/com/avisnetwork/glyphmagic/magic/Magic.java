@@ -33,6 +33,7 @@ public final class Magic {
       Basics.register();
       Fusions.register();
       Novas.register();
+      Works.register();
    }
 
    public static boolean has(String form) {
@@ -215,6 +216,8 @@ public final class Magic {
       Boons.clear();
       Regalia.clear();
       Marks.clear();
+      Weave.clear();
+      Works.clear();
    }
 
    public static double damage() {

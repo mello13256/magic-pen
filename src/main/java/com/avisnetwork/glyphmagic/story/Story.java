@@ -266,11 +266,11 @@ public final class Story {
          award(p, "buraco");
       }
 
-      if (m.found.size() >= 50) {
+      if (Formula.book().stream().filter(x -> m.found.contains(x.id)).count() >= 40) {
          award(p, "cinquenta");
       }
 
-      if (m.found.size() >= Formula.all().size()) {
+      if (Formula.book().stream().allMatch(x -> m.found.contains(x.id))) {
          award(p, "todas");
       }
 

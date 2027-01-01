@@ -55,6 +55,7 @@ public final class ClientSide {
          com.avisnetwork.glyphmagic.world.AltarBlock.sparkle = Fxs::altar;
          com.avisnetwork.glyphmagic.world.MagicBlocks.sparkle = Fxs::sparkle;
          e.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(Things.ENGRAVE.get(), EngraveScreen::new));
+         com.avisnetwork.glyphmagic.world.Pages.known = Mine::has;
          TomeItem.open = () -> Minecraft.getInstance().setScreen(new TomeScreen());
       }
 
@@ -78,6 +79,7 @@ public final class ClientSide {
       public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
          e.registerEntityRenderer(Things.PORTAL.get(), PortalRenderer::new);
          e.registerEntityRenderer(Things.GUARDIAN.get(), GuardianRenderer::new);
+         e.registerBlockEntityRenderer(Things.PAGE_SPOT.get(), c -> new PageRenderer());
          Models.renderers(e);
          Beasts.renderers(e);
       }
@@ -133,6 +135,7 @@ public final class ClientSide {
          case "pulso" -> Regal.pulse(t);
          case "brasa" -> Ember.lit(t);
          case "lasso" -> Mine.lasso = t.getBoolean("on");
+         case "pagina" -> Minecraft.getInstance().setScreen(new PageScreen(t));
          case "destinos" -> Minecraft.getInstance().setScreen(new PortalScreen(t));
          case "vista" -> PortalView.receive(t);
          case "gravar" -> {

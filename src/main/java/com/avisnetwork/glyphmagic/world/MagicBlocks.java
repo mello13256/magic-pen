@@ -36,6 +36,31 @@ public final class MagicBlocks {
    }
 
    /** Mesa de Gravacao. */
+   /** Bloco conjurado: se desfaz sozinho e nunca vira item. */
+   public static final class Fading extends Block {
+      private final int ticks;
+
+      public Fading(int ticks, Properties p) {
+         super(p);
+         this.ticks = ticks;
+      }
+
+      @Override
+      public void onPlace(BlockState s, Level l, BlockPos at, BlockState old, boolean moved) {
+         l.scheduleTick(at, this, this.ticks + l.random.nextInt(14));
+      }
+
+      @Override
+      public void tick(BlockState s, ServerLevel l, BlockPos at, RandomSource r) {
+         l.destroyBlock(at, false);
+      }
+
+      @Override
+      public boolean skipRendering(BlockState s, BlockState o, net.minecraft.core.Direction d) {
+         return !s.canOcclude() && o.is(this) || super.skipRendering(s, o, d);
+      }
+   }
+
    public static final class Table extends HorizontalDirectionalBlock {
       private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 13, 16);
 

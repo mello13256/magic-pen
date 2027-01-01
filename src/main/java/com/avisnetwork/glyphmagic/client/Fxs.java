@@ -372,6 +372,33 @@ public final class Fxs {
                Dust.smoke(at.add(Math.cos(a) * m.size * 0.8, 0.2, Math.sin(a) * m.size * 0.8), new Vec3(-Math.sin(a) * 0.15, 0.03, Math.cos(a) * 0.15), 0.6, 18, style == 0 ? 0x5A4238 : 0xB8C4BE, 0.5F);
             }
          }
+         case FxMsg.TRAIN -> {
+            Vec3 f = v.b.normalize(), s = Shade.side(f);
+            Dust.smoke(v.pos.add(f.scale(0.8)).add(0, 3.6, 0), new Vec3(Dust.r(0.03), 0.14, Dust.r(0.03)), 0.7, 34, 0x8894A8, 0.7F);
+            for (int i = 0; i < 6; i++) {
+               int w = Dust.RND.nextInt(5);
+               Dust.puff(i % 2 == 0 ? 2 : 10, v.pos.subtract(f.scale(w * 2.0)).add(s.scale(Dust.RND.nextBoolean() ? 1.1 : -1.1)).add(0, 0.15, 0), f.scale(-0.2).add(Dust.ball(0.12)).add(0, 0.1, 0), 1.1, m.c1, 0xFFE2A8);
+            }
+         }
+         case FxMsg.VOLCANO -> {
+            Vec3 top = v.pos.add(0, 5.4 * Math.min(1, v.age / 26.0), 0);
+            for (int i = 0; i < 4; i++) {
+               Dust.puff(0, top.add(Dust.ball(0.9)), new Vec3(Dust.r(0.09), 0.22 + Dust.RND.nextDouble() * 0.16, Dust.r(0.09)), 1.7, 0xFF6A14, 0xFFD978);
+            }
+
+            if (v.age % 2 == 0) {
+               Dust.smoke(top.add(0, 1, 0), new Vec3(Dust.r(0.05), 0.16, Dust.r(0.05)), 1.3, 46, 0x2E2624, 0.75F);
+            }
+         }
+         case FxMsg.WHALE -> {
+            for (int i = 0; i < 3; i++) {
+               Dust.puff(5, v.pos.add(Dust.ball(4.5)), new Vec3(0, -0.05, 0), 0.9, m.c1, m.c2);
+            }
+         }
+         case FxMsg.EYE -> {
+            Vec3 d = Dust.ball(m.size * 1.2);
+            Dust.puff(11, v.pos.add(d), d.scale(-0.03), 0.9, m.c1, m.c2);
+         }
          case FxMsg.HOLE -> {
             for (int i = 0; i < 5; i++) {
                Vec3 d = Dust.ball(m.size * 4.2);
@@ -448,7 +475,7 @@ public final class Fxs {
       }
 
       return m.jade == 2 ? m.kind == FxMsg.CIRCLE || m.kind == FxMsg.BURST && m.id % 2 == 0 : switch (m.kind) {
-         case FxMsg.HOLE, FxMsg.ROCK, FxMsg.MOON, FxMsg.FIST -> false;
+         case FxMsg.HOLE, FxMsg.ROCK, FxMsg.MOON, FxMsg.FIST, FxMsg.TRAIN, FxMsg.VOLCANO -> false;
          case FxMsg.CRYSTAL -> m.c1 != com.avisnetwork.glyphmagic.core.Rune.GELO.c1;
          default -> true;
       };
@@ -483,7 +510,7 @@ public final class Fxs {
       boolean lens = false;
       for (V v : ALL) {
          switch (v.m.kind) {
-            case FxMsg.ROCK, FxMsg.FIST, FxMsg.MOON -> blocks(v, pose, src, camera, level, pt);
+            case FxMsg.ROCK, FxMsg.FIST, FxMsg.MOON, FxMsg.TRAIN, FxMsg.VOLCANO -> blocks(v, pose, src, camera, level, pt);
             case FxMsg.HOLE, FxMsg.SHOCK -> lens = true;
             default -> {
             }
@@ -761,6 +788,20 @@ public final class Fxs {
                Shade.end();
             }
          }
+         case FxMsg.FIELD, FxMsg.TRAP -> {
+            boolean trap = m.kind == FxMsg.TRAP, pad = trap && m.p == 8;
+            Vec3 y = pad ? v.b.normalize() : new Vec3(0, 0, 1), x = new Vec3(-y.z, 0, y.x);
+            Shade.begin(Shade.FIELD, t, v.seed, Math.min(1, age / 16), Math.min(1, left / 14), m.c1, m.c2, trap ? 20 : m.p, pad ? 1 : 0, 0, 0);
+            Shade.quad(at, x.scale(m.size), y.scale(m.size), -1, -1, 1, 1);
+            Shade.end();
+         }
+         case FxMsg.EYE -> {
+            Vec3 see = Shade.cam.subtract(at).normalize(), n = v.oldB.lerp(v.b, pt).normalize().add(see.scale(1.1)).normalize(), x = Shade.side(n), y = x.cross(n).normalize(), look = v.oldB.lerp(v.b, pt).normalize();
+            Shade.begin(Shade.EYE, t, v.seed, Math.min(1, age / 20), Math.min(1, left / 10), m.c1, m.c2, look.dot(x), look.dot(y), 0, 0);
+            Shade.quad(at.add(0, Math.sin(t * 0.9) * 0.25, 0), x.scale(m.size), y.scale(m.size * 0.8), -1, -1, 1, 1);
+            Shade.end();
+         }
+         case FxMsg.WHALE -> whale(at, v.oldB.lerp(v.b, pt).normalize(), t, v.seed, ease(age / 22) * Math.min(1, left / 18), m);
          case FxMsg.TENDRIL -> tendril(v, level, at, t, pt, ease(age / 9) * Math.min(1, left / 9));
          case FxMsg.WINGS -> wings(v, level, t, pt, ease(age / 12) * Math.min(1, left / 8));
          case FxMsg.DRAGON -> dragon(v, t, pt, left);
@@ -1238,7 +1279,14 @@ public final class Fxs {
 
       pose.pushPose();
       pose.translate(at.x - cam.getPosition().x, at.y - cam.getPosition().y, at.z - cam.getPosition().z);
-      if (m.kind == FxMsg.FIST) {
+      if (m.kind == FxMsg.TRAIN) {
+         pose.mulPose(Axis.YP.rotationDegrees((float)-Math.toDegrees(Math.atan2(-v.b.x, v.b.z))));
+         float k = (float)(ease(age / 7) * Math.min(1, left / 6));
+         pose.scale(k, k, k);
+         train(pose, src, age, light);
+      } else if (m.kind == FxMsg.VOLCANO) {
+         volcano(pose, src, ease(age / 26) * Math.min(1, left / 16), age, light);
+      } else if (m.kind == FxMsg.FIST) {
          pose.mulPose(Axis.YP.rotationDegrees((float)(-Math.toDegrees(Math.atan2(-v.b.x, v.b.z)))));
          double rise = age < 5 ? -4.6 * (1 - ease(age / 5)) : left < 12 ? -4.6 * (1 - left / 12) : 0;
          pose.scale((float)size, (float)size, (float)size);
@@ -1270,6 +1318,142 @@ public final class Fxs {
       }
 
       pose.popPose();
+   }
+
+   /** x, y, z, tamanho, material. A frente e +z; o que fica para tras vem em vagoes. */
+   private static final float[][] LOCO;
+   private static final BlockState[] MAT = {net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE.defaultBlockState(), net.minecraft.world.level.block.Blocks.IRON_BLOCK.defaultBlockState(), net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState(), net.minecraft.world.level.block.Blocks.COAL_BLOCK.defaultBlockState(),
+      net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState(), net.minecraft.world.level.block.Blocks.BLACK_CONCRETE.defaultBlockState(), net.minecraft.world.level.block.Blocks.LAPIS_BLOCK.defaultBlockState(), net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK.defaultBlockState()};
+
+   static {
+      List<float[]> l = new ArrayList<>();
+      for (int i = 0; i < 4; i++) { // caldeira
+         l.add(new float[]{0, 1.55F, 0.9F - i * 1.0F, 1.45F, i == 1 ? 2 : 0});
+         l.add(new float[]{0, 0.75F, 0.9F - i * 1.0F, 1.1F, 7});
+      }
+
+      l.add(new float[]{0, 1.55F, 1.75F, 1.1F, 1});
+      l.add(new float[]{0, 1.55F, 2.15F, 0.62F, 4});
+      l.add(new float[]{0, 2.55F, 0.9F, 0.62F, 7}); // chamine
+      l.add(new float[]{0, 3.05F, 0.9F, 0.74F, 7});
+      l.add(new float[]{0, 3.5F, 0.9F, 0.9F, 2});
+      l.add(new float[]{0, 2.45F, -0.5F, 0.6F, 2});
+      for (int i = 0; i < 3; i++) { // limpa-trilhos
+         l.add(new float[]{-0.7F + i * 0.7F, 0.35F, 2.1F - Math.abs(i - 1) * 0.35F, 0.7F, 1});
+      }
+
+      for (int s = -1; s <= 1; s += 2) { // cabine e rodas
+         l.add(new float[]{s * 0.75F, 1.7F, -2.9F, 1.0F, 6});
+         l.add(new float[]{s * 0.75F, 2.6F, -2.9F, 0.8F, 6});
+         for (int i = 0; i < 4; i++) {
+            l.add(new float[]{s * 0.85F, 0.45F, 1.1F - i * 1.25F, 0.9F, 5});
+            l.add(new float[]{s * 1.25F, 0.45F, 1.1F - i * 1.25F, 0.3F, 2});
+         }
+      }
+
+      l.add(new float[]{0, 3.25F, -2.9F, 1.3F, 7});
+      l.add(new float[]{-0.9F, 3.2F, -2.9F, 0.9F, 7});
+      l.add(new float[]{0.9F, 3.2F, -2.9F, 0.9F, 7});
+      for (int w = 0; w < 2; w++) { // vagoes
+         float z = -5.4F - w * 3.6F;
+         for (int i = 0; i < 3; i++) {
+            for (int s = -1; s <= 1; s += 2) {
+               l.add(new float[]{s * 0.55F, 1.15F, z + 1 - i, 1.05F, i == 1 ? 6 : 0});
+               l.add(new float[]{s * 0.55F, 2.0F, z + 1 - i, w == 0 ? 0.8F : 1.05F, w == 0 ? 3 : i == 1 ? 4 : 0});
+               if (i != 1) {
+                  l.add(new float[]{s * 0.8F, 0.4F, z + 1 - i, 0.8F, 5});
+               }
+            }
+         }
+      }
+
+      LOCO = l.toArray(new float[0][]);
+   }
+
+   private static void train(PoseStack pose, MultiBufferSource src, double age, int light) {
+      for (float[] f : LOCO) {
+         double j = Math.sin(age * 1.9 + f[2]) * 0.03;
+         cube(MAT[(int)f[4]], pose, src, f[0], f[1] + j, f[2], f[3], f[4] == 4 ? 0xF000F0 : light);
+      }
+   }
+
+   private static void volcano(PoseStack pose, MultiBufferSource src, double k, double age, int light) {
+      BlockState[] rock = {net.minecraft.world.level.block.Blocks.BASALT.defaultBlockState(), net.minecraft.world.level.block.Blocks.BLACKSTONE.defaultBlockState(), net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), net.minecraft.world.level.block.Blocks.SMOOTH_BASALT.defaultBlockState()};
+      int id = 0;
+      for (int y = 0; y < 6; y++) {
+         double r = 4.5 - y * 0.66;
+         int n = (int)(r * 4.6);
+         for (int i = 0; i < n; i++, id++) {
+            double a = i * Math.PI * 2 / n + y * 0.4, q = 0.86 + 0.2 * Math.sin(id * 12.9);
+            boolean vein = id % 5 == 0 || y == 5;
+            cube(vein ? rock[2] : rock[id % 4 == 2 ? 3 : id % 2], pose, src, Math.cos(a) * r * q, (y * 1.05 + 0.3 + 0.2 * Math.sin(id * 7.1)) * k - 1.4 * (1 - k), Math.sin(a) * r * q, 1.35F, vein ? 0xF000F0 : light);
+         }
+      }
+
+      cube(rock[2], pose, src, 0, 4.9 * k - 1, 0, 2.1F, 0xF000F0);
+   }
+
+   /** A baleia e uma constelacao: estrelas ligadas por fios de luz, com o rabo batendo devagar. */
+   private static void whale(Vec3 at, Vec3 dir, double t, double seed, double k, FxMsg m) {
+      Vec3 f = dir, s = Shade.side(f), u = s.cross(f).normalize();
+      double[][] body = {{7.2, 0.25, -0.1}, {6.4, 1.5, 0.0}, {4.6, 2.3, 0.1}, {2.0, 2.5, 0.1}, {-0.8, 2.1, 0.2}, {-3.4, 1.35, 0.35}, {-5.8, 0.65, 0.6}, {-7.6, 0.3, 0.8}};
+      int n = 7;
+      Vec3[][] p = new Vec3[body.length][n];
+      for (int i = 0; i < body.length; i++) {
+         double wave = Math.sin(t * 1.7 - body[i][0] * 0.32) * 0.12 * (8 - body[i][0]) * 0.5;
+         for (int j = 0; j < n; j++) {
+            double a = j * Math.PI * 2 / n + 0.3, r = body[i][1] * k;
+            p[i][j] = at.add(f.scale(body[i][0] * k)).add(s.scale(Math.cos(a) * r)).add(u.scale(Math.sin(a) * r * 0.82 + body[i][2] + wave));
+         }
+      }
+
+      List<List<Vec3>> lines = new ArrayList<>();
+      for (int j = 0; j < n; j++) {
+         List<Vec3> l = new ArrayList<>();
+         for (Vec3[] q : p) {
+            l.add(q[j]);
+         }
+
+         lines.add(l);
+      }
+
+      for (int i = 1; i < body.length - 1; i += 2) {
+         List<Vec3> l = new ArrayList<>(List.of(p[i]));
+         l.add(p[i][0]);
+         lines.add(l);
+      }
+
+      double flap = Math.sin(t * 1.7 + 2.6) * 1.3, oar = Math.sin(t * 1.1) * 0.7;
+      Vec3 tail = p[7][0].lerp(p[7][3], 0.5);
+      for (int w = -1; w <= 1; w += 2) {
+         Vec3 tip = tail.add(f.scale(-1.9 * k)).add(s.scale(w * 3.0 * k)).add(u.scale(flap * k));
+         lines.add(List.of(tail, tip, tail.add(f.scale(-0.9 * k)).add(u.scale(flap * 0.4 * k)), tail));
+         Vec3 root = at.add(f.scale(3.0 * k)).add(s.scale(w * 2.0 * k)).add(u.scale(-0.9 * k)), fin = root.add(s.scale(w * 3.4 * k)).add(f.scale(-2.2 * k)).add(u.scale((-0.7 + oar) * k));
+         lines.add(List.of(root, fin, root.add(f.scale(-1.5 * k)), root));
+      }
+
+      Shade.begin(Shade.BOLT, t, seed, 1, 0.8 * k, m.c1, m.c2);
+      for (List<Vec3> l : lines) {
+         Shade.ribbon(l, 0.075, 0.075, 0, 1);
+      }
+
+      Shade.end();
+      Shade.begin(Shade.DOT, t, seed, 1, k, 0, 0);
+      int id = 0;
+      for (List<Vec3> l : lines) {
+         for (Vec3 q : l) {
+            double b = 0.6 + 0.4 * Math.sin(t * 3 + id++ * 2.1);
+            Shade.tint(m.c2, b);
+            Shade.board(q, 0.2 + 0.13 * b);
+         }
+      }
+
+      Shade.tint(0xFFFFFF, 1);
+      for (int w = -1; w <= 1; w += 2) {
+         Shade.board(at.add(f.scale(5.4 * k)).add(s.scale(w * 1.95 * k)).add(u.scale(0.1)), 0.34);
+      }
+
+      Shade.end();
    }
 
    private static void cube(BlockState s, PoseStack pose, MultiBufferSource src, double x, double y, double z, float size, int light) {

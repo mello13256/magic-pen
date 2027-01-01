@@ -156,5 +156,9 @@
  "entity.glyphmagic.estilhaco": "Estilhaço",
  "biome.glyphmagic.caldeira": "A Caldeira",
  "biome.glyphmagic.fundo": "O Fundo",
- "biome.glyphmagic.zenite": "O Zênite"
+ "biome.glyphmagic.zenite": "O Zênite",
+ "item.glyphmagic.pagina": "Página Arrancada",
+ "block.glyphmagic.pagina_solta": "Página Arrancada",
+ "block.glyphmagic.pedra_fugaz": "Pedra Conjurada",
+ "block.glyphmagic.gelo_fugaz": "Gelo Conjurado"
 }

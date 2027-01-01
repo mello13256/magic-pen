@@ -167,7 +167,14 @@ public final class ServerEvents {
 
    @SubscribeEvent
    public static void fall(LivingFallEvent e) {
-      if (Lasso.held(e.getEntity()) || e.getEntity() instanceof ServerPlayer p && com.avisnetwork.glyphmagic.world.RelicItem.has(p, com.avisnetwork.glyphmagic.core.Rune.VENTO)) {
+      if (Lasso.held(e.getEntity()) || Works.lands(e.getEntity()) || e.getEntity() instanceof ServerPlayer p && com.avisnetwork.glyphmagic.world.RelicItem.has(p, com.avisnetwork.glyphmagic.core.Rune.VENTO)) {
+         e.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void death(net.minecraftforge.event.entity.living.LivingDeathEvent e) {
+      if (!e.getEntity().level().isClientSide && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && Works.reborn(e.getEntity())) {
          e.setCanceled(true);
       }
    }
@@ -176,7 +183,23 @@ public final class ServerEvents {
    public static void drops(LivingDropsEvent e) {
       if (Summons.isSummon(e.getEntity())) {
          e.setCanceled(true);
+         return;
       }
+
+      LivingEntity who = e.getEntity();
+      if (who instanceof net.minecraft.world.entity.monster.Enemy && e.isRecentlyHit() && e.getSource().getEntity() instanceof ServerPlayer p) {
+         boolean boss = who.getMaxHealth() >= 150.0F, ours = com.avisnetwork.glyphmagic.GlyphMagic.MODID.equals(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(who.getType()).getNamespace());
+         int n = boss ? 2 : who.getRandom().nextFloat() < (ours ? 0.09F : 0.03F) ? 1 : 0;
+         for (int i = 0; i < n; i++) {
+            com.avisnetwork.glyphmagic.core.Formula f = boss ? com.avisnetwork.glyphmagic.world.Pages.roll(p, who.getRandom(), true) : null;
+            e.getDrops().add(new net.minecraft.world.entity.item.ItemEntity(who.level(), who.getX(), who.getY() + 0.5, who.getZ(), com.avisnetwork.glyphmagic.world.Pages.of(f)));
+         }
+      }
+   }
+
+   @SubscribeEvent
+   public static void commands(net.minecraftforge.event.RegisterCommandsEvent e) {
+      com.avisnetwork.glyphmagic.world.Pages.commands(e.getDispatcher());
    }
 
    @SubscribeEvent

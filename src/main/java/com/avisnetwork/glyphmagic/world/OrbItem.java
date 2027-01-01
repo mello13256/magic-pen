@@ -62,7 +62,9 @@ public class OrbItem extends Item {
       Formula f = formula(s);
       if (f != null) {
          StringBuilder b = new StringBuilder("§7");
-         f.runes.forEach(r -> b.append(b.length() > 2 ? " + " : "").append(r.title));
+         if (!Pages.known.test(f)) {
+            b.append("Você ainda não sabe como desenhar esta");
+         } else f.runes.forEach(r -> b.append(b.length() > 2 ? " + " : "").append(r.title));
          l.add(Component.literal(b.toString()));
       }
 

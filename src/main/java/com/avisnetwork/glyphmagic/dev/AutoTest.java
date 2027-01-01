@@ -383,7 +383,7 @@ public final class AutoTest {
 
       step(160, () -> {
       });
-      check("285 magias, 210 com carga", () -> n[0] == 210 && Formula.all().size() == 285);
+      check("285 magias, 203 com carga", () -> n[0] == 203 && Formula.all().size() == 285);
       step(3, AutoTest::mobs);
       step(6, () -> cast("A"));
       check("laco pega a criatura", () -> Lasso.holding(caster) && MOBS.stream().anyMatch(Lasso::held));
