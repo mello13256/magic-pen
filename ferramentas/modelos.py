@@ -7,55 +7,55 @@ BRONZE = ramp(0x140B06, 0x452A10, 0x86581E, 0xC2903A, 0xEEC874, 0xFFF6D8); ESMER
 PAGINA = ramp(0x6E6248, 0xA8987A, 0xD2C5A4, 0xEEE4C8, 0xFFFBEA)
 ferro = lambda luz=None, **k: Mat(FERRO, JADE, None if luz == 'linha' else luz, stain=PATINA, metal=.45, rough=.10, **({'gravado': BRONZE} if luz == 'linha' else {}), **k); bronze = lambda luz=None, **k: Mat(BRONZE, JADE, luz, spec=.30, metal=.85, rough=.05, bevel=.18, **k); malha = Mat(NEGRO, stripe=2, rough=.10, bevel=.08, spec=.05); luz = Mat(NEGRO, JADE, 'cheio'); gema = Mat(ESMERALDA, JADE, 'gema')
 
+# A armadura do Soberano: placas finas quase pretas, filete de ouro claro, mascara lisa, coroa de laminas, gola alta, capa e um aro de raios flutuando atras da cabeca.
+OBS = ramp(0x030306, 0x0A0B12, 0x151722, 0x252938, 0x474E66, 0x98A3C2); OURO = ramp(0x2E1D0A, 0x77551F, 0xBC9142, 0xE6C67C, 0xFBE9B8, 0xFFFFF2); PANO = ramp(0x050408, 0x0C0A12, 0x15121E, 0x211C2E)
+aco = lambda luz=None, **k: Mat(OBS, JADE, None if luz == 'linha' else luz, metal=.62, rough=.06, spec=.34, bevel=.20, **({'gravado': OURO} if luz == 'linha' else {}), **k); ouro = lambda luz=None, **k: Mat(OURO, JADE, luz, spec=.30, metal=.7, rough=.05, bevel=.16, **k); trama = Mat(ramp(0x06060A, 0x0D0E15, 0x171923, 0x232735), stripe=1, rough=.08, bevel=.05, spec=.08); pano = Mat(PANO, rough=.34, bevel=.03, spec=.05)
 def armadura():
-    m = Molde('armadura', 256, 5, 8); P, B = m.part, m.box
-    # ---- elmo: fechado, com a frente em bico de pena, olhos inclinados e coroa de penas de caneta ----
-    P('cabeca'); P('elmo', 'cabeca')
-    B('elmo', -4.6, -8.7, -4.4, 9.2, 5.2, 9.1, ferro('linha')); B('elmo', -4.7, -3.6, -2.2, 9.4, 3.9, 6.9, ferro(rivet=True)); B('elmo', -4.9, -8.9, -1.0, 9.8, 1.4, 2.0, bronze())
-    B('elmo', -3.9, -4.1, -4.5, 7.8, 3.6, 2.4, malha) # vao escuro atras da viseira
-    P('testa', 'elmo', (0, -6.4, -4.5), (-12, 0, 0)); B('testa', -3.7, -2.4, -.8, 7.4, 2.7, 1.2, bronze('ponto')); [(P('sobra' + w, 'elmo', (k * .3, -5.5, -5.0), (6, k * -10, k * -17)), B('sobra' + w, 0 if k > 0 else -4.4, -.8, -.6, 4.4, 1.3, 1.5, ferro())) for w, k in (('D', -1), ('E', 1))]
-    for w, k in (('D', -1), ('E', 1)):
-        P('olho' + w, 'elmo', (k * 2.2, -4.05, -4.75), (0, k * -12, k * -16)); B('olho' + w, -1.45, -.5, -.3, 2.9, .95, .6, luz)
-        P('face' + w, 'elmo', (k * 4.5, -3.0, -4.0), (-6, k * -25, k * 4)); B('face' + w, -4.7 if k > 0 else 0, -.3, -.6, 4.7, 4.4, 1.1, ferro('linha')); P('guelra' + w, 'face' + w, (k * -2.6, 1.6, -.75), (0, 0, k * 24)); [B('guelra' + w, -1.1, i * .95, 0, 2.2, .45, .4, malha) for i in range(3)]
-        P('aba' + w, 'elmo', (k * 4.8, -5.2, .6), (0, 0, k * 9)); B('aba' + w, -.5, -2.2, -2.6, 1.0, 5.6, 5.0, ferro(rivet=True)); B('aba' + w, -.8, -1.0, -1.2, 1.6, 2.4, 2.4, bronze('ponto'))
-    P('bico', 'elmo', (0, -5.4, -4.9), (9, 0, 0)); B('bico', -.6, -1.4, -1.6, 1.2, 5.4, 1.5, bronze()); P('ponta', 'bico', (0, 3.9, -.9), (14, 0, 0)); B('ponta', -.42, 0, -.45, .84, 1.7, .9, bronze())
-    for i, (x, ang, L) in enumerate(((0, 0, 6.4), (-2.5, -13, 5.2), (2.5, 13, 5.2), (-4.4, -27, 3.8), (4.4, 27, 3.8))): # coroa
-        n = f'pena{i}'; P(n, 'elmo', (x, -8.0, -1.6 + abs(x) * .35), (-24, 0, ang)); B(n, -.85, -L * .72, -.4, 1.7, L * .72, .8, ferro('meio')); P(n + 'b', n, (0, -L * .70, 0)); B(n + 'b', -.5, -L * .46, -.3, 1.0, L * .48, .6, bronze())
-    P('nuca', 'elmo', (0, -3.0, 4.5), (17, 0, 0))
-    for i in range(3): B('nuca', -3.9 + i * .35, i * 1.5, i * .3, 7.8 - i * .7, 1.9, 1.0, ferro())
+    m = Molde('armadura', 256, 5, 8); P, B = m.part, m.box; LR = (('D', -1), ('E', 1))
+    def meia(n, k, a, y, z, w, h, d, mat): B(n, a if k > 0 else -a - w, y, z, w, h, d, mat) # peca espelhada que comeca a 'a' do meio
+    # ---- elmo ----
+    P('cabeca'); P('elmo', 'cabeca'); B('elmo', -4.3, -8.45, -4.1, 8.6, 8.3, 8.4, aco()); B('elmo', -4.45, -2.6, -2.6, 8.9, 2.9, 7.0, aco()); B('elmo', -.35, -8.8, -3.4, .7, .9, 7.6, ouro())
+    for w, k in LR: # a mascara: duas faces lisas que se encontram num vinco
+        P('face' + w, 'elmo', (0, -7.7, -5.35), (3, k * -19, 0)); meia('face' + w, k, 0, 0, -.1, 4.55, 5.3, 1.0, aco()); P('queixo' + w, 'face' + w, (0, 5.2, 0), (-5, 0, k * 9)); meia('queixo' + w, k, 0, 0, -.1, 3.3, 2.3, .95, aco())
+        P('olho' + w, 'face' + w, (k * 2.35, 3.25, -.16), (0, 0, k * -15)); B('olho' + w, -1.55, -.36, -.14, 3.1, .72, .5, luz); P('sobra' + w, 'face' + w, (k * .2, 2.1, -.25), (0, 0, k * -17)); meia('sobra' + w, k, 0, -.2, -.25, 4.5, .62, .7, ouro())
+        P('risco' + w, 'face' + w, (k * 2.5, 4.3, -.2), (0, 0, k * 6)); B('risco' + w, -.16, 0, -.05, .32, 2.6, .3, luz)
+        P('tempora' + w, 'elmo', (k * 4.35, -5.0, -1.2), (-28, 0, k * 5)); B('tempora' + w, -.3, -1.2, -1.0, .6, 5.6, 2.0, aco('linha')); P('asa' + w, 'tempora' + w, (0, -1.0, .6), (-22, 0, k * 8)); B('asa' + w, -.22, -5.2, -.7, .44, 5.4, 1.5, ouro()); P('asa' + w + 'b', 'asa' + w, (0, -5.0, .2), (-10, 0, 0)); B('asa' + w + 'b', -.16, -2.8, -.4, .32, 3.0, .8, ouro())
+    P('vinco', 'elmo', (0, -7.6, -5.45), (3, 0, 0)); B('vinco', -.22, 1.8, -.2, .44, 5.6, .5, ouro()); P('diadema', 'elmo', (0, -7.5, 0)); B('diadema', -4.55, -.45, -4.7, 9.1, .75, 9.2, ouro())
+    for i, (x, L) in enumerate(((0, 7.2), (-1.9, 5.4), (1.9, 5.4), (-3.6, 4.0), (3.6, 4.0))): # coroa de laminas
+        n = f'pena{i}'; P(n, 'elmo', (x, -7.8, -4.6 + abs(x) * .22), (-13 - abs(x) * 1.4, 0, x * 3.4)); B(n, -.62, -L * .62, -.24, 1.24, L * .66, .48, aco() if i else ouro()); P(n + 'b', n, (0, -L * .58, 0)); B(n + 'b', -.34, -L * .44, -.17, .68, L * .46, .34, ouro()); i or B(n, -.3, -2.6, -.42, .6, 2.0, .3, luz)
+    # o aro: dezesseis raios soltos no ar, atras da cabeca; gira devagar
+    P('halo', 'elmo', (0, -6.2, 7.4), (-7, 0, 0)); P('haloa', 'halo')
+    for i in range(16):
+        L = 3.4 if i % 4 == 0 else 2.1 if i % 2 == 0 else 1.2; a = f'haloa{i}'; P(a, 'haloa', (0, 0, 0), (0, 0, i * 22.5)); B(a, -1.58, -8.35, -.18, 3.16, .5, .36, ouro()); B(a, -.3, -8.9 - L, -.15, .6, L, .3, ouro() if i % 4 else aco('cheio')); i % 2 or B(a, -.62, -7.6, -.1, 1.24, .28, .2, luz)
     # ---- corpo ----
-    P('corpo'); P('peito', 'corpo'); B('peito', -4.5, -.4, -2.7, 9.0, 7.0, 5.4, ferro(rivet=True)); B('peito', -3.9, 6.4, -2.4, 7.8, 5.9, 4.8, malha)
-    for w, k in (('D', -1), ('E', 1)): # duas placas abertas como um livro, com o lugar do selo no meio
-        P('placa' + w, 'peito', (k * .9, .2, -2.8), (0, k * -13, k * -4)); B('placa' + w, -4.2 if k < 0 else 0, 0, -.9, 4.2, 5.6, 1.4, ferro('linha')); B('placa' + w, -3.4 if k < 0 else .4, 5.3, -.6, 3.0, 1.2, 1.0, bronze())
-        P('gola' + w, 'peito', (k * 2.6, -.9, 0), (0, 0, k * -24)); B('gola' + w, -2.0, -1.2, -2.9, 4.0, 1.6, 5.8, bronze())
-        for i in range(3): P(f'costela{w}{i}', 'peito', (k * 2.2, 6.9 + i * 1.7, -2.2), (0, k * -16, k * 9)); B(f'costela{w}{i}', -2.2, 0, -.7, 4.4 - i * .4, 1.35, 1.1, ferro())
-    P('engaste', 'peito', (0, 2.6, -3.2)); 
-    for a in range(8): P(f'garra{a}', 'engaste', (0, 0, 0), (0, 0, a * 45)); B(f'garra{a}', -.55, -2.35, -.45, 1.1, .8, .9, bronze())
-    B('engaste', -1.5, -1.5, .1, 3.0, 3.0, .5, malha)
-    P('lombada', 'peito', (0, .2, 2.7)); B('lombada', -1.0, 0, 0, 2.0, 11.4, 1.2, bronze('runas'))
-    for w, k in (('D', -1), ('E', 1)):
-        for i in range(2): P(f'capa{w}{i}', 'peito', (k * .9, .5 + i * 3.6, 2.7), (0, k * 15, k * (-10 - 8 * i))); B(f'capa{w}{i}', -4.0 if k < 0 else 0, 0, 0, 4.0, 3.2, 1.0, ferro('linha'))
-    P('cinto', 'corpo'); B('cinto', -4.6, 10.0, -2.8, 9.2, 1.9, 5.6, bronze(rivet=True)); B('cinto', -1.4, 9.6, -3.4, 2.8, 2.7, 1.0, bronze('ponto'))
-    for i, (x, z, ry, W, L) in enumerate(((-3.3, -2.9, 14, 3.0, 6.6), (3.3, -2.9, -14, 3.0, 6.6), (-4.8, 0, 90, 4.4, 5.6), (4.8, 0, -90, 4.4, 5.6), (-2.3, 3.0, 180, 4.0, 7.0), (2.3, 3.0, 180, 4.0, 7.0))): # abas em camadas, como folhas
-        n = f'folha{i}'; P(n, 'cinto', (x, 11.4, z), (0, ry, 0)); P(n + 'x', n, (0, 0, 0), (-13, 0, 0)); B(n + 'x', -W / 2, 0, -.5, W, L * .55, .8, ferro('linha')); B(n + 'x', -W / 2 + .3, L * .5, -.2, W - .6, L * .5, .6, ferro()); B(n + 'x', -W / 2 + .2, L * .96, -.35, W - .4, .6, .8, bronze())
-    # tiras de pergaminho nas costas, escritas de verde
-    perg = Mat(PAGINA, JADE, 'runas', rough=.30, bevel=.12, spec=.05)
-    for i, (x, L) in enumerate(((-2.9, 15), (0, 18), (2.9, 14))): P(f'tira{i}', 'corpo', (x, .6, 3.9), (7, 0, (i - 1) * -3)); B(f'tira{i}', -1.35, 0, 0, 2.7, L * .5, .25, perg); P(f'tira{i}b', f'tira{i}', (0, L * .5, 0), (6, 0, 0)); B(f'tira{i}b', -1.35, 0, 0, 2.7, L * .5, .25, perg)
+    P('corpo'); P('peito', 'corpo'); B('peito', -4.15, -.15, -2.2, 8.3, 6.0, 4.4, aco()); B('peito', -3.75, 5.7, -2.05, 7.5, 5.6, 4.1, trama)
+    for w, k in LR:
+        P('placa' + w, 'peito', (k * .25, .35, -3.0), (4, k * -15, k * 3)); meia('placa' + w, k, 0, 0, -.15, 4.1, 5.0, .85, aco('linha')); P('gume' + w, 'placa' + w, (k * .1, 4.9, -.2), (0, 0, k * -21)); meia('gume' + w, k, 0, -.25, -.1, 4.2, .6, .7, ouro())
+        for i in range(3): P(f'costela{w}{i}', 'peito', (0, 7.5 + i * 1.35, -2.35), (0, k * -12, k * -24)); meia(f'costela{w}{i}', k, 0, -.3, -.25, 3.9 - i * .35, .8, .55, aco() if i % 2 else ouro())
+        P('gola' + w, 'corpo', (k * 3.7, .4, 2.3), (-16, k * 48, k * 15)); B('gola' + w, -2.6, -6.6, -.25, 5.2, 7.2, .5, {'*': ouro(), 'frente': pano, 'tras': aco('linha')}) # gola alta aberta
+        P('golaf' + w, 'corpo', (k * 3.0, -.3, -.6), (0, 0, k * -20)); B('golaf' + w, -1.4, -.7, -2.0, 2.8, .8, 4.2, ouro())
+    P('golac', 'corpo', (0, .4, 3.5), (-20, 0, 0)); B('golac', -3.5, -7.4, -.25, 7.0, 8.0, .5, {'*': ouro(), 'frente': pano, 'tras': aco('runas')})
+    P('engaste', 'peito', (0, 2.6, -3.2)); [(P(f'garra{a}', 'engaste', (0, 0, 0), (0, 0, a * 45)), B(f'garra{a}', -.42, -2.25, -.35, .84, .62, .6, ouro())) for a in range(8)]; B('engaste', -1.4, -1.4, .1, 2.8, 2.8, .4, aco())
+    P('cinto', 'corpo'); B('cinto', -4.1, 10.3, -2.4, 8.2, .95, 4.8, ouro()); P('fivela', 'cinto', (0, 10.8, -2.6), (0, 0, 45)); B('fivela', -1.0, -1.0, -.3, 2.0, 2.0, .6, aco()); B('fivela', -.55, -.55, -.5, 1.1, 1.1, .5, luz)
+    for i, (x, z, ry, W, L) in enumerate(((-2.6, -2.35, 12, 2.9, 8.6), (2.6, -2.35, -12, 2.9, 8.6), (-4.2, .1, 90, 3.4, 9.6), (4.2, .1, -90, 3.4, 9.6), (-2.2, 2.4, 180, 3.8, 10.4), (2.2, 2.4, 180, 3.8, 10.4))): # saia longa, aberta na frente
+        n = f'folha{i}'; P(n, 'cinto', (x, 11.1, z), (0, ry, 0)); P(n + 'x', n, (0, 0, 0), (-7, 0, 0)); B(n + 'x', -W / 2, 0, -.22, W, L * .36, .44, aco('linha')); B(n + 'x', -W / 2 + .1, L * .34, -.12, W - .2, L * .66, .24, pano); B(n + 'x', -W / 2 + .05, L * .97, -.2, W - .1, .4, .4, ouro())
+    for i, (x, L) in enumerate(((-3.55, 20.4), (0, 21.6), (3.55, 20.4))): # capa em tres panos, com barra de ouro
+        W = 3.9; P(f'tira{i}', 'corpo', (x, .5, 2.75), (5, 0, (i - 1) * -3.5)); B(f'tira{i}', -W / 2, 0, 0, W, L * .5, .22, pano if i != 1 else Mat(PANO, JADE, 'runas', rough=.34, bevel=.03, spec=.05, forca=.75)); P(f'tira{i}b', f'tira{i}', (0, L * .5, 0), (4, 0, 0)); B(f'tira{i}b', -W / 2 - .1, 0, 0, W + .2, L * .5, .22, pano); B(f'tira{i}b', -W / 2 - .12, L * .5 - .9, -.06, W + .24, .5, .34, ouro()); B(f'tira{i}b', -.5, L * .5 - 2.3, -.05, 1.0, 1.0, .32, ouro())
     # ---- bracos ----
-    for w, k in (('D', -1), ('E', 1)):
-        b = 'braco' + w; c = -1.0 * -k if False else (k * 1.0); P(b, None, (k * 5, 2, 0)); P('ombro' + w, b)
-        B('ombro' + w, c - 2.5, -2.6, -2.5, 5.0, 5.0, 5.0, ferro()); 
-        for i in range(3): n = f'ombreira{w}{i}'; P(n, 'ombro' + w, (c + k * (.2 + i * .75), -3.2 + i * 1.75, 0), (0, 0, k * (17 + i * 13))); B(n, -3.0 + (k < 0) * .0, -.9, -3.3 + i * .2, 6.0 - i * .5, 1.7, 6.6 - i * .4, ferro('linha') if i != 1 else bronze())
-        P('espigao' + w, f'ombreira{w}0', (k * 1.4, -.8, 0), (0, 0, k * 22)); B('espigao' + w, -.8, -3.6, -.8, 1.6, 3.8, 1.6, bronze()); P('espigao' + w + 'b', 'espigao' + w, (0, -3.5, 0)); B('espigao' + w + 'b', -.45, -2.0, -.45, .9, 2.1, .9, ferro('cheio'))
-        P('cotovelo' + w, b); B('cotovelo' + w, c - 2.3, 2.0, -2.3, 4.6, 2.6, 4.6, malha); B('cotovelo' + w, c - 1.2, 2.2, 1.7, 2.4, 2.4, 1.6, bronze())
-        P('manopla' + w, b); B('manopla' + w, c - 2.6, 4.6, -2.6, 5.2, 3.7, 5.2, {'*': ferro('linha'), 'frente': ferro('runas'), 'tras': ferro('runas')}); B('manopla' + w, c - 2.9, 4.1, -2.9, 5.8, 1.1, 5.8, bronze()); B('manopla' + w, c - 2.68, 8.0, -2.68, 5.36, .34, 5.36, luz); B('manopla' + w, c - 2.45, 8.3, -2.45, 4.9, 2.2, 4.9, ferro()); B('manopla' + w, c - 2.7, 8.75, -2.75, 5.4, .8, 5.5, ferro())
-        P('lamina' + w, 'manopla' + w, (c + k * 2.7, 6.2, 0), (0, 0, k * -12)); B('lamina' + w, -.35, -2.6, -1.1, .7, 4.6, 2.2, ferro('meio')); B('lamina' + w, -.45, 1.9, -1.25, .9, .5, 2.5, bronze()); B('lamina' + w, -.25, -3.6, -.55, .5, 1.3, 1.1, bronze())
+    for w, k in LR:
+        b = 'braco' + w; c = k * 1.0; P(b, None, (k * 5, 2, 0)); P('ombro' + w, b); B('ombro' + w, c - 2.15, -2.15, -2.15, 4.3, 7.2, 4.3, trama)
+        for i, (y, r, W, D) in enumerate(((-2.5, -9, 5.5, 5.4), (-1.3, 13, 5.0, 5.0), (.3, 32, 4.4, 4.6))): # ombreira em tres laminas finas
+            n = f'ombreira{w}{i}'; P(n, 'ombro' + w, (c - k * 1.9 + k * i * .5, y, 0), (0, 0, k * r)); meia(n, k, 0, -.3, -D / 2, W, .6, D, aco('linha') if i != 1 else aco()); meia(n, k, W - .35, -.45, -D / 2 - .1, .55, .85, D + .2, ouro())
+        P('ponta' + w, f'ombreira{w}0', (k * 5.2, -.1, 0), (0, 0, k * -24)); meia('ponta' + w, k, 0, -.25, -1.5, 2.9, .5, 3.0, aco('linha')); P('ponta' + w + 'b', 'ponta' + w, (k * 2.7, 0, 0), (0, 0, k * -14)); meia('ponta' + w + 'b', k, 0, -.18, -.7, 2.4, .36, 1.4, ouro())
+        P('manopla' + w, b); B('manopla' + w, c - 2.3, 4.1, -2.3, 4.6, 4.7, 4.6, {'*': aco('linha'), 'frente': aco('runas'), 'tras': aco()}); B('manopla' + w, c - 2.42, 3.75, -2.42, 4.84, .55, 4.84, ouro()); B('manopla' + w, c - 2.38, 8.55, -2.38, 4.76, .4, 4.76, ouro()); B('manopla' + w, c - 2.18, 8.9, -2.18, 4.36, 1.5, 4.36, aco())
+        for i in range(4): B('manopla' + w, c - 2.0 + i * 1.04, 9.0, -2.4, .86, 1.0, .4, aco()); B('manopla' + w, c - 1.75 + i * 1.04, 9.9, -2.34, .36, .7, .34, ouro())
+        P('lamina' + w, 'manopla' + w, (c + k * 2.3, 8.0, 0), (0, 0, k * 10)); B('lamina' + w, -.2, -6.2, -1.0, .4, 6.0, 2.0, aco()); P('lamina' + w + 'b', 'lamina' + w, (0, -6.0, 0), (0, 0, k * 6)); B('lamina' + w + 'b', -.15, -2.4, -.55, .3, 2.5, 1.1, ouro()); B('lamina' + w, -.3, -5.4, -.2, .6, 4.4, .4, luz)
     # ---- pernas ----
-    for w, k in (('D', -1), ('E', 1)):
-        b = 'perna' + w; P(b, None, (k * 1.9, 12, 0)); P('coxa' + w, b); B('coxa' + w, -2.4, .2, -2.4, 4.8, 5.0, 4.8, malha); P('coxote' + w, 'coxa' + w, (0, .9, -2.4), (-5, 0, 0)); B('coxote' + w, -2.2, 0, -.6, 4.4, 4.0, 1.1, ferro('linha')); B('coxa' + w, k * 2.2 - .45, .8, -1.9, .9, 4.0, 3.8, ferro())
-        P('joelho' + w, b, (0, 5.4, -2.5), (-8, 0, 0)); B('joelho' + w, -1.9, -1.2, -.9, 3.8, 2.7, 1.5, bronze()); P('joelho' + w + 'p', 'joelho' + w, (0, -.8, -.6), (-28, 0, 0)); B('joelho' + w + 'p', -.6, -2.2, -.5, 1.2, 2.4, 1.0, bronze('meio'))
-        P('greva' + w, b); B('greva' + w, -2.5, 6.3, -2.5, 5.0, 4.0, 5.0, ferro('runas')); B('greva' + w, -.7, 6.4, -3.1, 1.4, 4.0, .9, bronze()); B('greva' + w, -2.7, 9.6, -2.7, 5.4, 1.0, 5.4, bronze())
-        P('bota' + w, b); B('bota' + w, -2.5, 10.4, -3.0, 5.0, 1.8, 5.6, ferro(rivet=True)); P('biqueira' + w, 'bota' + w, (0, 11.2, -3.0), (0, 0, 0)); B('biqueira' + w, -1.8, -.5, -1.5, 3.6, 1.5, 1.7, bronze()); B('biqueira' + w, -.5, -.9, -2.2, 1.0, 1.6, 1.6, ferro())
+    for w, k in LR:
+        b = 'perna' + w; P(b, None, (k * 1.9, 12, 0)); P('coxa' + w, b); B('coxa' + w, -2.12, .2, -2.12, 4.24, 5.6, 4.24, trama); P('coxote' + w, 'coxa' + w, (0, 1.0, -2.2), (-3, 0, 0)); B('coxote' + w, -1.9, 0, -.25, 3.8, 3.8, .6, aco('linha'))
+        P('joelho' + w, b, (0, 5.5, -2.35), (-6, 0, 0)); P('joelho' + w + 'p', 'joelho' + w, (0, 0, 0), (0, 0, 45)); B('joelho' + w + 'p', -1.15, -1.15, -.4, 2.3, 2.3, .8, ouro()); B('joelho' + w + 'p', -.5, -.5, -.55, 1.0, 1.0, .4, luz)
+        P('greva' + w, b); B('greva' + w, -2.24, 6.1, -2.24, 4.48, 4.9, 4.48, aco('linha')); P('quilha' + w, 'greva' + w, (0, 6.2, -2.3), (3, 0, 0)); B('quilha' + w, -.28, 0, -.55, .56, 4.8, .7, ouro())
+        P('bota' + w, b); B('bota' + w, -2.3, 10.5, -2.5, 4.6, 1.6, 4.9, aco()); B('bota' + w, -2.36, 10.3, -2.4, 4.72, .4, 4.78, ouro()); P('biqueira' + w, 'bota' + w, (0, 11.5, -2.4), (0, 0, 0)); B('biqueira' + w, -1.6, -.6, -1.2, 3.2, 1.15, 1.3, aco()); B('biqueira' + w, -.75, -.4, -2.2, 1.5, .95, 1.2, ouro())
     return m
 
 def boneco(): # so para a previa
@@ -122,9 +122,9 @@ def rei(): # o corpo que ninguem ve dentro da armadura, a espada e o manto
     for w, k in (('D', -1), ('E', 1)):
         P('braco' + w, 'tronco', (k * 5, -10, 0)); B('braco' + w, k - 1.8, -1.8, -1.8, 3.6, 6.4, 3.6, v); P('anteb' + w, 'braco' + w, (k, 3.6, 0)); B('anteb' + w, -1.75, -1.2, -1.75, 3.5, 7.4, 3.5, v)
         P('perna' + w, 'raiz', (k * 1.9, 0, 0)); B('perna' + w, -1.8, 0, -1.8, 3.6, 6.4, 3.6, v); P('canela' + w, 'perna' + w, (0, 5.8, 0)); B('canela' + w, -1.75, -.6, -1.75, 3.5, 6.6, 3.5, v)
-    pano = Mat(ramp(0x07100C, 0x0E2018, 0x173528, 0x24503C), JADE, 'veias', rough=.3, bevel=.05, spec=.05, forca=.7); P('manto', 'corpo', (0, .2, 3.2), (8, 0, 0)); B('manto', -6, 0, 0, 12, 11, .5, pano); P('mantob', 'manto', (0, 11, 0), (8, 0, 0)); B('mantob', -7, 0, 0, 14, 12, .5, pano)
+    pano = Mat(PANO, JADE, 'veias', rough=.3, bevel=.05, spec=.05, forca=.55); P('manto', 'corpo', (0, .2, 3.2), (8, 0, 0)); B('manto', -6, 0, 0, 12, 11, .5, pano); P('mantob', 'manto', (0, 11, 0), (8, 0, 0)); B('mantob', -7, 0, 0, 14, 12, .5, pano)
     # a lamina sai da mao para a FRENTE (-90) e o fio fica em pe, como numa espada segurada de verdade
-    P('espada', 'antebD', (0, 5.6, -.4), (-90, 0, 0)); P('lamina', 'espada', (0, 0, 0), (0, 90, 0)); B('lamina', -.8, -5, -.8, 1.6, 9, 1.6, bronze()); B('lamina', -4.5, 3.6, -1.1, 9, 1.8, 2.2, bronze('ponto')); B('lamina', -2.0, 5, -.5, 4, 24, 1.0, {'*': ferro(), 'frente': ferro('runas'), 'tras': ferro('runas')}); P('espadap', 'lamina', (0, 29, 0), (0, 0, 45)); B('espadap', -1.45, -1.45, -.45, 2.9, 2.9, .9, ferro('cheio')); B('lamina', -1.1, -7, -1.1, 2.2, 2.2, 2.2, bronze('cheio'))
+    P('espada', 'antebD', (0, 5.6, -.4), (-90, 0, 0)); P('lamina', 'espada', (0, 0, 0), (0, 90, 0)); B('lamina', -.8, -5, -.8, 1.6, 9, 1.6, ouro()); B('lamina', -4.5, 3.6, -1.1, 9, 1.8, 2.2, ouro('ponto')); B('lamina', -2.0, 5, -.5, 4, 24, 1.0, {'*': aco(), 'frente': aco('runas'), 'tras': aco('runas')}); P('espadap', 'lamina', (0, 29, 0), (0, 0, 45)); B('espadap', -1.45, -1.45, -.45, 2.9, 2.9, .9, aco('cheio')); B('lamina', -1.1, -7, -1.1, 2.2, 2.2, 2.2, ouro('cheio'))
     return m
 def armadura_rei(): # a mesma armadura, montada no esqueleto do rei (cotovelo, joelho e cintura)
     m = armadura(); m.name = 'armadura_rei'; old = m.parts; m.parts = {}; humano(m.part)
@@ -193,15 +193,15 @@ def ampulheta():
 def selo(): # medalhao: dois aros fixos, o anel de runas que corre entre eles, e uma esmeralda lapidada no meio
     m = Molde('selo', 256, 53, 8); P, B = m.part, m.box
     def anel(n, r, w, q, mats, z=-.45, d=.9, off=0.): [(P(f'{n}{i}', n.rstrip('xyz'), (0, 0, 0), (0, 0, (i + off) * 360 / q)), B(f'{n}{i}', -(r + w / 2) * math.tan(math.pi / q), -r - w / 2, z - (i % 2) * .012, 2 * (r + w / 2) * math.tan(math.pi / q), w, d, mats[i % len(mats)])) for i in range(q)]
-    P('anelA'); P('fundo', 'anelA'); P('fundob', 'anelA', (0, 0, 0), (0, 0, 45)); B('fundo', -4.1, -4.1, .1, 8.2, 8.2, .62, {'*': malha, 'tras': ferro('linha')}); B('fundob', -4.1, -4.1, .12, 8.2, 8.2, .46, malha)
-    anel('anelAx', 5.65, 1.1, 16, (bronze(),), -.75, 1.5); anel('anelAy', 3.2, .55, 12, (bronze(),), -.85, 1.1)
-    P('anelB'); anel('anelB', 4.25, 1.5, 12, (ferro('runas'), ferro()), -.4, .7)
+    P('anelA'); P('fundo', 'anelA'); P('fundob', 'anelA', (0, 0, 0), (0, 0, 45)); B('fundo', -4.1, -4.1, .1, 8.2, 8.2, .62, {'*': malha, 'tras': aco('linha')}); B('fundob', -4.1, -4.1, .12, 8.2, 8.2, .46, malha)
+    anel('anelAx', 5.65, 1.1, 16, (ouro(),), -.75, 1.5); anel('anelAy', 3.2, .55, 12, (ouro(),), -.85, 1.1)
+    P('anelB'); anel('anelB', 4.25, 1.5, 12, (aco('runas'), aco()), -.4, .7)
     for i in range(4): # a pena de cada canto: a de baixo e a maior, como um pingente
-        L = (1.7, 1.3, 2.6, 1.3)[i]; n = f'bico{i}'; P(n, 'anelA', (0, 0, 0), (0, 0, i * 90)); B(n, -1.25, -6.1 - .9, -.85, 2.5, 1.7, 1.7, bronze()); B(n, -.85, -7.0 - L * .55, -.6, 1.7, L * .6, 1.2, ferro('meio') if i == 2 else ferro()); B(n, -.42, -7.0 - L, -.42, .84, L * .5, .84, bronze())
+        L = (1.7, 1.3, 2.6, 1.3)[i]; n = f'bico{i}'; P(n, 'anelA', (0, 0, 0), (0, 0, i * 90)); B(n, -1.25, -6.1 - .9, -.85, 2.5, 1.7, 1.7, ouro()); B(n, -.85, -7.0 - L * .55, -.6, 1.7, L * .6, 1.2, aco('meio') if i == 2 else aco()); B(n, -.42, -7.0 - L, -.42, .84, L * .5, .84, ouro())
         n = f'cravo{i}'; P(n, 'anelA', (0, 0, 0), (0, 0, i * 90 + 45)); P(n + 'b', n, (0, -5.7, -.75), (0, 0, 45)); B(n + 'b', -.62, -.62, -.3, 1.24, 1.24, .6, gema)
-    P('anelC'); anel('anelC', 7.55, .34, 24, (bronze(),), -.17, .34)
+    P('anelC'); anel('anelC', 7.55, .34, 24, (ouro(),), -.17, .34)
     P('cristal'); B('cristal', -1.75, -2.35, -1.2, 3.5, 4.7, 1.4, gema); B('cristal', -1.3, -1.85, -1.75, 2.6, 3.7, .6, gema)
-    [B('cristal', x - .38, y - .38, -1.55, .76, .76, 1.6, bronze()) for x in (-1.7, 1.7) for y in (-2.3, 2.3)]; return m
+    [B('cristal', x - .38, y - .38, -1.55, .76, .76, 1.6, ouro()) for x in (-1.7, 1.7) for y in (-2.3, 2.3)]; return m
 
 ALL = [armadura, armadura_rei, morvane, nacar, serafel, rei, sentinela, fagulha, lanterna, estilhaco, malho, fisga, arco, ampulheta, selo]
 if __name__ == '__main__':

@@ -159,6 +159,7 @@ public final class ServerEvents {
       if (!e.getEntity().level().isClientSide) {
          Links.damaged(e.getEntity(), e.getAmount());
          Boons.damaged(e.getEntity(), e.getAmount());
+         Marks.dealt(e.getEntity(), e.getSource().getEntity(), e.getAmount());
          if (e.getSource().getDirectEntity() != null && Summons.isSummon(e.getSource().getDirectEntity())) {
             Summons.struck(e.getSource().getDirectEntity(), e.getEntity());
          }

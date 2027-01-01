@@ -138,6 +138,12 @@ public final class Regal {
          free();
       }
 
+      for (com.avisnetwork.glyphmagic.story.Titan k : mc.level.getEntitiesOfClass(com.avisnetwork.glyphmagic.story.Titan.class, mc.player.getBoundingBox().inflate(48))) {
+         if (k.getType() == com.avisnetwork.glyphmagic.world.Things.REI.get() && k.isAlive()) {
+            crackle(k, 1.22, 0.12 * k.phase());
+         }
+      }
+
       for (Player p : mc.level.players()) {
          Wear w = of(p);
          if (w == null || p.isInvisible() && !w.on) {
@@ -145,6 +151,10 @@ public final class Regal {
          }
 
          double t = Fxs.ticks(0) - w.since;
+         if (w.on && !p.isInvisible() && !hidden(p) && (w.length != Regalia.FIRST || t > 88)) {
+            crackle(p, 1, Math.max(0, 1 - (Fxs.ticks(0) - w.pulse) / 16) * 0.8 + (t < 30 ? 0.3 : 0));
+         }
+
          if (w.on && w.length == Regalia.FIRST && t < 92 && t > 6) { // luzinhas soltas que sobem e entram no amuleto
             Vec3 c = heart(p, 1);
             for (int i = 0; i < 3; i++) {
@@ -253,8 +263,43 @@ public final class Regal {
       s.get("folha5x").turn(-b * 0.7, 0, 0);
    }
 
+   /** Pontos do corpo por onde os raios correm: direita, altura, frente (em blocos, corpo de 1,8). */
+   private static final double[][] NODES = {{0, 2.25, -0.45}, {-0.55, 2.0, -0.45}, {0.55, 2.0, -0.45}, {-0.62, 1.62, 0}, {0.62, 1.62, 0}, {-0.42, 1.1, 0.1}, {0.42, 1.1, 0.1}, {-0.4, 0.75, 0.1}, {0.4, 0.75, 0.1}, {0, 1.25, 0.22}, {-0.15, 0.55, 0.16}, {0.15, 0.55, 0.16}, {-0.35, 0.2, -0.3}, {0.35, 0.2, -0.3}};
+
+   /** Raiozinhos que saltam da armadura: do aro para os ombros, pelas manoplas, ate o chao. */
+   static void crackle(LivingEntity e, double scale, double power) {
+      if (Dust.RND.nextDouble() > 0.16 + power) {
+         return;
+      }
+
+      double a = Math.toRadians(e.yBodyRot), sin = Math.sin(a), cos = Math.cos(a);
+      for (int i = power > 0.3 ? 3 : 1; i > 0; i--) {
+         double[] p = NODES[Dust.RND.nextInt(NODES.length)], q = NODES[Dust.RND.nextInt(NODES.length)];
+         double d = Math.abs(p[1] - q[1]) + Math.abs(p[0] - q[0]);
+         boolean out = d < 0.1 || d > 1.1;
+         double[] b = out ? new double[]{p[0] * 1.5 + Dust.r(0.45), p[1] + Dust.r(0.45), p[2] + Dust.r(0.5)} : q;
+         FxMsg m = new FxMsg();
+         m.id = -1;
+         m.kind = FxMsg.BOLT;
+         m.a = node(e, p, sin, cos, scale);
+         m.b = node(e, b, sin, cos, scale);
+         m.size = (float)((0.022 + Dust.RND.nextDouble() * 0.02 + power * 0.03) * scale);
+         m.c1 = Regalia.GREEN;
+         m.c2 = Regalia.PALE;
+         m.ticks = 3 + Dust.RND.nextInt(3);
+         Fxs.add(m);
+         Dust.puff(7, m.b, Dust.ball(0.03), 0.35, Regalia.GREEN, Regalia.PALE);
+      }
+   }
+
+   private static Vec3 node(LivingEntity e, double[] p, double sin, double cos, double k) {
+      return e.position().add((-p[0] * cos - p[2] * sin) * k, (p[1] - (e.isCrouching() ? 0.2 : 0)) * k, (-p[0] * sin + p[2] * cos) * k);
+   }
+
    /** Tiras de pergaminho: balancam com o andar. */
    static void sway(Shape s, double time, double speed) {
+      s.get("haloa").turn(0, 0, time * 0.012);
+      s.get("halo").shift(0, Math.sin(time * 0.07) * 0.35, 0);
       for (int i = 0; i < 3; i++) {
          double w = Math.sin(time * 0.09 + i * 1.7) * 0.05;
          s.get("tira" + i).turn(speed * 0.75 + w, 0, w * 0.6);

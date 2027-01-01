@@ -89,6 +89,10 @@ public final class ItemLook implements IClientItemExtensions {
             return false;
          }
 
+         if (s.getTag() != null && s.getTag().contains("Longe") && Minecraft.getInstance().level != null && s.getTag().getLong("Longe") > Minecraft.getInstance().level.getGameTime() && how != ItemDisplayContext.GUI) {
+            return true; // o malho esta voando
+         }
+
          double now = Fxs.ticks(Minecraft.getInstance().getFrameTime());
          Shape m = Shape.of(n).rest();
          pose.pushPose();

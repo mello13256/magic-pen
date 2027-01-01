@@ -372,6 +372,11 @@ public final class Fxs {
                Dust.smoke(at.add(Math.cos(a) * m.size * 0.8, 0.2, Math.sin(a) * m.size * 0.8), new Vec3(-Math.sin(a) * 0.15, 0.03, Math.cos(a) * 0.15), 0.6, 18, style == 0 ? 0x5A4238 : 0xB8C4BE, 0.5F);
             }
          }
+         case FxMsg.ITEM -> {
+            for (int i = 0; i < 5; i++) {
+               Dust.puff(0, v.pos.subtract(move.scale(Dust.RND.nextDouble())).add(Dust.ball(0.4)), Dust.ball(0.05).add(0, 0.03, 0), 1.0, m.c1, m.c2);
+            }
+         }
          case FxMsg.TRAIN -> {
             Vec3 f = v.b.normalize(), s = Shade.side(f);
             Dust.smoke(v.pos.add(f.scale(0.8)).add(0, 3.6, 0), new Vec3(Dust.r(0.03), 0.14, Dust.r(0.03)), 0.7, 34, 0x8894A8, 0.7F);
@@ -510,7 +515,7 @@ public final class Fxs {
       boolean lens = false;
       for (V v : ALL) {
          switch (v.m.kind) {
-            case FxMsg.ROCK, FxMsg.FIST, FxMsg.MOON, FxMsg.TRAIN, FxMsg.VOLCANO -> blocks(v, pose, src, camera, level, pt);
+            case FxMsg.ROCK, FxMsg.FIST, FxMsg.MOON, FxMsg.TRAIN, FxMsg.VOLCANO, FxMsg.ITEM -> blocks(v, pose, src, camera, level, pt);
             case FxMsg.HOLE, FxMsg.SHOCK -> lens = true;
             default -> {
             }
@@ -1284,6 +1289,12 @@ public final class Fxs {
          float k = (float)(ease(age / 7) * Math.min(1, left / 6));
          pose.scale(k, k, k);
          train(pose, src, age, light);
+      } else if (m.kind == FxMsg.ITEM) { // arma mitica voando: gira na direcao do voo
+         boolean fly = v.pos.distanceToSqr(v.old) > 0.05;
+         pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(v.b.x, v.b.z))));
+         pose.mulPose(Axis.XP.rotationDegrees(fly ? (float)(age * 46 % 360) : 205));
+         pose.scale(m.size, -m.size, -m.size);
+         Shape.of("malho").rest().draw(pose, src, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 1);
       } else if (m.kind == FxMsg.VOLCANO) {
          volcano(pose, src, ease(age / 26) * Math.min(1, left / 16), age, light);
       } else if (m.kind == FxMsg.FIST) {
