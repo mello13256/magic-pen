@@ -20,7 +20,7 @@ def estrela(q):
 def letras():
     m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m); f=F('cz9',178); t='GLYPH MAGIC'; escreve(d,(W-largura(t,f,14))/2,742,t,f,255,14); return m
 def seis():
-    m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m); f=F('cz7',92); t='7.0'; w=largura(t,f,16); escreve(d,(W-w)/2,868,t,f,255,16)
+    m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m); f=F('cz7',92); t='7.1'; w=largura(t,f,16); escreve(d,(W-w)/2,868,t,f,255,16)
     d.rectangle((W/2-w/2-290,836,W/2-w/2-50,839),fill=200); d.rectangle((W/2+w/2+50,836,W/2+w/2+290,839),fill=200); return m
 def anel(r0=430):
     S=1100; m=Image.new('L',(S,S),0); d=ImageDraw.Draw(m); c=S/2

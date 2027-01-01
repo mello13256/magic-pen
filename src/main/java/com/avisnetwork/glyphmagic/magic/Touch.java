@@ -123,9 +123,9 @@ public final class Touch {
             return;
          }
 
-         List<LivingEntity> near = from == null ? List.of() : c.nearest(from, 7.0);
+         List<LivingEntity> near = from == null ? List.of() : c.nearest(from, boon ? 12.0 : 8.0);
          if (near.isEmpty()) {
-            near = c.nearest(from == null ? c.ground(30.0) : Cast.center(c.caster), 7.0);
+            near = c.nearest(from == null ? c.ground(30.0) : Cast.center(c.caster), from == null ? 7.0 : 12.0);
          }
 
          if (!near.isEmpty()) {
