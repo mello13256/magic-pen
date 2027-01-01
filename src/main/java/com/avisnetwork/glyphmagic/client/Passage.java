@@ -51,6 +51,8 @@ final class Passage {
    private static long lastFrame;
    static String why = "";
    private static RenderTarget still;
+   /** Ha um portal por perto: vale guardar cada quadro, porque a travessia pode ser no proximo tique. */
+   private static boolean near;
    private static Matrix4f view = new Matrix4f();
    /** Para os testes: quantas travessias e quantos quadros ficaram sem mundo. */
    static int count, blank;
@@ -134,6 +136,7 @@ final class Passage {
          }
       }
 
+      near = false;
       if (p.isPassenger() || p.isSleeping() || !p.isAlive()) {
          return;
       }
@@ -144,6 +147,7 @@ final class Passage {
       }
 
       for (PortalEntity o : mc.level.getEntitiesOfClass(PortalEntity.class, p.getBoundingBox().inflate(5.0))) {
+         near = true;
          if (o.tickCount < 6) {
             continue;
          }
@@ -172,8 +176,7 @@ final class Passage {
       dest = o.dest();
       dim = o.info().getString("dim");
       since = System.currentTimeMillis();
-      fresh();
-      keep();
+      fresh(); // a foto da tela e a do ultimo quadro: copiar aqui, fora do desenho, derrubava o jogo com o VulkanMod
       CompoundTag t = new CompoundTag();
       t.putString("a", "cruzar");
       t.putInt("id", o.getId());
@@ -318,14 +321,14 @@ final class Passage {
             PortalView.paint(scene, view, cam, door.position(), dest, door.turn(), null, pt);
             full(PortalView.texture(), 1);
          } else {
-            full(still.getColorTextureId(), 1);
+            full(last(), 1);
          }
 
          return;
       }
 
       if (door != null || !settled) {
-         full(still.getColorTextureId(), 1);
+         full(last(), 1);
          return;
       }
 
@@ -344,9 +347,13 @@ final class Passage {
             PortalView.paint(scene, view, cam, dest, dest, 0, null, pt);
             full(PortalView.texture(), alpha);
          } else {
-            full(still.getColorTextureId(), alpha);
+            full(last(), alpha);
          }
       }
+   }
+
+   private static int last() {
+      return still == null ? -1 : still.getColorTextureId();
    }
 
    /** Fim do quadro. Na troca de mundo o jogo pinta quadros vazios: repete o ultimo bom no lugar. */
@@ -358,6 +365,8 @@ final class Passage {
             blank++;
             full(still.getColorTextureId(), 1);
          }
+      } else if (near && drawn) {
+         keep();
       }
    }
 
@@ -375,6 +384,10 @@ final class Passage {
 
    /** Uma textura na tela inteira. */
    private static void full(int texture, double alpha) {
+      if (texture < 0) {
+         return;
+      }
+
       Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
       RenderSystem.backupProjectionMatrix();
       RenderSystem.setProjectionMatrix(new Matrix4f(), VertexSorting.ORTHOGRAPHIC_Z);

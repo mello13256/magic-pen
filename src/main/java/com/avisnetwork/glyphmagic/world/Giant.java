@@ -27,6 +27,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -121,6 +122,27 @@ public final class Giant extends Structure {
       }
    }
 
+   /** Para os testes: quanto custa assentar um pedaco do mundo, do jeito antigo e do novo, e o corte. */
+   public static long[] time(net.minecraft.server.level.ServerLevel l, ResourceLocation id) {
+      BlockPos at = new BlockPos(600, 220, 600);
+      Piece p = new Piece(l.getStructureManager(), id, at, BlockPos.ZERO, Rotation.CLOCKWISE_90, false);
+      long a = System.nanoTime();
+      p.slices();
+      long cut = System.nanoTime() - a, old = 0, now = 0;
+      ChunkPos k = new ChunkPos(new BlockPos(p.getBoundingBox().getCenter()));
+      for (int i = 0; i < 6; i++) {
+         BoundingBox b = new BoundingBox(k.getMinBlockX() + 16 * (i % 2), 200, k.getMinBlockZ(), k.getMaxBlockX() + 16 * (i % 2), 318, k.getMaxBlockZ());
+         a = System.nanoTime();
+         p.whole(l, b);
+         old += System.nanoTime() - a;
+         a = System.nanoTime();
+         p.postProcess(l, l.structureManager(), l.getChunkSource().getGenerator(), l.random, b, k, at);
+         now += System.nanoTime() - a;
+      }
+
+      return new long[]{old / 6, now / 6, cut};
+   }
+
    @Override
    public StructureType<?> type() {
       return TYPE.get();
@@ -137,6 +159,60 @@ public final class Giant extends Structure {
 
       Piece(StructurePieceSerializationContext c, CompoundTag t) {
          super(PIECE.get(), t, c.structureTemplateManager(), id -> settings(new BlockPos(t.getInt("Ox"), 0, t.getInt("Oz")), Rotation.valueOf(t.getString("Giro")), true));
+      }
+
+      /** Cada pedaco do mundo so percorre as colunas que caem nele: o molde inteiro tem 200 mil blocos, e sao 60 pedacos. */
+      @Override
+      public void postProcess(WorldGenLevel l, StructureManager m, ChunkGenerator g, RandomSource r, BoundingBox box, ChunkPos k, BlockPos pivot) {
+         this.placeSettings.setBoundingBox(box);
+         this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
+         for (Slice s : this.slices()) {
+            if (BoundingBox.fromCorners(this.at(s.min), this.at(s.max)).intersects(box)) {
+               s.part.placeInWorld(l, this.templatePosition, pivot, this.placeSettings, r, 2);
+            }
+         }
+      }
+
+      java.util.List<Slice> slices() {
+         return SLICES.computeIfAbsent(this.template, Piece::cut);
+      }
+
+      void whole(WorldGenLevel l, BoundingBox box) {
+         this.placeSettings.setBoundingBox(box);
+         this.template.placeInWorld(l, this.templatePosition, this.templatePosition, this.placeSettings, l.getRandom(), 2);
+      }
+
+      private BlockPos at(BlockPos p) {
+         return StructureTemplate.calculateRelativePosition(this.placeSettings, p).offset(this.templatePosition);
+      }
+
+      private record Slice(StructureTemplate part, BlockPos min, BlockPos max) {
+      }
+
+      private static final java.util.Map<StructureTemplate, java.util.List<Slice>> SLICES = new java.util.concurrent.ConcurrentHashMap<>();
+
+      /** Fatias de 16x16 com os blocos nas posicoes originais. */
+      private static java.util.List<Slice> cut(StructureTemplate t) {
+         CompoundTag all = t.save(new CompoundTag());
+         java.util.Map<Long, net.minecraft.nbt.ListTag> cells = new java.util.TreeMap<>();
+         for (net.minecraft.nbt.Tag b : all.getList("blocks", 10)) {
+            net.minecraft.nbt.ListTag at = ((CompoundTag)b).getList("pos", 3);
+            cells.computeIfAbsent(ChunkPos.asLong(at.getInt(0) >> 4, at.getInt(2) >> 4), c -> new net.minecraft.nbt.ListTag()).add(b);
+         }
+
+         java.util.List<Slice> out = new java.util.ArrayList<>();
+         cells.forEach((c, blocks) -> {
+            CompoundTag one = new CompoundTag();
+            one.put("size", all.getList("size", 3).copy());
+            one.put("palette", all.getList("palette", 10));
+            one.put("blocks", blocks);
+            one.put("entities", new net.minecraft.nbt.ListTag());
+            StructureTemplate s = new StructureTemplate();
+            s.load(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), one);
+            ChunkPos k = new ChunkPos(c);
+            out.add(new Slice(s, new BlockPos(k.x << 4, 0, k.z << 4), new BlockPos((k.x << 4) + 15, t.getSize().getY(), (k.z << 4) + 15)));
+         });
+         return out;
       }
 
       @Override

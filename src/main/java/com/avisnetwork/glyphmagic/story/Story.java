@@ -586,18 +586,18 @@ public final class Story {
          names.add(place);
       }
 
+      boolean giant = List.of(com.avisnetwork.glyphmagic.world.InkItems.Chart.PLACES).contains(place);
       long[] used = m.tale.getLongArray("feitos");
       BlockPos best = null;
       for (int i = 0; i < (used.length > 0 && place.equals("farol") ? 7 : 1); i++) {
          BlockPos o = i == 0 ? from : from.offset((int)(Math.cos(i) * 420.0), 0, (int)(Math.sin(i) * 420.0));
-         BlockPos q = locate(l, o, names, 26);
+         BlockPos q = locate(l, o, names, giant ? 26 : 3); // mais longe que isso seria recusado logo abaixo, e a busca trava o jogo
          if (q != null && java.util.Arrays.stream(used).noneMatch(u -> BlockPos.of(u).closerThan(q, 70.0)) && (best == null || flat(q, from) < flat(best, from))) {
             best = q;
          }
       }
 
       String name = names.get(p.getRandom().nextInt(names.size()));
-      boolean giant = List.of(com.avisnetwork.glyphmagic.world.InkItems.Chart.PLACES).contains(place);
       if (!giant && (best == null || flat(best, from) > 620.0)) {
          BlockPos at = build(l, from, name, Margin.is(l) ? 60 : 150, Margin.is(l) ? 190 : 230);
          best = at == null ? best : at;

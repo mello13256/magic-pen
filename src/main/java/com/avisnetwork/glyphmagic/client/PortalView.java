@@ -411,14 +411,14 @@ final class PortalView {
       long now = System.currentTimeMillis();
       s.used = now;
       double d = e.distanceTo(Minecraft.getInstance().player);
-      if (now - s.asked > (s.parts.isEmpty() ? 1500 : d < 12 ? 4000 : 20000) && d < 64) {
+      if (now - s.asked > (s.parts.isEmpty() ? 1500 : d < 12 ? 8000 : 30000) && d < 64) {
          ask("ver", e, front, s);
          prune();
       } else if (d < 10 && !s.parts.isEmpty()) {
          Integer pair = PAIRS.get(e.getId());
          Scene back = pair == null ? PENDING.computeIfAbsent(key(e.getId(), front), k -> new Scene()) : SCENES.computeIfAbsent(key(pair, front), k -> new Scene());
          back.used = now;
-         if (now - back.asked > (back.parts.isEmpty() ? 1500 : 5000)) {
+         if (now - back.asked > (back.parts.isEmpty() ? 1500 : 10000)) {
             ask("ver par", e, front, back);
          }
       }

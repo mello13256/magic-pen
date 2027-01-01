@@ -100,7 +100,91 @@ final class Gallery6 {
          book();
       }
 
+      if (want("perfil")) {
+         profile(arena);
+      }
+
       on(40, () -> me.get().teleportTo(me.get().server.overworld(), 0.5, floor.getAsDouble(), 0.5, 0.0F, 4.0F));
+   }
+
+   // ---- de onde vem o peso ----
+
+   private static void window(String label, int ticks) {
+      step.accept(1, Sampler::start);
+      step.accept(ticks, () -> {
+      });
+      shot.accept("q_" + label);
+      step.accept(1, () -> Sampler.stop(label));
+      on(1, () -> GlyphMagic.LOGGER.info("AUTOTESTE PERFIL {} | fps={} tique={}ms entidades={}", label, Minecraft.getInstance().getFps(), me.get().server.getAverageTickTime(), java.util.stream.StreamSupport.stream(me.get().serverLevel().getAllEntities().spliterator(), false).count()));
+   }
+
+   private static void profile(Runnable arena) {
+      step.accept(10, arena);
+      step.accept(2, () -> Minecraft.getInstance().options.renderDistance().set(8));
+      on(60, () -> {
+         ServerPlayer p = me.get();
+         p.getInventory().clearContent();
+         p.setGameMode(GameType.SURVIVAL);
+         String[] l = {"F", "GG", "AA", "FFF", "S"};
+         for (int i = 0; i < l.length; i++) {
+            p.getInventory().setItem(i, com.avisnetwork.glyphmagic.world.OrbItem.of(l[i]));
+         }
+
+         p.getInventory().selected = 5;
+         Mage g = Mage.of(p);
+         BlockPos at = Story.build(p.serverLevel(), new BlockPos(70, 0, 0), "cripta", 0, 0);
+         g.story = true;
+         g.chapter = Tale.CRYPT;
+         g.goal = com.avisnetwork.glyphmagic.world.PortalEntity.place("cripta", net.minecraft.world.level.Level.OVERWORLD, Vec3.atBottomCenterOf(at), 0);
+         g.sync(p);
+         Regalia.wear(p, new ItemStack(Things.AMULET.get()));
+         p.connection.teleport(at.getX() + 0.5, at.getY() + 1, at.getZ() - 6, 0, -20);
+      });
+      step.accept(160, () -> Minecraft.getInstance().player.getInventory().selected = 5);
+      window("cripta", 300);
+      step.accept(30, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+      window("cripta_fora", 200);
+      step.accept(4, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+      on(4, () -> com.avisnetwork.glyphmagic.world.PortalEntity.open(me.get(), com.avisnetwork.glyphmagic.world.PortalEntity.place("Longe", net.minecraft.world.level.Level.OVERWORLD, new Vec3(0.5, floor.getAsDouble(), 0.5), 0)));
+      step.accept(120, () -> {
+      });
+      window("portal", 300);
+      // parado exatamente no plano, balancando de um lado para o outro
+      on(10, () -> {
+         ServerPlayer p = me.get();
+         p.serverLevel().getEntities(Things.PORTAL.get(), e -> e.distanceTo(p) < 24).stream().findFirst().ifPresent(e -> {
+            Vec3 f = com.avisnetwork.glyphmagic.world.PortalEntity.facing(e.face()), at = e.position().add(f.scale(0.15));
+            p.connection.teleport(at.x, at.y, at.z, (float)Math.toDegrees(Math.atan2(f.x, -f.z)), 0);
+         });
+      });
+      step.accept(6, Sampler::start);
+      for (int i = 0; i < 70; i++) {
+         boolean go = i % 2 == 0;
+         step.accept(3, () -> {
+            Minecraft.getInstance().options.keyUp.setDown(go);
+            Minecraft.getInstance().options.keyDown.setDown(!go);
+         });
+         if (i == 20 || i == 41) {
+            shot.accept("q_meio_" + i);
+         }
+      }
+
+      step.accept(1, () -> {
+         Minecraft.getInstance().options.keyDown.setDown(false);
+         Sampler.stop("no_meio");
+         int[] n = Peek.passages();
+         check("foi e voltou no meio do portal sem fechar o jogo", n[0] > 8, java.util.Arrays.toString(n));
+      });
+      on(20, () -> {
+         ServerLevel l = me.get().serverLevel();
+         for (String n : new String[]{"castelo", "fortaleza", "catedral"}) {
+            long[] t = com.avisnetwork.glyphmagic.world.Giant.time(l, GlyphMagic.id(n));
+            GlyphMagic.LOGGER.info("AUTOTESTE PERFIL molde {}: antes {} ms por pedaco, agora {} ms, corte uma vez so {} ms", n, t[0] / 1e6, t[1] / 1e6, t[2] / 1e6);
+         }
+
+         com.avisnetwork.glyphmagic.world.PortalEntity.dismiss(me.get(), true);
+      });
+      step.accept(8, arena);
    }
 
    // ---- o Selo ----
