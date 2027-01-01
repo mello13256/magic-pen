@@ -311,7 +311,7 @@ public final class TomeScreen extends Screen {
                }
 
                this.g.drawString(this.font, "=", (int)(r + 58), (int)yy - 4, this.al(SOFT));
-               this.gem(f, r + 86, yy, 8 + i * 4);
+               this.gem(f, r + 84, yy, 8 + i * 1.8);
                this.text(r + 112, yy - 8, w - 112, f.name, INK, 1);
             }
          }

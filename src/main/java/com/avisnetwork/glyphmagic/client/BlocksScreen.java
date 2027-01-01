@@ -124,13 +124,13 @@ public final class BlocksScreen extends Screen {
       this.name.setResponder(s -> this.program.name = s.isBlank() ? "Sem nome" : s);
       this.addRenderableWidget(this.name);
       int x = this.width - SIDE + 6, w = SIDE - 12;
-      this.addRenderableWidget(Button.builder(Component.literal("Testar agora"), b -> this.send(false)).bounds(x, this.height - 88, w, 18).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Virar esfera"), b -> this.send(true)).bounds(x, this.height - 68, w, 18).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Testar agora"), b -> this.send(false)).bounds(x, this.height - 88, w, 18).build(Ui.Btn::new));
+      this.addRenderableWidget(Button.builder(Component.literal("Virar esfera"), b -> this.send(true)).bounds(x, this.height - 68, w, 18).build(Ui.Btn::new));
       this.addRenderableWidget(Button.builder(Component.literal("Desenho dela"), b -> {
          this.keep();
          Minecraft.getInstance().setScreen(new PadScreen(this, "p:" + this.id));
-      }).bounds(x, this.height - 48, w, 18).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Voltar"), b -> this.onClose()).bounds(x, this.height - 26, w, 18).build());
+      }).bounds(x, this.height - 48, w, 18).build(Ui.Btn::new));
+      this.addRenderableWidget(Button.builder(Component.literal("Voltar"), b -> this.onClose()).bounds(x, this.height - 26, w, 18).build(Ui.Btn::new));
    }
 
    private void send(boolean store) {

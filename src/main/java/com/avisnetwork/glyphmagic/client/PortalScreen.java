@@ -42,7 +42,7 @@ final class PortalScreen extends Screen {
       this.addRenderableWidget(Button.builder(Component.literal("Marcar"), b -> {
          this.done = true;
          send("marcar", 0, this.name.getValue());
-      }).bounds(this.width / 2 + 44, this.height - 63, 56, 20).build());
+      }).bounds(this.width / 2 + 44, this.height - 63, 56, 20).build(Ui.Btn::new));
    }
 
    private int row(double x, double y) {

@@ -126,4 +126,25 @@ public final class Ui {
       g.drawString(f, s, -f.width(s) / 2, 0, color, true);
       g.pose().popPose();
    }
+
+   /** Botao com a cara do livro, no lugar do cinza do jogo. */
+   static final class Btn extends net.minecraft.client.gui.components.Button {
+      private double warm;
+
+      Btn(Builder b) {
+         super(b);
+      }
+
+      @Override
+      protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+         this.warm += ((this.active && this.isHoveredOrFocused() ? 1 : 0) - this.warm) * 0.25;
+         int x = this.getX(), y = this.getY(), X = x + this.width, Y = y + this.height, edge = this.active ? Dust.mix(0x7A62C8, 0xFFCB4F, this.warm) : 0x4A4462;
+         g.fillGradient(x, y, X, Y, 0xF0000000 | Dust.mix(0x2C2152, 0x4A3690, this.warm), 0xF0000000 | Dust.mix(0x191230, 0x2E2160, this.warm));
+         g.fill(x, y, X, y + 1, 0xFF000000 | edge);
+         g.fill(x, Y - 1, X, Y, 0xFF000000 | Dust.mix(edge, 0x000000, 0.35));
+         g.fill(x, y, x + 1, Y, 0xFF000000 | edge);
+         g.fill(X - 1, y, X, Y, 0xFF000000 | Dust.mix(edge, 0x000000, 0.35));
+         g.drawCenteredString(Minecraft.getInstance().font, this.getMessage(), x + this.width / 2, y + (this.height - 8) / 2, this.active ? 0xFF000000 | Dust.mix(0xD8CCF4, 0xFFF4D0, this.warm) : 0xFF6E6688);
+      }
+   }
 }

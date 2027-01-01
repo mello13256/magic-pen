@@ -37,13 +37,13 @@ final class PadScreen extends Screen {
          Mine.draw(this.key, this.pts);
          Draw.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1);
          this.onClose();
-      }).bounds(c - 160, y, 104, 20).build());
+      }).bounds(c - 160, y, 104, 20).build(Ui.Btn::new));
       Button reset = this.addRenderableWidget(Button.builder(Component.literal(this.key.length() == 1 ? "Voltar ao original" : "Tirar o desenho"), b -> {
          Mine.draw(this.key, null);
          this.onClose();
-      }).bounds(c - 52, y, 104, 20).build());
+      }).bounds(c - 52, y, 104, 20).build(Ui.Btn::new));
       reset.active = Mine.changed(this.key);
-      this.addRenderableWidget(Button.builder(Component.literal("Cancelar"), b -> this.onClose()).bounds(c + 56, y, 104, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Cancelar"), b -> this.onClose()).bounds(c + 56, y, 104, 20).build(Ui.Btn::new));
    }
 
    @Override
