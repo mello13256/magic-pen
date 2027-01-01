@@ -125,7 +125,7 @@ public final class Works {
 
    private static void hurl(Cast c, Wall w) {
       BlockState stone = Things.FADING_STONE.get().defaultBlockState();
-      Vec3 dir = c.aim(40.0).subtract(w.at).normalize();
+      Vec3 dir = c.look.add(0.0, 0.03, 0.0).normalize();
       Set<LivingEntity> done = new HashSet<>();
       int n = 0;
       for (BlockPos q : w.blocks) {
@@ -181,7 +181,7 @@ public final class Works {
             c.impact(at);
          }
       });
-      l.show(c.fx(FxMsg.ORB, at).p(5).size(0.9).life(264));
+      l.show(c.fx(FxMsg.ORB, at).p(5).size(1.7).life(264));
       l.show(c.fx(FxMsg.CIRCLE, at.add(0.0, -2.3, 0.0)).size(3.0).p(6).life(264));
       c.fx(FxMsg.PILLAR, at.add(0.0, -2.4, 0.0)).size(0.9).p(7).life(20).send(c.level);
       c.sound(at, SoundEvents.BEACON_ACTIVATE, 0.9, 1.6);
@@ -213,6 +213,7 @@ public final class Works {
          }
 
          new Fx(FxMsg.TENDRIL, c.floor(to)).size(1.3 + c.rnd.nextDouble() * 0.6).color(c.c1, c.c2).life(22).send(c.level);
+         new Fx(FxMsg.GHOST, from.subtract(0.0, 0.9, 0.0)).to(new Vec3(c.caster.getYRot(), 0.0, 0.0)).size(c.caster.getBbHeight()).color(c.c1, c.c2).life(14 + x.age).send(c.level);
       });
       l.show(c.fx(FxMsg.ORB, l.pos).p(3).size(1.0).life(12));
       Runnable off = () -> Boons.MIST.remove(id, c);
@@ -251,7 +252,8 @@ public final class Works {
                moved.hurtMarked = true;
             }
          });
-         l.show(c.fx(FxMsg.THREAD, c.caster).to(e).size(0.09).life(18));
+         l.show(c.fx(FxMsg.CHAIN, c.caster).to(e).size(0.10).life(18));
+         c.fx(FxMsg.THREAD, c.caster).to(e).size(0.10).life(10).send(c.level);
          l.onEnd(() -> c.impact(Cast.center(e)));
       } else {
          BlockHitResult h = c.block(c.eye, c.eye.add(c.look.scale(34.0)));
@@ -273,7 +275,7 @@ public final class Works {
                c.caster.hurtMarked = true;
             }
          });
-         l.show(c.fx(FxMsg.THREAD, c.caster).to(to).size(0.10).life(40));
+         l.show(c.fx(FxMsg.CHAIN, c.caster).to(to).size(0.10).life(40));
          soft(c.caster, 90);
          c.fx(FxMsg.BURST, to).size(0.8).p(11).life(18).send(c.level);
          c.impact(to);
@@ -309,12 +311,12 @@ public final class Works {
          double swing = Math.max(0.0, 1.0 - (x.age - next[0] + 12) / 9.0);
          Vec3 tip = flat(c.look).scale(0.25 + swing * 1.6).add(Basics.across(flat(c.look), 0.0).scale(side[0] * swing * 1.2)).add(0.0, 1.0 - swing * 1.5, 0.0).normalize();
          x.moveTo(at, tip);
-         if (x.age >= next[0] && e != null && at.distanceTo(Cast.center(e)) < 3.6) {
+         if (x.age >= next[0] && e != null && at.distanceTo(Cast.center(e)) < 4.6) {
             next[0] = x.age + 12;
             side[0] = -side[0];
             double roll = side[0] * 0.7 + c.rand(0.3);
             c.fx(FxMsg.SLASH, Cast.center(e).subtract(c.look.scale(0.8))).to(c.look).size(2.5).p(roll).life(-9).send(c.level);
-            for (LivingEntity o : c.living(Cast.center(e), 2.6)) {
+            for (LivingEntity o : c.living(Cast.center(e), 3.2)) {
                c.hit(o, 7.0);
                Regalia.burn(o, 4);
                c.push(o, c.look.scale(0.25).add(0.0, 0.12, 0.0));
@@ -325,7 +327,7 @@ public final class Works {
             c.sound(at, SoundEvents.BLAZE_SHOOT, 0.4, 1.4);
          }
       });
-      l.show(c.fx(FxMsg.SWORD, start).to(new Vec3(0.0, 1.0, 0.0)).size(3.0).life(244));
+      l.show(c.fx(FxMsg.SWORD, start).to(new Vec3(0.0, 1.0, 0.0)).size(5.2).color(0xFF7A1E, 0xFFE9A0).life(244));
       l.onEnd(() -> c.burst(l.pos, 1.5));
       c.sound(start, SoundEvents.ANVIL_USE, 0.8, 0.7);
       c.sound(start, SoundEvents.LAVA_EXTINGUISH, 1.0, 0.8);
@@ -647,7 +649,7 @@ public final class Works {
       }
 
       Live l = c.live(240, at, x -> {
-         Vec3 top = at.add(0.0, 5.6, 0.0);
+         Vec3 top = at.add(0.0, 7.6, 0.0);
          if (x.age > 24 && x.age % 7 == 0) {
             List<LivingEntity> near = c.nearest(at, 16.0);
             Vec3 to = near.isEmpty() ? c.around(at, 11.0) : near.get(c.rnd.nextInt(Math.min(4, near.size()))).position().add(c.rand(1.2), 0.0, c.rand(1.2));
@@ -664,7 +666,7 @@ public final class Works {
          }
 
          if (x.age % 10 == 0) {
-            for (LivingEntity e : c.living(at, 4.6)) {
+            for (LivingEntity e : c.living(at, 6.0)) {
                c.poke(e, 2.5);
                Regalia.burn(e, 4);
             }
@@ -795,8 +797,9 @@ public final class Works {
 
    /** Baleia Celeste: uma constelacao em forma de baleia nada pelo ceu. Onde a sombra passa, chove estrela e voce se cura. */
    private static void whale(Cast c) {
-      Vec3 mid = c.ground(44.0), dir = flat(c.look), side = new Vec3(-dir.z, 0.0, dir.x);
-      Vec3 from = mid.subtract(dir.scale(24.0)).add(0.0, 15.0, 0.0);
+      // passa de lado para quem conjurou: da para ver ela inteira
+      Vec3 mid = c.ground(44.0), side = flat(c.look), dir = new Vec3(-side.z, 0.0, side.x);
+      Vec3 from = mid.subtract(dir.scale(25.0)).add(side.scale(4.0)).add(0.0, 15.0, 0.0);
       Live l = c.live(210, from, x -> {
          double q = x.age / 210.0;
          Vec3 at = from.add(dir.scale(q * 50.0)).add(side.scale(Math.sin(q * 6.0) * 4.0)).add(0.0, Math.sin(q * 9.0) * 1.6 - 5.0 * Math.sin(q * Math.PI), 0.0);
@@ -825,7 +828,7 @@ public final class Works {
             c.sound(at, SoundEvents.CONDUIT_AMBIENT, 4.0, 0.6);
          }
       });
-      l.show(c.fx(FxMsg.WHALE, from).to(dir).size(1.0).life(214));
+      l.show(c.fx(FxMsg.WHALE, from).to(dir).size(1.35).color(0x7FCBFF, 0xFFF6D8).life(214));
       c.sound(c.eye, SoundEvents.ELDER_GUARDIAN_AMBIENT, 3.0, 0.5);
       c.sound(c.eye, SoundEvents.CONDUIT_ACTIVATE, 2.0, 0.5);
    }
@@ -915,7 +918,7 @@ public final class Works {
             c.sound(at, SoundEvents.WARDEN_HEARTBEAT, 3.0, 0.6);
          }
       });
-      l.show(c.fx(FxMsg.EYE, at).to(c.look).size(4.2).life(204));
+      l.show(c.fx(FxMsg.EYE, at).to(c.look).size(6.0).life(204));
       l.onEnd(() -> c.burst(at, 2.6));
       c.sound(at, SoundEvents.ELDER_GUARDIAN_CURSE, 1.2, 0.6);
       c.sound(at, SoundEvents.WARDEN_EMERGE, 1.2, 1.4);

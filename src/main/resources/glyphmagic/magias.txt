@@ -1,8 +1,8 @@
 # id|forma|carga|nome|descricao
-F|F||Bola de Fogo|Lança uma bola de fogo que explode e deixa tudo queimando.
-G|G||Lanças de Gelo|Dispara cinco lanças de gelo em leque. Acertar várias congela o alvo.
-R|R||Relâmpago|Um raio instantâneo no alvo, que ainda pula para mais dois inimigos.
-V|V||Lâmina de Vento|Um corte que voa exatamente no ângulo do risco que você desenhou e atravessa todo mundo.
+F|F||Bola de Fogo|Explode e quica três vezes. Cada quique procura o inimigo mais perto e explode maior.
+G|G||Lanças de Gelo|Cinco lanças em leque que cravam no chão, crescem e estilhaçam um segundo depois.
+R|R||Relâmpago|Salta por até cinco inimigos e depois volta pelo mesmo caminho.
+V|V||Lâmina de Vento|Um corte que voa no ângulo exato do risco que você desenhou. Quem é atingido sobe.
 T|T||Muralha|Levanta uma parede de pedra na sua frente. Conjure de novo olhando para ela e a parede inteira sai voando.
 L|L||Farol|Uma luz fica parada no ar: cura quem é seu, mostra os inimigos através das paredes e queima mortos-vivos.
 S|S||Mergulho nas Sombras|Você vira sombra, atravessa quem estiver na frente e sai do outro lado. Ninguém te acerta no caminho.

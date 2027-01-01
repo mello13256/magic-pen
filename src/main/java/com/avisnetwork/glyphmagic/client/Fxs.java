@@ -386,7 +386,7 @@ public final class Fxs {
             }
          }
          case FxMsg.VOLCANO -> {
-            Vec3 top = v.pos.add(0, 5.4 * Math.min(1, v.age / 26.0), 0);
+            Vec3 top = v.pos.add(0, 7.4 * Math.min(1, v.age / 26.0), 0);
             for (int i = 0; i < 4; i++) {
                Dust.puff(0, top.add(Dust.ball(0.9)), new Vec3(Dust.r(0.09), 0.22 + Dust.RND.nextDouble() * 0.16, Dust.r(0.09)), 1.7, 0xFF6A14, 0xFFD978);
             }
@@ -806,7 +806,7 @@ public final class Fxs {
             Shade.quad(at.add(0, Math.sin(t * 0.9) * 0.25, 0), x.scale(m.size), y.scale(m.size * 0.8), -1, -1, 1, 1);
             Shade.end();
          }
-         case FxMsg.WHALE -> whale(at, v.oldB.lerp(v.b, pt).normalize(), t, v.seed, ease(age / 22) * Math.min(1, left / 18), m);
+         case FxMsg.WHALE -> whale(at, v.oldB.lerp(v.b, pt).normalize(), t, v.seed, m.size * ease(age / 22) * Math.min(1, left / 18), m);
          case FxMsg.TENDRIL -> tendril(v, level, at, t, pt, ease(age / 9) * Math.min(1, left / 9));
          case FxMsg.WINGS -> wings(v, level, t, pt, ease(age / 12) * Math.min(1, left / 8));
          case FxMsg.DRAGON -> dragon(v, t, pt, left);
@@ -1391,17 +1391,17 @@ public final class Fxs {
    private static void volcano(PoseStack pose, MultiBufferSource src, double k, double age, int light) {
       BlockState[] rock = {net.minecraft.world.level.block.Blocks.BASALT.defaultBlockState(), net.minecraft.world.level.block.Blocks.BLACKSTONE.defaultBlockState(), net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), net.minecraft.world.level.block.Blocks.SMOOTH_BASALT.defaultBlockState()};
       int id = 0;
-      for (int y = 0; y < 6; y++) {
-         double r = 4.5 - y * 0.66;
+      for (int y = 0; y < 8; y++) {
+         double r = 6.0 - y * 0.68;
          int n = (int)(r * 4.6);
          for (int i = 0; i < n; i++, id++) {
             double a = i * Math.PI * 2 / n + y * 0.4, q = 0.86 + 0.2 * Math.sin(id * 12.9);
-            boolean vein = id % 5 == 0 || y == 5;
+            boolean vein = id % 4 == 0 || y == 7;
             cube(vein ? rock[2] : rock[id % 4 == 2 ? 3 : id % 2], pose, src, Math.cos(a) * r * q, (y * 1.05 + 0.3 + 0.2 * Math.sin(id * 7.1)) * k - 1.4 * (1 - k), Math.sin(a) * r * q, 1.35F, vein ? 0xF000F0 : light);
          }
       }
 
-      cube(rock[2], pose, src, 0, 4.9 * k - 1, 0, 2.1F, 0xF000F0);
+      cube(rock[2], pose, src, 0, 6.9 * k - 1, 0, 2.3F, 0xF000F0);
    }
 
    /** A baleia e uma constelacao: estrelas ligadas por fios de luz, com o rabo batendo devagar. */
@@ -1445,7 +1445,7 @@ public final class Fxs {
 
       Shade.begin(Shade.BOLT, t, seed, 1, 0.8 * k, m.c1, m.c2);
       for (List<Vec3> l : lines) {
-         Shade.ribbon(l, 0.075, 0.075, 0, 1);
+         Shade.ribbon(l, 0.17, 0.17, 0, 1);
       }
 
       Shade.end();
@@ -1455,13 +1455,13 @@ public final class Fxs {
          for (Vec3 q : l) {
             double b = 0.6 + 0.4 * Math.sin(t * 3 + id++ * 2.1);
             Shade.tint(m.c2, b);
-            Shade.board(q, 0.2 + 0.13 * b);
+            Shade.board(q, 0.42 + 0.26 * b);
          }
       }
 
       Shade.tint(0xFFFFFF, 1);
       for (int w = -1; w <= 1; w += 2) {
-         Shade.board(at.add(f.scale(5.4 * k)).add(s.scale(w * 1.95 * k)).add(u.scale(0.1)), 0.34);
+         Shade.board(at.add(f.scale(5.4 * k)).add(s.scale(w * 1.95 * k)).add(u.scale(0.1)), 0.8);
       }
 
       Shade.end();

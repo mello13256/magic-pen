@@ -31,7 +31,8 @@ final class Script7 {
       role("F G R V M FF FR GG GA RT RL VV VVV RS LS GH AH", 3.0, 5, 8, 11, 4, "perto");
       role("FL FM FV GT TT TS TH GM RM MH LL SM FG", 3.6, 5, 8, 11, 4, "meio");
       role("FA RR LA LM AA SA FGR FTM GS", 4.6, 8, 11, 17, 7, "ceu");
-      role("FFF RRR LLL AAA MMM HHH VLA LSA", 6.0, 9, 13, 20, 9, "alto");
+      role("FFF RRR LLL AAA MMM HHH LSA", 6.0, 9, 13, 20, 9, "alto");
+      role("VLA", 7.0, 8, 14, 20, 9, "baleia");
       role("FT GR", 4.0, 6, 9, 13, 5, "meio");
       role("L", 3.6, 5, 7, 10, 4, "meio");
       role("FS RV VT SH AM TA GL LH TTT GGG", 4.0, 7, 5, 8, 6, "volta");
@@ -56,6 +57,7 @@ final class Script7 {
          String cam = (String)o[5];
          double tz = ((double)o[2] + (double)o[3]) / 2;
          Clip c = Script.field(l, "p_" + id, sec + 0.3, 13050);
+         c.heading = 270;
          boolean walk = id.equals("GV");
          Script.mage(c, 0, 0, t -> walk ? new double[]{0, t < 1.2 ? 5 : -30} : id.equals("A") ? t < 0.5 ? new double[]{0, 6} : new double[]{Math.sin((t - 0.5) * 2.6) * 42, -12 - 10 * Math.cos((t - 0.5) * 4)} : Script.aimAt(c, 0, id.equals("TM") ? 3 : 1.0, tz));
          if ((int)o[1] > 0) {
@@ -100,6 +102,8 @@ final class Script7 {
                c.each = () -> {
                   each.run();
                   LocalPlayer p = Minecraft.getInstance().player;
+                  Vec3 now = p.position();
+                  Director.server(() -> Director.me().setPos(now));
                   if (Director.sec() > 0.5) {
                      Vec3 v = p.getLookAngle().multiply(1, 0, 1).normalize().scale(0.34);
                      p.setDeltaMovement(v.x, p.getDeltaMovement().y, v.z);
@@ -115,6 +119,8 @@ final class Script7 {
                   each.run();
                   LocalPlayer p = Minecraft.getInstance().player;
                   double t = Director.sec();
+                  Vec3 now = p.position();
+                  Director.server(() -> Director.me().setPos(now));
                   if (t > 0.6 && t < 1.9 && p.onGround()) {
                      Vec3 v = p.getLookAngle().multiply(1, 0, 1).normalize().scale(0.36);
                      p.setDeltaMovement(v.x, p.getDeltaMovement().y, v.z);
@@ -128,17 +134,18 @@ final class Script7 {
          c.cam = (t, s) -> {
             double k = t / sec;
             switch (cam) {
-               case "perto" -> Script.set(c, s, 2.7 - k * 0.5, 2.5, -3.6 + k * 0.6, -0.7, 1.5, 9, 66);
-               case "meio" -> Script.set(c, s, 7.6 - k, 3.0, 1.0 + k * 1.2, -0.4, 1.7, tz - 1.4, 66);
-               case "ceu" -> Script.set(c, s, 9.5 - k * 1.5, 2.4, -2.5 + k, 0, 5.0, tz, 76);
-               case "alto" -> Script.set(c, s, 12 - k * 1.5, 2.0, -5 + k, 0, 8.2, tz, 84);
-               case "volta" -> Script.set(c, s, Math.sin(2.5 + k * 0.5) * 8, 3.6, Math.cos(2.5 + k * 0.5) * 8, 0, 1.6, 1.2, 68);
-               case "eu" -> Script.set(c, s, 3.0 - k * 1.2, 1.5, 4.6, 0, 1.4, 0, 60);
-               case "lado" -> Script.set(c, s, 9.5, 2.6, 3.5 + k, 0, 1.5, 6.0, 66);
+               case "perto" -> Script.set(c, s, 2.7 - k * 0.5, 2.5, -3.6 + k * 0.6, -0.6, 1.5, 9, 54);
+               case "meio" -> Script.set(c, s, 7.6 - k, 3.0, 1.0 + k * 1.2, -0.4, 1.7, tz - 1.6, 56);
+               case "ceu" -> Script.set(c, s, 9.5 - k * 1.5, 2.4, -2.5 + k, 0, 4.4, tz, 66);
+               case "alto" -> Script.set(c, s, 12 - k * 1.5, 2.0, -5 + k, 0, 7.4, tz, 76);
+               case "baleia" -> Script.set(c, s, 3.0, 2.0, -7, 0, 7.6, tz, 78);
+               case "volta" -> Script.set(c, s, Math.sin(2.5 + k * 0.5) * 8, 3.6, Math.cos(2.5 + k * 0.5) * 8, 0, 1.5, 0.8, 54);
+               case "eu" -> Script.set(c, s, 3.0 - k * 1.2, 1.5, 4.6, 0, 1.3, 0, 56);
+               case "lado" -> Script.set(c, s, 9.5, 2.6, 3.5 + k, 0, 1.5, 6.0, 56);
                case "sobe" -> Script.set(c, s, 7.5, 3.0, 4 + k * 5, 0, 2.0 + k * 1.8, 4 + k * 10, 68);
-               case "salto" -> Script.set(c, s, 13, 3.0, 8 + k * 3, 0, 3.5, 9 + k * 3, 74);
-               case "trilho" -> Script.set(c, s, 7.0, 2.2, 13 - k, -0.5, 1.9, 3 + k * 9, 74);
-               case "olho" -> Script.set(c, s, 7 - k, 2.6, 15, -0.5, 6.0, -1.5, 82);
+               case "salto" -> Script.set(c, s, 13, 3.0, 8 + k * 3, 0, 3.0, 7 + k * 4, 62);
+               case "trilho" -> Script.set(c, s, 7.0, 2.2, 13 - k, -0.5, 1.9, 3 + k * 9, 66);
+               case "olho" -> Script.set(c, s, 7 - k, 2.6, 15, -0.5, 5.4, -1.5, 72);
                default -> Script.set(c, s, 3.4 - k, 2.2, -4.2 + k * 1.5, 0, 1.8, 6, 68);
             }
          };

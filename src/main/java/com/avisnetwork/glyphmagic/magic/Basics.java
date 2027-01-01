@@ -129,10 +129,41 @@ final class Basics {
 
    private static void fireball(Cast c) {
       Vec3 from = c.hand();
-      Live l = shoot(c, from, toward(c, from, 40.0), 1.35, 0.35, 50, 1, 0.0, at -> {
-         explode(c, at, 3.2, 7.0, Rune.FOGO);
+      Vec3[] v = {toward(c, from, 40.0).scale(1.35)};
+      int[] jumps = {0};
+      Live l = c.live(90, from, x -> { // quica no chao e cada quique explode maior
+         v[0] = v[0].add(0.0, jumps[0] == 0 ? 0.0 : -0.055, 0.0);
+         Vec3 to = x.pos.add(v[0]);
+         BlockHitResult h = c.block(x.pos, to);
+         List<LivingEntity> near = c.along(x.pos, to, 0.4);
+         boolean wall = h.getType() != HitResult.Type.MISS;
+         if (!wall && near.isEmpty()) {
+            x.moveTo(to, v[0]);
+            return;
+         }
+
+         Vec3 at = near.isEmpty() ? h.getLocation().subtract(v[0].normalize().scale(0.3)) : Cast.center(near.get(0));
+         near.forEach(e -> c.hit(e, 3.0));
+         explode(c, at, 2.5 + 0.55 * jumps[0], 5.0 + jumps[0], Rune.FOGO);
          c.impact(at);
-      }, (x, e) -> c.hit(e, 3.0));
+         x.moveTo(at, v[0]);
+         if (++jumps[0] > 2) {
+            x.kill();
+            return;
+         }
+
+         // o proximo quique procura o inimigo mais perto
+         Vec3 flat = v[0].multiply(1.0, 0.0, 1.0);
+         for (LivingEntity o : c.nearest(at, 11.0)) {
+            if (!near.contains(o) && o.position().distanceTo(at) > 1.6) {
+               flat = o.position().subtract(at).multiply(1.0, 0.0, 1.0);
+               break;
+            }
+         }
+
+         double far = Math.min(8.0, Math.max(3.5, flat.length()));
+         v[0] = (flat.lengthSqr() < 1.0E-3 ? new Vec3(1.0, 0.0, 0.0) : flat.normalize()).scale(far / 17.0).add(0.0, 0.47, 0.0);
+      });
       l.show(c.fx(FxMsg.ORB, from).p(0).size(0.85).life(60));
       c.sound(from, SoundEvents.BLAZE_SHOOT, 0.7, 0.9);
    }
@@ -150,6 +181,16 @@ final class Basics {
                new Fx(FxMsg.BURST, at).size(0.6).p(1).color(c.c1, c.c2).life(18).send(c.level);
                c.sound(at, SoundEvents.GLASS_BREAK, 0.5, 1.7);
                c.impact(at);
+               // crava, cresce e estilhaca um segundo depois
+               Vec3 root = c.floor(at);
+               if (root.distanceToSqr(at) < 9.0) {
+                  c.fx(FxMsg.CRYSTAL, root).to(dir.scale(0.5).add(0.0, 1.0, 0.0).normalize()).size(1.7).p(0).life(22).send(c.level);
+                  c.delay(20, () -> {
+                     c.blast(root.add(0.0, 0.8, 0.0), 2.2, 2.4);
+                     new Fx(FxMsg.BURST, root.add(0.0, 0.8, 0.0)).size(1.0).p(1).color(c.c1, c.c2).life(22).send(c.level);
+                     c.sound(root, SoundEvents.GLASS_BREAK, 0.7, 1.2);
+                  });
+               }
             }, (x, e) -> {
                c.hit(e, 2.6);
                if (e.getTicksFrozen() > 170) {
@@ -172,16 +213,18 @@ final class Basics {
       Vec3 from = c.hand();
       LivingEntity e = c.mark(32.0);
       Vec3 to = e != null ? Cast.center(e) : c.wall(32.0);
-      Touch.bolt(c, from, to, 0.24);
+      Touch.bolt(c, from, to, 0.34);
+      List<LivingEntity> way = new ArrayList<>();
       c.sound(from, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5, 1.7);
       c.burst(to, 0.8);
       Set<LivingEntity> done = new HashSet<>();
       LivingEntity at = e;
       double dmg = 7.0;
-      while (at != null && done.size() < 3) {
+      while (at != null && done.size() < 5) {
          done.add(at);
+         way.add(at);
          c.hit(at, dmg);
-         dmg *= 0.7;
+         dmg *= 0.82;
          LivingEntity next = null;
          for (LivingEntity o : c.nearest(Cast.center(at), 7.0)) {
             if (!done.contains(o)) {
@@ -191,10 +234,27 @@ final class Basics {
          }
 
          if (next != null) {
-            Touch.bolt(c, Cast.center(at), Cast.center(next), 0.18);
+            Touch.bolt(c, Cast.center(at), Cast.center(next), 0.22);
          }
 
          at = next;
+      }
+
+      for (int i = way.size() - 1; i >= 0; i--) { // a carga volta pelo mesmo caminho
+         LivingEntity o = way.get(i), from2 = i + 1 < way.size() ? way.get(i + 1) : null;
+         c.delay(10 + 2 * (way.size() - i), () -> {
+            if (o.isAlive()) {
+               if (from2 != null) {
+                  Touch.bolt(c, Cast.center(from2), Cast.center(o), 0.2);
+               } else {
+                  skyBolt(c, o.position(), 0.3);
+               }
+
+               c.poke(o, 4.0);
+               c.burst(Cast.center(o), 0.6);
+               c.sound(o.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.4, 1.9);
+            }
+         });
       }
 
       c.impact(to);
@@ -202,7 +262,7 @@ final class Basics {
 
    /** Corte(s) que voam no angulo exato do que foi riscado. */
    private static void blades(Cast c, int n) {
-      double size = n == 1 ? 1.6 : 3.0;
+      double size = n == 1 ? 2.3 : 3.4;
       Vec3 dir = c.look;
       for (int i = 0; i < n; i++) {
          double roll = roll(c, i, n == 1 ? 0.35 : i == 0 ? 0.785 : -0.785);
@@ -216,7 +276,7 @@ final class Basics {
                for (LivingEntity e : c.along(x.pos.add(across.scale(k * size)), to.add(across.scale(k * size)), 0.25)) {
                   if (done.add(e)) {
                      c.hit(e, n == 1 ? 6.0 : 8.0);
-                     c.push(e, dir.scale(0.35).add(0.0, 0.15, 0.0));
+                     c.push(e, dir.scale(0.25).add(0.0, n == 1 ? 0.75 : 0.35, 0.0));
                      c.impact(Cast.center(e));
                      new Fx(FxMsg.BURST, Cast.center(e)).size(0.7).p(7).color(c.c1, c.c2).life(14).send(c.level);
                      c.sound(e.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.0, 1.3);
