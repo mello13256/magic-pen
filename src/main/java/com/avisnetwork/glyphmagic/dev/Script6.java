@@ -482,6 +482,16 @@ final class Script6 {
       Script.mage(d2, 0, 25, t -> new double[]{0, 4});
       d2.cam = Script.move(d2, 5, 1.6, 8.6, 20.4, 0, 9.0, 34, 0.7, 9.1, 22.2, 0, 9.0, 34, 66, 62);
 
+      Clip d3 = giant(l, "6b_nau_proa", "nau", 5, 12400, 13);
+      d3.base = 11;
+      Script.mage(d3, 0, 27, t -> new double[]{0, 2});
+      d3.cam = Script.move(d3, 5, 11, 7.5, 46, 0, 12.5, 24, 7.5, 9.0, 41, 0, 12.0, 24, 62, 60);
+      for (Clip q : List.of(d2, d3)) { // sem bicho na frente da lente
+         for (double k = 0; k < 5; k += 0.1) {
+            q.cue(k, () -> Director.server(() -> Director.me().serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, Director.me().getBoundingBox().inflate(48)).forEach(net.minecraft.world.entity.Entity::discard)));
+         }
+      }
+
       Clip e = giant(l, "6b_catedral", "catedral", 6, 12330, 15);
       e.cam = orbit(e, 6, 112, 90, 4, 30, -46, -26, 20, 0, 58);
       Clip e2 = giant(l, "6b_catedral_nave", "catedral", 6, 1000, 8);
