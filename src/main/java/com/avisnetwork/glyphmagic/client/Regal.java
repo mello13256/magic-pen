@@ -44,6 +44,8 @@ public final class Regal {
       boolean on, helm;
       double since = -1000, helmSince = -1000, pulse = -1000;
       int length = Regalia.QUICK;
+      /** Onde o amuleto foi desenhado neste quadro: o brilho sai dele, e nao de um ponto calculado. */
+      org.joml.Matrix4f spot;
    }
 
    private static final Map<UUID, Wear> WORN = new HashMap<>();
@@ -304,21 +306,28 @@ public final class Regal {
       Shape s = Shape.of("selo").rest();
       double wild = first ? smooth((t - 8) / 10) * (1 - smooth((t - 84) / 12)) : 0;
       rings(s, now, 0.35 + wild * 1.6 + pulse * 0.8, 0.30 + wild * 2);
-      s.draw(pose, src, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1);
+      s.draw(pose, src, shine(light), OverlayTexture.NO_OVERLAY, (float)Math.min(1, 0.72 + 0.10 * Math.sin(now * 0.08) + pulse));
+      w.spot = new org.joml.Matrix4f(pose.last().pose());
       pose.popPose();
    }
 
-   /** Aneis soltos: cada um num eixo. */
-   static void rings(Shape s, double now, double tilt, double speed) {
-      s.get("anelA").turn(Math.sin(now * 0.05) * 0.10 * tilt, Math.sin(now * 0.037) * 0.16 * tilt, now * 0.012 * (1 + speed));
-      s.get("anelB").turn(Math.sin(now * 0.07 * (1 + speed * 0.4)) * 0.9 * tilt, now * 0.05 * speed, -now * 0.02);
-      s.get("anelC").turn(now * 0.06 * speed, Math.cos(now * 0.06 * (1 + speed * 0.4)) * 1.1 * tilt, now * 0.03);
-      s.get("cristal").turn(0, now * 0.05, 0);
+   /** Joia pega a luz do lugar, mas nunca some no escuro. */
+   static int shine(int light) {
+      return net.minecraft.client.renderer.LightTexture.pack(Math.max(9, net.minecraft.client.renderer.LightTexture.block(light)), net.minecraft.client.renderer.LightTexture.sky(light));
    }
 
-   /** Luz macia no peito, por cima de tudo. */
+   /** Em repouso o medalhao fica inteiro e so o anel de runas corre; acordado (tilt alto) o aro de fora se solta e gira em volta. */
+   static void rings(Shape s, double now, double tilt, double speed) {
+      double wild = Math.max(0, tilt - 0.4);
+      s.get("anelB").turn(0, 0, now * 0.014 * (1 + speed * 2));
+      s.get("anelC").turn(Math.sin(now * 0.06 * (1 + speed * 0.5)) * 1.2 * wild, Math.cos(now * 0.047 * (1 + speed * 0.5)) * 1.2 * wild, -now * 0.008 * (1 + speed * 3));
+      s.get("cristal").size = 1 + 0.03F * (float)Math.sin(now * 0.08) + 0.10F * (float)Math.min(1, wild);
+   }
+
+   /** Luz macia dentro do amuleto: sai do plano da pedra, entao o peito e os bracos passam na frente dela. */
    static void light(double t, float pt) {
       Minecraft mc = Minecraft.getInstance();
+      org.joml.Matrix4f world = Shade.matrix();
       for (Player p : mc.level.players()) {
          Wear w = of(p);
          if (w == null || !w.on && Fxs.ticks(pt) - w.since > Regalia.OFF || hidden(p) || p.isInvisible()) {
@@ -327,13 +336,38 @@ public final class Regal {
 
          double now = Fxs.ticks(pt), age = now - w.since, pulse = Math.max(0, 1 - (now - w.pulse) / 16);
          double flash = w.on ? Math.max(0, 1 - Math.abs(age - (w.length == Regalia.FIRST ? 90 : 24)) / 8) : 0;
-         double k = 0.20 + 0.03 * Math.sin(now * 0.1) + 0.28 * pulse + 1.1 * flash + (w.length == Regalia.FIRST && w.on ? 0.35 * smooth(age / 10) * (1 - smooth((age - 86) / 10)) : 0);
-         Vec3 c = heart(p, pt);
-         c = c.add(Shade.cam.subtract(c).normalize().scale(0.14));
-         Shade.begin(Shade.LIGHT, t, p.getId(), 1, 0.55 + 0.45 * Math.max(pulse, flash), Regalia.GREEN, Regalia.PALE);
-         Shade.board(c, k);
+         if (w.spot == null) {
+            continue;
+         }
+
+         double rite = w.length == Regalia.FIRST && w.on ? smooth(age / 10) * (1 - smooth((age - 86) / 10)) : 0;
+         Shade.matrix(w.spot);
+         w.spot = null;
+         Shade.begin(Shade.DOT, t, 0, 1, 1, 0, 0);
+         disc(0.30, -0.095, 0.34 + 0.05 * Math.sin(now * 0.08) + 0.4 * Math.max(pulse, rite));
+         disc(0.62 + 0.5 * pulse + 0.4 * rite, -0.02, 0.16 + 0.35 * pulse + 0.2 * rite);
          Shade.end();
+         if (flash + pulse > 0.02) {
+            double k = 0.5 + 0.9 * pulse + 2.6 * flash;
+            Shade.begin(Shade.LIGHT, t, p.getId(), 1, Math.max(pulse * 0.6, flash), Regalia.GREEN, Regalia.PALE);
+            Shade.raw(-k, -k, -0.12, -1, -1);
+            Shade.raw(k, -k, -0.12, 1, -1);
+            Shade.raw(k, k, -0.12, 1, 1);
+            Shade.raw(-k, k, -0.12, -1, 1);
+            Shade.end();
+         }
       }
+
+      Shade.matrix(world);
+   }
+
+   /** Um circulo de luz no plano do medalhao (em blocos, na escala dele). */
+   private static void disc(double half, double z, double alpha) {
+      Shade.tint(Regalia.GREEN, Math.min(1, alpha));
+      Shade.raw(-half, -half, z, -1, -1);
+      Shade.raw(half, -half, z, 1, -1);
+      Shade.raw(half, half, z, 1, 1);
+      Shade.raw(-half, half, z, -1, 1);
    }
 
    static boolean lit() {

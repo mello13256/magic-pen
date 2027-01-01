@@ -443,7 +443,7 @@ final class Beasts {
          pose.translate(0, 2.6 / 16, -3.75 / 16);
          pose.scale(0.42F, 0.42F, 0.42F);
          Regal.rings(this.seal.rest(), now, 0.5 + 0.3 * e.phase(), 0.5 * e.phase());
-         this.seal.draw(pose, src, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1);
+         this.seal.draw(pose, src, Regal.shine(light), OverlayTexture.NO_OVERLAY, 0.9F);
          pose.popPose();
          pose.popPose();
          pose.popPose();

@@ -15,12 +15,16 @@ def grain(rs, w, h, cell):
 def blur(g, n=1):
     for _ in range(n): g = (g * 2 + np.roll(g, 1, 0) + np.roll(g, -1, 0) + np.roll(g, 1, 1) + np.roll(g, -1, 1)) / 6
     return g
+LETRAS = [((0, -1, 0, 1), (0, -1, 1, -.4), (0, -.1, 1, .5)), ((0, -1, 0, 1), (0, -.5, 1, -1), (0, .1, -1, -.4)), ((-.7, -1, -.7, 1), (-.7, -1, .8, -.1), (.8, -.1, -.7, .7)), ((0, -1, 0, 1), (-.9, -.3, .9, -.9)), ((0, -1, 0, 1), (0, -1, -1, -.3), (0, -1, 1, -.3)), ((-.8, -1, -.8, 1), (.8, -1, .8, 1), (-.8, -.4, .8, .4)), ((0, -1, 0, 1), (0, .9, 1, .2), (0, .9, -1, .2)), ((-.8, -1, .8, 1), (.8, -1, -.8, 1)), ((0, -1, 0, 1), (0, -1, .9, -.5), (.9, -.5, 0, 0)), ((-.6, 1, -.6, -1), (-.6, -1, .8, -.3), (.8, -.3, .8, 1))]
 class Mat:
     """Pintura de uma face. r: rampa do escuro ao claro; glow: cor que brilha; luz: o que brilha; gravado: filete em relevo (rampa)."""
-    def __init__(s, r, glow=None, luz=None, rough=.16, bevel=.26, rivet=False, stain=None, stripe=0, spec=.22, alpha=1., gravado=None, forca=1.): s.r, s.glow, s.luz, s.rough, s.bevel, s.rivet, s.stain, s.stripe, s.spec, s.alpha, s.gravado, s.forca = r, glow, luz, rough, bevel, rivet, stain, stripe, spec, alpha, gravado, forca
+    def __init__(s, r, glow=None, luz=None, rough=.16, bevel=.26, rivet=False, stain=None, stripe=0, spec=.22, alpha=1., gravado=None, forca=1., metal=0.): s.metal = metal; s.r, s.glow, s.luz, s.rough, s.bevel, s.rivet, s.stain, s.stripe, s.spec, s.alpha, s.gravado, s.forca = r, glow, luz, rough, bevel, rivet, stain, stripe, spec, alpha, gravado, forca
     def paint(s, face, w, h, rs, k=4):
         y, x = np.mgrid[0:h, 0:w]; v = y / max(1, h - 1); e = np.minimum.reduce([x, w - 1 - x, y, h - 1 - y]); f = k / 4
         t = .54 - .24 * v + s.rough * (grain(rs, w, h, 7 * f) - .5) * 1.6 + s.rough * .8 * (grain(rs, w, h, 2.2 * f) - .5) + s.rough * .5 * (rs.rand(h, w) - .5) + {'cima': .20, 'baixo': -.26, 'frente': .03, 'tras': -.04, 'dir': -.07, 'esq': -.07}[face]
+        if s.metal: # reflexo de metal polido: claro em cima, linha do horizonte escura, claro embaixo; levemente inclinado e so um fio de grao
+            q = v + .16 * (x / max(1, w - 1) - .5) + .05 * (grain(rs, w, h, 16 * f) - .5); z = {'cima': .30, 'baixo': -.20}.get(face, 0)
+            t = t + s.metal * (.30 * np.exp(-((q - .20) / .13) ** 2) - .26 * np.exp(-((q - .58) / .10) ** 2) + .20 * np.exp(-((q - .86) / .12) ** 2) + z * .4)
         if s.stripe: t = t + .10 * np.sign(np.sin(x * math.pi / (s.stripe * f))) * np.sign(np.sin(y * math.pi / (s.stripe * f) + x * .01) + .4)
         t = t + s.spec * np.exp(-((x / max(1, w) + v * .7 - .55) * 5) ** 2)
         n = max(1, round(f)); up = (x < n) | (y < n); dn = (x >= w - n) | (y >= h - n); t = t + np.where(up, s.bevel, np.where(dn, -s.bevel, 0)) + np.where((e >= n) & (e < 2 * n), -.07, 0)
@@ -42,14 +46,17 @@ class Mat:
             elif s.luz == 'grade': g = np.where((x % round(5 * f) > f) & (e > f), .75 + .25 * grain(rs, w, h, 5 * f), 0) * (.6 + .4 * v)
             elif s.luz == 'meio': g = np.where((abs(x - (w - 1) / 2) < .8 * n) & (e > 2.5 * f), 1., 0)
             elif s.luz == 'ponto': g = np.where(np.abs(x - (w - 1) / 2) + np.abs(y - (h - 1) / 2) < min(w, h) * .16, 1., 0)
-            elif s.luz == 'runas': # uma coluna de letras inventadas, finas
-                N = max(1, round(h / (9 * f)))
+            elif s.luz == 'runas': # uma coluna de letras de haste e galho, todas da mesma familia, em traco fino
+                N = max(1, round(h / (8 * f))); pen = max(1, round(f * .62))
                 for i in range(N):
-                    cy = (i + .5) * h / N; cx = (w - 1) / 2; q = min(3. * f, w / 2 - 2 * f, h / (2 * N) - 1.2 * f)
+                    cy = (i + .5) * h / N; cx = (w - 1) / 2; q = min(2.7 * f, w / 2 - 1.8 * f, h / (2 * N) - 1.1 * f)
                     if q < f: continue
-                    p = (rs.randint(-1, 2, (4, 2)) * q); p[0] = (0, -q); p[3] = (rs.randint(-1, 2) * q, q)
-                    for a, d in zip(p[:-1], p[1:]):
-                        for z in np.linspace(0, 1, int(20 * f)): X, Y = int(cx + a[0] + (d[0] - a[0]) * z), int(cy + a[1] + (d[1] - a[1]) * z); g[np.clip(Y, 0, h - n):np.clip(Y, 0, h - n) + n, np.clip(X, 0, w - n):np.clip(X, 0, w - n) + n] = 1
+                    for a, b, c0, d in LETRAS[rs.randint(len(LETRAS))]:
+                        for z in np.linspace(0, 1, int(26 * f)): X, Y = int(round(cx + (a + (c0 - a) * z) * q * .8)), int(round(cy + (b + (d - b) * z) * q)); X, Y = min(max(X, 0), w - pen), min(max(Y, 0), h - pen); g[Y:Y + pen, X:X + pen] = 1
+        if s.luz == 'gema': # pedra lapidada: mesa clara no meio, quatro facetas de brilho diferente, vinco fino entre elas
+            dx, dy = np.minimum(x, w - 1 - x) / max(1, w - 1) * 2, np.minimum(y, h - 1 - y) / max(1, h - 1) * 2; lado = np.where(dx < dy, np.where(x < w / 2, .42, .20), np.where(y < h / 2, .78, .10)); mesa = np.minimum(dx, dy) > .46
+            q = np.where(mesa, .52 + .34 * (1 - v) - .16 * x / max(1, w), lado) + .10 * (grain(rs, w, h, 10 * f) - .5); vinco = np.abs(dx - dy) < 2.2 / min(w, h); q = q + np.where(vinco & ~mesa, .16, 0) + np.where(np.abs(np.minimum(dx, dy) - .46) < 1.6 / min(w, h), .22, 0) + .55 * np.exp(-(((x / w - .33) / .10) ** 2 + ((v - .28) / .07) ** 2))
+            c = pick(s.r, np.clip(q, 0, 1)); return np.clip(c, 0, 255), np.clip(c * (.34 + .34 * np.clip(q, 0, 1)[..., None]) * s.forca, 0, 255), np.full((h, w), 255.)
         if s.luz == 'vitral': # cacos coloridos presos em chumbo
             n0 = max(3, int(w * h / (55 * f * f))); px, py = rs.rand(n0) * w, rs.rand(n0) * h; D = np.stack([np.hypot(x - a, (y - d) * .8) for a, d in zip(px, py)]); o = np.sort(D, 0); i = D.argmin(0); lead = (o[1] - o[0] < 1.1 * f) | (e < f); col = np.array([rgb(q) for q in s.glow])[rs.randint(0, len(s.glow), n0)][i]
             q = (.62 + .38 * grain(rs, w, h, 5 * f) + .25 * np.exp(-((x / w + v - .8) * 4) ** 2))[..., None]; c = np.where(lead[..., None], c * .6, np.clip(col * q, 0, 255)); return np.clip(c, 0, 255), np.where(lead[..., None], 0, np.clip(col * q * .62 * s.forca, 0, 255)), np.full((h, w), s.alpha * 255)

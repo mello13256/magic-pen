@@ -3,9 +3,9 @@ import sys, math, os
 from molde import *
 JADE = 0x3BFF7E
 FERRO = ramp(0x0B0E10, 0x1B2124, 0x303A3D, 0x4C5A5B, 0x748685, 0xB9CBC4); PATINA = ramp(0x0C2A22, 0x17503F, 0x2C8064, 0x63B892)
-BRONZE = ramp(0x1E130A, 0x4A3018, 0x7E5628, 0xB4843F, 0xE6BE74, 0xFFF0C4); NEGRO = ramp(0x040506, 0x0A0C0E, 0x14181A, 0x20272A, 0x323D40)
+BRONZE = ramp(0x140B06, 0x452A10, 0x86581E, 0xC2903A, 0xEEC874, 0xFFF6D8); ESMERALDA = ramp(0x01160B, 0x04502A, 0x0C9A50, 0x34E48A, 0xA8FFD0, 0xFFFFFF); NEGRO = ramp(0x040506, 0x0A0C0E, 0x14181A, 0x20272A, 0x323D40)
 PAGINA = ramp(0x6E6248, 0xA8987A, 0xD2C5A4, 0xEEE4C8, 0xFFFBEA)
-ferro = lambda luz=None, **k: Mat(FERRO, JADE, None if luz == 'linha' else luz, stain=PATINA, **({'gravado': BRONZE} if luz == 'linha' else {}), **k); bronze = lambda luz=None, **k: Mat(BRONZE, JADE, luz, spec=.35, **{'stain': PATINA, **k}); malha = Mat(NEGRO, stripe=2, rough=.10, bevel=.08, spec=.05); luz = Mat(NEGRO, JADE, 'cheio')
+ferro = lambda luz=None, **k: Mat(FERRO, JADE, None if luz == 'linha' else luz, stain=PATINA, metal=.45, rough=.10, **({'gravado': BRONZE} if luz == 'linha' else {}), **k); bronze = lambda luz=None, **k: Mat(BRONZE, JADE, luz, spec=.30, metal=.85, rough=.05, bevel=.18, **k); malha = Mat(NEGRO, stripe=2, rough=.10, bevel=.08, spec=.05); luz = Mat(NEGRO, JADE, 'cheio'); gema = Mat(ESMERALDA, JADE, 'gema')
 
 def armadura():
     m = Molde('armadura', 256, 5, 8); P, B = m.part, m.box
@@ -48,9 +48,8 @@ def armadura():
         for i in range(3): n = f'ombreira{w}{i}'; P(n, 'ombro' + w, (c + k * (.2 + i * .75), -3.2 + i * 1.75, 0), (0, 0, k * (17 + i * 13))); B(n, -3.0 + (k < 0) * .0, -.9, -3.3 + i * .2, 6.0 - i * .5, 1.7, 6.6 - i * .4, ferro('linha') if i != 1 else bronze())
         P('espigao' + w, f'ombreira{w}0', (k * 1.4, -.8, 0), (0, 0, k * 22)); B('espigao' + w, -.8, -3.6, -.8, 1.6, 3.8, 1.6, bronze()); P('espigao' + w + 'b', 'espigao' + w, (0, -3.5, 0)); B('espigao' + w + 'b', -.45, -2.0, -.45, .9, 2.1, .9, ferro('cheio'))
         P('cotovelo' + w, b); B('cotovelo' + w, c - 2.3, 2.0, -2.3, 4.6, 2.6, 4.6, malha); B('cotovelo' + w, c - 1.2, 2.2, 1.7, 2.4, 2.4, 1.6, bronze())
-        P('manopla' + w, b); B('manopla' + w, c - 2.6, 4.6, -2.6, 5.2, 4.2, 5.2, ferro('runas')); B('manopla' + w, c - 2.9, 4.1, -2.9, 5.8, 1.1, 5.8, bronze()); B('manopla' + w, c - 2.4, 8.6, -2.4, 4.8, 1.9, 4.8, ferro(rivet=True))
-        P('lamina' + w, 'manopla' + w, (c + k * 2.7, 6.2, 0), (0, 0, k * -12)); B('lamina' + w, -.4, -3.0, -1.3, .8, 5.4, 2.6, bronze('meio'))
-        for i in range(4): P(f'dedo{w}{i}', 'manopla' + w, (c - 1.65 + i * 1.1, 9.9, -2.5), (-10, 0, 0)); B(f'dedo{w}{i}', -.45, -1.0, -.35, .9, 1.7, .8, bronze())
+        P('manopla' + w, b); B('manopla' + w, c - 2.6, 4.6, -2.6, 5.2, 3.7, 5.2, {'*': ferro('linha'), 'frente': ferro('runas'), 'tras': ferro('runas')}); B('manopla' + w, c - 2.9, 4.1, -2.9, 5.8, 1.1, 5.8, bronze()); B('manopla' + w, c - 2.68, 8.0, -2.68, 5.36, .34, 5.36, luz); B('manopla' + w, c - 2.45, 8.3, -2.45, 4.9, 2.2, 4.9, ferro()); B('manopla' + w, c - 2.7, 8.75, -2.75, 5.4, .8, 5.5, ferro())
+        P('lamina' + w, 'manopla' + w, (c + k * 2.7, 6.2, 0), (0, 0, k * -12)); B('lamina' + w, -.35, -2.6, -1.1, .7, 4.6, 2.2, ferro('meio')); B('lamina' + w, -.45, 1.9, -1.25, .9, .5, 2.5, bronze()); B('lamina' + w, -.25, -3.6, -.55, .5, 1.3, 1.1, bronze())
     # ---- pernas ----
     for w, k in (('D', -1), ('E', 1)):
         b = 'perna' + w; P(b, None, (k * 1.9, 12, 0)); P('coxa' + w, b); B('coxa' + w, -2.4, .2, -2.4, 4.8, 5.0, 4.8, malha); P('coxote' + w, 'coxa' + w, (0, .9, -2.4), (-5, 0, 0)); B('coxote' + w, -2.2, 0, -.6, 4.4, 4.0, 1.1, ferro('linha')); B('coxa' + w, k * 2.2 - .45, .8, -1.9, .9, 4.0, 3.8, ferro())
@@ -66,7 +65,7 @@ def boneco(): # so para a previa
 
 # ---- chefes ----
 BRASA = 0xFF7A1E; ESC = ramp(0x120B0A, 0x2A1A17, 0x47302A, 0x6B4A3E, 0x977060, 0xD0AE98); LATAO = ramp(0x2A1608, 0x6A3C14, 0xA86A24, 0xDCA044, 0xFFD88A, 0xFFF4CC); CINZA = ramp(0x1C1614, 0x3A302C, 0x5C4E46, 0x807064)
-esc = lambda luz=None, **k: Mat(ESC, BRASA, luz, **{'stain': CINZA, 'rough': .24, **k}); lat = lambda luz=None, **k: Mat(LATAO, BRASA, luz, spec=.4, **{'stain': ramp(0x3A2010, 0x5C3418), **k})
+esc = lambda luz=None, **k: Mat(ESC, BRASA, luz, **{'stain': CINZA, 'rough': .24, **k}); lat = lambda luz=None, **k: Mat(LATAO, BRASA, luz, spec=.4, metal=.7, rough=.08, **{'stain': ramp(0x3A2010, 0x5C3418), **k})
 def morvane():
     m = Molde('morvane', 256, 7, 4); P, B = m.part, m.box
     P('raiz', None, (0, 24, 0)); P('quadril', 'raiz', (0, -19, 0)); B('quadril', -9, -4, -7, 18, 8, 14, esc(rivet=True)); B('quadril', -10, -5, -8, 20, 3, 16, lat(rivet=True))
@@ -100,7 +99,7 @@ def nacar():
     P('cauda', None, (0, 0, 0)); B('cauda', -4, -4, -8, 8, 8, 14, nac()); P('leque', 'cauda', (0, 0, 5)); [(P(f'leque{i}', 'leque', (0, 0, 0), (-52 + i * 26, 0, 0)), B(f'leque{i}', -.6, -2.6, 0, 1.2, 5.2, 22 - abs(i - 2) * 3, {'*': nac(), 'dir': nac('veias'), 'esq': nac('veias')})) for i in range(5)]
     return m
 CHUMBO = ramp(0x101014, 0x24242C, 0x3E3E4A, 0x666676, 0xA0A0B4); OURO = ramp(0x4A3008, 0x9A6A18, 0xE0AC3C, 0xFFE08C, 0xFFFBE0); ALVO = ramp(0x8A8698, 0xBAB6C8, 0xE0DCE8, 0xF8F6FC, 0xFFFFFF)
-VID = (0xFFC23C, 0xFF6E8E, 0x5AB4FF, 0xF6F0FF, 0xB07CFF, 0x5FE8C8); vit = lambda *c, **k: Mat(CHUMBO, c or VID, 'vitral', **k); ou = lambda luz=None, **k: Mat(OURO, 0xFFE9A0, luz, spec=.45, **k); alvo = lambda luz=None, **k: Mat(ALVO, 0xFFE9A0, luz, rough=.10, **k)
+VID = (0xFFC23C, 0xFF6E8E, 0x5AB4FF, 0xF6F0FF, 0xB07CFF, 0x5FE8C8); vit = lambda *c, **k: Mat(CHUMBO, c or VID, 'vitral', **k); ou = lambda luz=None, **k: Mat(OURO, 0xFFE9A0, luz, spec=.40, metal=.7, rough=.06, **k); alvo = lambda luz=None, **k: Mat(ALVO, 0xFFE9A0, luz, rough=.10, **k)
 def serafel():
     m = Molde('serafel', 256, 13, 5); P, B = m.part, m.box
     P('tronco', None, (0, 0, 0)); B('tronco', -4.5, -13, -2.6, 9, 9, 5.2, vit()); B('tronco', -3.4, -4, -2.2, 6.8, 5, 4.4, ou()); B('tronco', -5.4, -14, -3.2, 10.8, 2, 6.4, ou()); B('tronco', -1.3, -12, -3.4, 2.6, 7, 1, ou('cheio'))
@@ -185,11 +184,18 @@ def ampulheta():
     P('tudo'); B('tudo', -4.4, -8, -4.4, 8.8, 1.6, 8.8, ferro('linha')); B('tudo', -4.4, 6.4, -4.4, 8.8, 1.6, 8.8, ferro('linha')); B('tudo', -3.6, -9, -3.6, 7.2, 1, 7.2, bronze('ponto')); B('tudo', -3.6, 8, -3.6, 7.2, 1, 7.2, bronze('ponto'))
     for i, h in enumerate((2.6, 2.0, 1.2)): r = (3.0, 2.2, 1.2)[i]; y = (-6.4, -3.8, -1.8)[i]; B('tudo', -r, y, -r, 2 * r, h, 2 * r, areia if i == 1 else vidro); B('tudo', -r, -y - h, -r, 2 * r, h, 2 * r, areia if i != 1 else vidro)
     B('tudo', -.6, -.8, -.6, 1.2, 1.6, 1.2, bronze()); [B('tudo', x - .55, -6.4, z - .55, 1.1, 12.8, 1.1, bronze()) for x in (-3.7, 3.7) for z in (-3.7, 3.7)]; return m
-def selo(): # tres aneis soltos girando em volta de um cristal
-    m = Molde('selo', 128, 53, 8); P, B = m.part, m.box
-    def anel(n, r, w, q, a, b): P(n); [(P(f'{n}{i}', n, (0, 0, 0), (0, 0, i * 360 / q)), B(f'{n}{i}', -r * math.tan(math.pi / q) - .08, -r - w / 2, -.45, 2 * r * math.tan(math.pi / q) + .16, w, .9, a if i % 2 else b)) for i in range(q)]
-    anel('anelA', 5.6, 1.5, 12, ferro('runas'), bronze()); anel('anelB', 4.1, .9, 10, bronze(), bronze('ponto')); anel('anelC', 2.9, .7, 8, ferro(), ferro('cheio'))
-    [(P(f'pino{i}', 'anelA', (0, 0, 0), (0, 0, i * 90 + 45)), B(f'pino{i}', -.7, -7.8, -.7, 1.4, 1.8, 1.4, bronze())) for i in range(4)]; P('cristal'); P('cristalx', 'cristal', (0, 0, 0), (0, 45, 0)); B('cristalx', -1.0, -1.5, -1.0, 2, 3, 2, luz); P('cristaly', 'cristal', (0, 0, 0), (45, 0, 45)); B('cristaly', -1.05, -1.05, -1.05, 2.1, 2.1, 2.1, luz); return m
+def selo(): # medalhao: dois aros fixos, o anel de runas que corre entre eles, e uma esmeralda lapidada no meio
+    m = Molde('selo', 256, 53, 8); P, B = m.part, m.box
+    def anel(n, r, w, q, mats, z=-.45, d=.9, off=0.): [(P(f'{n}{i}', n.rstrip('xyz'), (0, 0, 0), (0, 0, (i + off) * 360 / q)), B(f'{n}{i}', -(r + w / 2) * math.tan(math.pi / q), -r - w / 2, z - (i % 2) * .012, 2 * (r + w / 2) * math.tan(math.pi / q), w, d, mats[i % len(mats)])) for i in range(q)]
+    P('anelA'); P('fundo', 'anelA'); P('fundob', 'anelA', (0, 0, 0), (0, 0, 45)); B('fundo', -4.1, -4.1, .1, 8.2, 8.2, .62, {'*': malha, 'tras': ferro('linha')}); B('fundob', -4.1, -4.1, .12, 8.2, 8.2, .46, malha)
+    anel('anelAx', 5.65, 1.1, 16, (bronze(),), -.75, 1.5); anel('anelAy', 3.2, .55, 12, (bronze(),), -.85, 1.1)
+    P('anelB'); anel('anelB', 4.25, 1.5, 12, (ferro('runas'), ferro()), -.4, .7)
+    for i in range(4): # a pena de cada canto: a de baixo e a maior, como um pingente
+        L = (1.7, 1.3, 2.6, 1.3)[i]; n = f'bico{i}'; P(n, 'anelA', (0, 0, 0), (0, 0, i * 90)); B(n, -1.25, -6.1 - .9, -.85, 2.5, 1.7, 1.7, bronze()); B(n, -.85, -7.0 - L * .55, -.6, 1.7, L * .6, 1.2, ferro('meio') if i == 2 else ferro()); B(n, -.42, -7.0 - L, -.42, .84, L * .5, .84, bronze())
+        n = f'cravo{i}'; P(n, 'anelA', (0, 0, 0), (0, 0, i * 90 + 45)); P(n + 'b', n, (0, -5.7, -.75), (0, 0, 45)); B(n + 'b', -.62, -.62, -.3, 1.24, 1.24, .6, gema)
+    P('anelC'); anel('anelC', 7.55, .34, 24, (bronze(),), -.17, .34)
+    P('cristal'); B('cristal', -1.75, -2.35, -1.2, 3.5, 4.7, 1.4, gema); B('cristal', -1.3, -1.85, -1.75, 2.6, 3.7, .6, gema)
+    [B('cristal', x - .38, y - .38, -1.55, .76, .76, 1.6, bronze()) for x in (-1.7, 1.7) for y in (-2.3, 2.3)]; return m
 
 ALL = [armadura, armadura_rei, morvane, nacar, serafel, rei, sentinela, fagulha, lanterna, estilhaco, malho, fisga, arco, ampulheta, selo]
 if __name__ == '__main__':

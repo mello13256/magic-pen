@@ -119,7 +119,7 @@ public final class ItemLook implements IClientItemExtensions {
             }
          }
 
-         m.draw(pose, src, n.equals("selo") ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light, overlay, glow);
+         m.draw(pose, src, n.equals("selo") ? Regal.shine(light) : light, overlay, glow);
          pose.popPose();
          return true;
       }

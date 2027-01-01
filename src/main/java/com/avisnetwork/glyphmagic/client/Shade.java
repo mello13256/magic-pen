@@ -120,6 +120,10 @@ public final class Shade {
       RenderSystem.setShaderColor(1, 1, 1, 1);
    }
 
+   static Matrix4f matrix() {
+      return mat;
+   }
+
    static void matrix(Matrix4f m) {
       mat = m;
    }
