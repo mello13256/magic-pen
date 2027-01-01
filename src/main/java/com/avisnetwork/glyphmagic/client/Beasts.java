@@ -86,6 +86,12 @@ final class Beasts {
          return 1.5F;
       }
 
+      /** Chefe nao some no escuro: o proprio brilho dele ilumina o corpo. */
+      @Override
+      protected int getBlockLightLevel(T e, net.minecraft.core.BlockPos at) {
+         return Math.max(super.getBlockLightLevel(e, at), e instanceof Titan ? 12 : 7);
+      }
+
       static int overlay(LivingEntity e) {
          return OverlayTexture.pack(0, OverlayTexture.v(e.hurtTime > 0));
       }
@@ -188,6 +194,11 @@ final class Beasts {
 
       Nacar(EntityRendererProvider.Context c) {
          super(c);
+      }
+
+      @Override
+      protected int getBlockLightLevel(Titan e, net.minecraft.core.BlockPos at) {
+         return Math.max(super.getBlockLightLevel(e, at), 12);
       }
 
       private static void aim(PoseStack pose, Vec3 d, float roll) {

@@ -42,6 +42,7 @@ import net.minecraft.world.phys.Vec3;
 /** Roteiro do trailer da 6.0. Nas masmorras, d(x, y, z) sao as coordenadas do desenho dela (ferramentas/masmorras.py), com o portao em +z. */
 final class Script6 {
    private static Titan boss;
+   private static Vec3 last;
 
    private Script6() {
    }
@@ -462,6 +463,22 @@ final class Script6 {
       a3.pre = 20;
       a3.cue(0.3, () -> Script.cast(a3, Director.me(), "RR", 0, 1.0, 3));
       a3.cue(1.7, () -> Script.cast(a3, Director.me(), "GG", 0, 1.0, 2));
+      Clip a5 = giant(l, "6b_sentinela", "fortaleza", 6, 12800, 7);
+      a5.mortal = true;
+      Script.mage(a5, 0, -4.6, t -> new double[]{0, 2});
+      lamps(a5, 13, new double[]{-4, 6, 0}, new double[]{4, 6, 4}, new double[]{0, 6, -3}, new double[]{2.5, 2.5, -2}, new double[]{-3, 2.5, -4});
+      foes(a5, List.of(Things.SENTINELA.get()), new double[][]{{0.2, -0.6}});
+      a5.pre = 12;
+      a5.each = () -> {
+         if (!Script.FOES.isEmpty() && Minecraft.getInstance().level.getEntity(Script.FOES.get(0).getId()) instanceof Mob m) {
+            Vec3 want = m.getPosition(Minecraft.getInstance().getFrameTime()).add(0, 1.25, 0);
+            last = Director.sec() < 0.05 || last == null ? want : last.lerp(want, 0.2);
+         }
+      };
+      a5.cam = (t, s) -> {
+         Script.set(a5, s, 3.0 - t * 0.1, 1.5, -4.4, 0, 1.2, -2, 56);
+         s.look = last == null ? s.look : last.lerp(a5.w(0, 1.2, -4.4), 0.25);
+      };
       a3.cam = Script.move(a3, 5, 1.9, 2.0, -11.0, -0.4, 1.5, 2, 1.3, 1.9, -10.4, -0.2, 1.5, 3, 62, 60);
 
       Clip b = giant(l, "6b_galeao", "galeao", 6, 23380, 14);
@@ -545,6 +562,19 @@ final class Script6 {
       a5.cue(0.5, () -> Script.cast(a5, Director.me(), "GGG", 0, 3, 4));
       a5.cam = watch(a5, 5, 2.4, 1.7, -13.4, 1.9, 1.7, -12.6, 3.2, 0.75, 56, 54);
 
+      Clip a6 = arena(l, "6c_mor_malho", 0, 4);
+      Script.mage(a6, 1.6, -3.4, t -> new double[]{0, -6});
+      loose(a6);
+      titan(a6, 0, 1, 0, 0, 3);
+      act(a6, 0.1, 1, 0, 0, 3);
+      push(a6, 1.05, 0.55, 0.42, -0.35);
+      a6.cam = watch(a6, 4, -4.6, 0.8, -5.4, -4.0, 1.0, -4.8, 2.6, 0.82, 62, 60);
+      Clip a7 = arena(l, "6c_mor_pisao", 0, 4);
+      Script.mage(a7, 0, -10, t -> new double[]{0, -6});
+      titan(a7, 0, 0.3, 0, 0, 4);
+      act(a7, 0.1, 2, 0, 0, 4);
+      a7.cam = watch(a7, 4, 2.0, 0.6, -3.8, 1.6, 0.7, -3.2, 2.4, 1, 62, 60);
+
       // Nacar
       Clip b = arena(l, "6c_nac_rugido", 1, 5);
       Script.mage(b, 0, -12, t -> Script.aimAt(b, 0, 7, 16));
@@ -569,6 +599,14 @@ final class Script6 {
       titan(b4, 1, 0.6, 0, 6, 4);
       act(b4, 0.1, 4, 0, 5, 4);
       b4.cam = watch(b4, 5, -3.0, 2.2, -14.4, -2.4, 2.3, -13.8, 0.8, 0.6, 58, 56);
+
+      Clip b5 = arena(l, "6c_nac_bote", 1, 4);
+      Script.mage(b5, 0, -7, t -> Script.aimAt(b5, 0, 4, 12));
+      loose(b5);
+      titan(b5, 1, 1, -12, 6, 8);
+      act(b5, 0, 1, 0, 4.5, 7);
+      push(b5, 1.3, 0.7, 0.42, 0.2);
+      b5.cam = watch(b5, 4, 3.4, 1.4, -10.2, 3.0, 1.5, -9.4, 0.4, 0.72, 62, 60);
 
       // Serafel
       Clip d = arena(l, "6c_ser_rugido", 2, 5);
@@ -599,6 +637,11 @@ final class Script6 {
       act(d4, 0, 5, 0, 10, -4);
       push(d4, 1.3, 1.0, 0.4, -0.3);
       d4.cam = watch(d4, 4, -4.8, 1.1, -11.4, -4.4, 1.1, -10.8, 2.0, 0.55, 64, 62);
+      Clip d6 = arena(l, "6c_ser_casulo", 2, 5);
+      Script.mage(d6, 0, -14, t -> new double[]{0, -10});
+      titan(d6, 2, 1, 0, 3.8, 0);
+      act(d6, 0.1, 2, 0, 3.8, 0);
+      d6.cam = watch(d6, 5, -2.6, 1.8, -6.6, -1.6, 2.4, -5.6, 1.5, 1, 60, 62);
       Clip d5 = arena(l, "6c_ser_lancas", 2, 5);
       Script.mage(d5, 0, -9, t -> Script.aimAt(d5, 0, 5, 12));
       loose(d5);
@@ -738,7 +781,7 @@ final class Script6 {
       c.armor = true;
       Script.mage(c, 0, mz, t -> Script.aimAt(c, 0, 1.4, bz - mz));
       titan(c, Titan.REI, life, 0, 0, bz);
-      lamps(c, 13, new double[]{-3, 6.5, -6}, new double[]{3, 6.5, -6}, new double[]{-3, 6.5, 2}, new double[]{3, 6.5, 2}, new double[]{0, 7, 9}, new double[]{0, 7, -12});
+      lamps(c, 13, new double[]{-3, 6.5, -6}, new double[]{3, 6.5, -6}, new double[]{-3, 6.5, 2}, new double[]{3, 6.5, 2}, new double[]{0, 7, 9}, new double[]{0, 7, -12}, new double[]{-4.5, 2.5, -7}, new double[]{4.5, 2.5, -7}, new double[]{-4.5, 2.5, 0}, new double[]{4.5, 2.5, 0}, new double[]{-4.5, 2.5, 6}, new double[]{4.5, 2.5, 6});
       Runnable set = c.setup;
       c.setup = () -> {
          set.run();

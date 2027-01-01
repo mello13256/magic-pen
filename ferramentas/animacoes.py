@@ -76,8 +76,8 @@ rei.act(1, 54,
     # 1: de cima para baixo, cruzando
     (5, 's', dict(tronco=(-12, 42, 4), cabeca=(4, -38, 0), bracoD=(-158, 12, 26), antebD=(-62, 0, 0), espada=(0, 0, 0), bracoE=(-62, -14, 0), antebE=(-30, 0, 0), lamina=(0, 0, 0), raiz=(0, 8, 0), **base2)),
     (7, 'l', dict(bracoD=(-164, 14, 28), tronco=(-14, 46, 4))),
-    (9, 'i', dict(tronco=(26, -44, -6), cabeca=(-8, 40, 0), bracoD=(-62, -46, 0), antebD=(-10, 0, 0), espada=(74, 0, -20), bracoE=(34, 0, -34), antebE=(-46, 0, 0), raiz=(6, -10, 0), pernaD=(-48, 0, 4), canelaD=(34, 0, 0), pernaE=(34, 0, -6), canelaE=(16, 0, 0))),
-    (13, 'o', dict(tronco=(28, -54, -7), bracoD=(-46, -58, 0), espada=(84, 0, -26))),
+    (9, 'i', dict(tronco=(26, -44, -6), cabeca=(-8, 40, 0), bracoD=(-62, -46, 0), antebD=(-10, 0, 0), espada=(44, 0, -20), bracoE=(34, 0, -34), antebE=(-46, 0, 0), raiz=(6, -10, 0), pernaD=(-48, 0, 4), canelaD=(34, 0, 0), pernaE=(34, 0, -6), canelaE=(16, 0, 0))),
+    (13, 'o', dict(tronco=(28, -54, -7), bracoD=(-46, -58, 0), espada=(40, 0, -26))),
     # 2: volta na horizontal, da esquerda para a direita, com o fio deitado
     (20, 's', dict(tronco=(8, -64, 0), cabeca=(0, 54, 0), bracoD=(-84, -62, 0), antebD=(-64, 0, 0), espada=(140, 0, 0), lamina=(0, -90, 0), raiz=(0, -14, 0))),
     (22, 'l', dict(tronco=(8, -68, 0))),
@@ -86,14 +86,14 @@ rei.act(1, 54,
     # 3: pula e desce com as duas maos
     (35, 's', dict(raiz=(-10, 0, 0, 0, -11, 0), tronco=(-26, 0, 0), cabeca=(18, 0, 0), bracoD=(-176, -14, 0), antebD=(-62, 0, 0), espada=(56, 0, 0), lamina=(0, 0, 0), _maoE=(1, -3.4), pernaD=(-62, 0, 4), canelaD=(86, 0, 0), pernaE=(-16, 0, -4), canelaE=(70, 0, 0))),
     (38, 'l', dict(raiz=(-12, 0, 0, 0, -13, 0), tronco=(-30, 0, 0))),
-    (40.5, 'i', dict(raiz=(10, 0, 0, 0, 0, 0), tronco=(46, 0, 0), cabeca=(-34, 0, 0), bracoD=(-66, -16, 0), antebD=(-6, 0, 0), espada=(36, 0, 0), pernaD=(-74, 0, 6), canelaD=(66, 0, 0), pernaE=(34, 0, -6), canelaE=(40, 0, 0))),
+    (40.5, 'i', dict(raiz=(10, 0, 0, 0, 0, 0), tronco=(46, 0, 0), cabeca=(-34, 0, 0), bracoD=(-66, -16, 0), antebD=(-6, 0, 0), espada=(26, 0, 0), pernaD=(-74, 0, 6), canelaD=(66, 0, 0), pernaE=(34, 0, -6), canelaE=(40, 0, 0))),
     (43, 'e', dict(tronco=(42, 0, 0), bracoD=(-60, -16, 0))),
     (47, 's', dict(tronco=(40, 0, 0), bracoD=(-60, -16, 0), _maoE=(1, -3.4))))
 rei.act(2, 40, # encolhe, some, e sai numa estocada
     (7, 's', dict(raiz=(6, 0, 0), tronco=(44, -18, 0), cabeca=(10, 0, 0), bracoD=(-40, -30, 0), antebD=(-96, 0, 0), espada=(40, 0, 0), bracoE=(-58, 34, 0), antebE=(-90, 0, 0), pernaD=(-70, 0, 8), canelaD=(104, 0, 0), pernaE=(-40, 0, -8), canelaE=(98, 0, 0))),
     (10, 'o', dict(raiz=(0, 12, 0), tronco=(14, 52, 0), cabeca=(-4, -50, 0), bracoD=(46, 0, 22), antebD=(-104, 0, 0), espada=(28, 0, 0), bracoE=(-90, 20, 0), antebE=(-4, 0, 0), pernaD=(28, 0, 8), canelaD=(50, 0, 0), pernaE=(-62, 0, -6), canelaE=(62, 0, 0))),
     (21, 's', dict(tronco=(16, 64, 0), bracoD=(56, 0, 24), espada=(20, 0, 0), cabeca=(-4, -60, 0))),
-    (23, 'i', dict(raiz=(10, -10, 0), tronco=(20, -50, 0), cabeca=(-14, 46, 0), bracoD=(-96, -6, 0), antebD=(0, 0, 0), espada=(84, 0, 0), bracoE=(44, 0, -40), antebE=(-20, 0, 0), pernaD=(-78, 0, 4), canelaD=(58, 0, 0), pernaE=(44, 0, -4), canelaE=(14, 0, 0))),
+    (23, 'i', dict(raiz=(10, -10, 0), tronco=(20, -50, 0), cabeca=(-14, 46, 0), bracoD=(-96, -6, 0), antebD=(0, 0, 0), espada=(60, 0, 0), bracoE=(44, 0, -40), antebE=(-20, 0, 0), pernaD=(-78, 0, 4), canelaD=(58, 0, 0), pernaE=(44, 0, -4), canelaE=(14, 0, 0))),
     (26, 'b', dict(bracoD=(-92, -4, 0), tronco=(22, -56, 0))),
     (31, 's', dict(bracoD=(-90, -4, 0), tronco=(20, -52, 0))))
 rei.act(3, 34, # a mao esquerda desenha um circulo e empurra a magia

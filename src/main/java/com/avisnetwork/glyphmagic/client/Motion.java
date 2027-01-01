@@ -239,6 +239,10 @@ final class Motion {
 
    // ---- rastro de luz da arma ----
 
+   private static float[] mix(float[] p, float k, float light) {
+      return new float[]{Mth.lerp(k, p[0], p[3]), Mth.lerp(k, p[1], p[4]), Mth.lerp(k, p[2], p[5]), light};
+   }
+
    /** Recalcula os ultimos instantes do golpe e liga as pontas: o rastro sai liso em qualquer taxa de quadros. A pilha esta no espaco do modelo. */
    void trail(Shape s, String act, float t, PoseStack pose, MultiBufferSource src, float r, float g, float b, float power) {
       Act a = this.acts.get(act);
@@ -246,8 +250,8 @@ final class Motion {
          return;
       }
 
-      int n = 18;
-      float dt = 0.28F;
+      int n = 34;
+      float dt = 0.1F;
       float[][][] at = new float[this.edges.size()][n + 1][];
       for (int i = 0; i <= n; i++) {
          float q = t - i * dt;
@@ -275,19 +279,22 @@ final class Motion {
          for (int i = 0; i < n && line[i + 1] != null; i++) {
             float[] x = line[i], y = line[i + 1];
             float fast = Mth.sqrt(Mth.square(x[3] - y[3]) + Mth.square(x[4] - y[4]) + Mth.square(x[5] - y[5])) / dt;
-            float f = Mth.clamp((fast - 0.28F) / 0.5F, 0, 1) * power;
+            float f = Mth.clamp((fast - 0.5F) / 0.9F, 0, 1) * power;
             if (f <= 0) {
                continue;
             }
 
-            float u = f * Mth.square(1 - i / (float)n), w = f * Mth.square(1 - (i + 1) / (float)n);
-            float[][] q = {{x[0], x[1], x[2], u * 0.12F}, {x[3], x[4], x[5], u}, {y[3], y[4], y[5], w}, {y[0], y[1], y[2], w * 0.12F}};
+            float u = f * (float)Math.pow(1 - i / (float)n, 2.4), w = f * (float)Math.pow(1 - (i + 1) / (float)n, 2.4);
+            for (int band = 0; band < 2; band++) { // quase nada perto da mao, um fio aceso na ponta
+               float lo = band == 0 ? 0.15F : 0.80F, hi = band == 0 ? 0.80F : 1, dim = band == 0 ? 0 : 0.26F, lit = band == 0 ? 0.26F : 0.95F;
+               float[][] q = {mix(x, lo, u * dim), mix(x, hi, u * lit), mix(y, hi, w * lit), mix(y, lo, w * dim)};
             for (int side = 0; side < 2; side++) {
                for (int c = 0; c < 4; c++) {
                   float[] z = q[side == 0 ? c : 3 - c];
-                  float h = z[3], hot = h * h * 0.55F;
+                  float h = z[3], hot = h * h * 0.6F;
                   v.vertex(m, z[0], z[1], z[2]).color(Math.min(1, r * h + hot), Math.min(1, g * h + hot), Math.min(1, b * h + hot), 1).uv(0.5F, 0.5F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(k, 0, 1, 0).endVertex();
                }
+            }
             }
          }
       }
