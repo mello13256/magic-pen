@@ -46,7 +46,7 @@ def faz(k):
         cmd+=['-filter_complex',';'.join(fc+[e]),'-map','[out]','-frames:v',str(n)]+ENC+[tmp]; r=subprocess.run(cmd,capture_output=True,text=True)
         if r.returncode: print(k,x['n'],r.stderr[-600:]); raise SystemExit(1)
     os.replace(tmp,o); open(o+'.h','w').write(h)
-VER=4; VT=2
+VER=5; VT=2
 if __name__=='__main__':
     ks=[k for k in range(len(S)) if not SO or str(k) in SO or S[k]['n'] in SO]
     with ThreadPoolExecutor(2) as ex: list(ex.map(faz,ks))
