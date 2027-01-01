@@ -25,6 +25,7 @@ public final class PageScreen extends Screen {
       this.f = Formula.of(t.getString("id"));
       this.fresh = t.getBoolean("nova");
       Mine.load();
+      Hud.hush();
       Draw.sound(SoundEvents.BOOK_PAGE_TURN, 0.8F, 1);
    }
 

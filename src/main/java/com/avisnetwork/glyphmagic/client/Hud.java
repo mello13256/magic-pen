@@ -96,6 +96,11 @@ public final class Hud {
       }
    }
 
+   /** A pagina aberta ja conta tudo: nada de aviso por cima. */
+   static void hush() {
+      titleAge = 1000;
+   }
+
    public static void announce(String a, String b, int color) {
       title = a;
       sub = b;

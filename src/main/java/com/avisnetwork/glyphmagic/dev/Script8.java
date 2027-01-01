@@ -73,6 +73,13 @@ final class Script8 {
       a.cue(0.2, () -> Probe.key(true));
       Script.strokes(a, "F", 0.8, 0.85, 0, 13);
       Script.release(a, 2.2);
+      Runnable hand = a.each;
+      a.each = () -> {
+         hand.run();
+         if (Director.sec() < 2.3) {
+            com.avisnetwork.glyphmagic.client.Mine.style = 0;
+         }
+      };
       a.cam = (t, s) -> {
          s.self = true;
          s.fov = 72;
