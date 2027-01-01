@@ -209,6 +209,11 @@ public class Mythic extends Item {
    }
 
    @Override
+   public boolean shouldCauseReequipAnimation(ItemStack a, ItemStack b, boolean slot) {
+      return slot || a.getItem() != b.getItem();
+   }
+
+   @Override
    public boolean canBeHurtBy(DamageSource d) {
       return false;
    }

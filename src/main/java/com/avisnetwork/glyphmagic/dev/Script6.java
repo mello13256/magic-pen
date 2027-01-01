@@ -730,7 +730,7 @@ final class Script6 {
       Script.mage(m, 0, 0, t -> Script.aimAt(m, 0, 1.2, 14));
       hold(m, Things.HARPOON.get());
       Script.foes(m, 1, 13, 13.5, 0, false);
-      m.cue(0.8, () -> swing(() -> Marks.hook(Director.me(), (Mythic)Things.HARPOON.get())));
+      m.cue(0.8, () -> swing(() -> Marks.leviathan(Director.me(), (Mythic)Things.HARPOON.get())));
       m.cam = Script.move(m, 4, 3.6, 1.5, -1.6, 0, 1.5, 6, 3.2, 1.4, -1.2, 0, 1.4, 4, 58, 56);
 
       Clip m2 = yard(l, "6e_malho", 4, 12800);

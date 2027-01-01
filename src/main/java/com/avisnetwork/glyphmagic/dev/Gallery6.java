@@ -452,7 +452,7 @@ final class Gallery6 {
       });
       shot.accept("t_arco");
       on(12, () -> check("arco marca e fere", Marks.count(m[0]) == 1 && m[0].getHealth() < 800, m[0].getHealth()));
-      on(5, () -> Marks.hook(me.get(), (Mythic)Things.HARPOON.get()));
+      on(5, () -> Marks.leviathan(me.get(), (Mythic)Things.HARPOON.get()));
       shot.accept("t_fisga");
       on(14, () -> check("fisga puxa, e duas palavras reagem", Marks.count(m[0]) == 2 && m[0].getHealth() < 780, m[0].getHealth() + " em " + m[0].position()));
       on(10, () -> Marks.slam(me.get(), (Mythic)Things.HAMMER.get()));

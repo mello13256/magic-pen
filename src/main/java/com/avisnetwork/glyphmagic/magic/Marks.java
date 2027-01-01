@@ -155,6 +155,7 @@ public final class Marks {
 
       if (ticks <= 0) {
          p.getInventory().items.stream().filter(s -> s.getItem() == m).forEach(s -> s.removeTagKey("Longe"));
+         p.getInventory().offhand.stream().filter(s -> s.getItem() == m).forEach(s -> s.removeTagKey("Longe"));
       }
    }
 
