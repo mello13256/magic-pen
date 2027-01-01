@@ -334,7 +334,7 @@ public final class AutoTest {
    }
 
    private static void plan() {
-      List<String> peace = List.of("A", "GL", "VL", "VS", "VA", "RA", "TL", "SSS", "SS", "RL", "L", "LL", "MM", "VH", "AH", "HH", "T", "S", "FH", "GV", "RH", "TM", "RVA");
+      List<String> peace = List.of("A", "GL", "VL", "VS", "VA", "RA", "TL", "SSS", "SS", "RL", "L", "LL", "MM", "VH", "AH", "HH", "T", "S", "FH", "GV", "RH", "TM", "RVA", "FVA", "GVL", "TLH", "AMH");
       int[] n = {0};
       for (Formula f : Formula.all()) {
          if (!Magic.has(f.form)) {
@@ -345,7 +345,7 @@ public final class AutoTest {
          }
 
          if (f.infusion == null && !f.form.equals("VA")) {
-            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "VM", "VLA", "LSA", "SAH", "FTM").contains(f.form);
+            boolean slow = List.of("FFF", "GGG", "RRR", "AAA", "SSS", "TL", "SA", "AA", "FV", "GS", "VT", "MMM", "HHH", "LM", "RM", "TH", "SH", "SM", "AM", "VM", "VLA", "LSA", "SAH", "FTM", "FGM", "FSA", "FAM", "GVH", "GTH", "GLS", "RLA", "RAM", "VSH", "TLS", "TSA", "TMH", "LMH", "SMH").contains(f.form);
             step(3, AutoTest::mobs);
             step(slow ? 150 : 75, () -> {
                if (List.of("VT", "VM", "RT").contains(f.form)) {
@@ -406,7 +406,36 @@ public final class AutoTest {
       step(4, () -> cast("FH"));
       check("fenix segura a morte uma vez", () -> com.avisnetwork.glyphmagic.magic.Works.reborn(caster) && !com.avisnetwork.glyphmagic.magic.Works.reborn(caster));
       step(3, Magic::clear);
-      check("285 magias, 203 com carga", () -> n[0] == 203 && Formula.all().size() == 285);
+      // o elemento extra precisa agir de verdade na Fenix e no Coracao
+      for (String id : List.of("FGH", "FRH", "FVH", "FAH")) {
+         step(3, AutoTest::mobs);
+         step(4, () -> {
+            com.avisnetwork.glyphmagic.magic.Probing.forget(id);
+            cast(id);
+         });
+         check("a " + Formula.of(id).name + " renasce", () -> com.avisnetwork.glyphmagic.magic.Works.reborn(caster));
+         step(80, () -> {
+         });
+         check("elemento extra age: " + Formula.of(id).name, () -> com.avisnetwork.glyphmagic.magic.Probing.spiced(id));
+         step(2, Magic::clear);
+      }
+
+      for (String id : List.of("RVH", "RTH", "RLH", "RAH")) {
+         step(3, AutoTest::mobs);
+         step(3, () -> cast(id));
+         check("elemento extra passa para a magia dobrada: " + Formula.of(id).name, () -> com.avisnetwork.glyphmagic.magic.Probing.spice(caster, "F") == Formula.of(id).infusion);
+         step(2, Magic::clear);
+      }
+
+      for (String id : List.of("FVA", "GVL", "TLH")) {
+         step(3, AutoTest::mobs);
+         step(150, () -> cast(id));
+         step(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE medida {} dano={}", id, Math.round(hurt())));
+         step(3, Magic::clear);
+      }
+
+      step(0, () -> GlyphMagic.LOGGER.info("AUTOTESTE carga sem agir nesta rodada: {}", com.avisnetwork.glyphmagic.magic.Probing.silent()));
+      check("285 combinacoes, 185 com carga", () -> n[0] == 185 && Formula.all().size() == 285);
       step(3, AutoTest::mobs);
       step(6, () -> cast("A"));
       check("laco pega a criatura", () -> Lasso.holding(caster) && MOBS.stream().anyMatch(Lasso::held));

@@ -89,7 +89,7 @@ public final class Hud {
          case "falhou" -> Draw.say(t.getString("t"));
          case "nova" -> {
             Formula f = Formula.of(t.getString("id"));
-            announce("Nova magia: " + t.getString("t"), Mine.known() + " de " + Formula.book().size() + " no livro", f == null ? 0xFFFFFF : f.c1());
+            announce("Nova magia: " + t.getString("t"), Mine.mixes() + " de " + Formula.all().size() + " combinações", f == null ? 0xFFFFFF : f.c1());
          }
          default -> {
          }

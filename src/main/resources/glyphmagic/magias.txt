@@ -81,7 +81,7 @@ FGT|GT|F|Presas de Obsidiana|
 FGL|FL|G|Raio Prismático|
 FGS|FS|G|Fogo-Fátuo Gelado|
 FGA|GA|F|Arsenal de Gelo e Fogo|
-FGM|FM|G|Lâmina Temperada|
+FGM|FGM||Bigorna|Uma bigorna do tamanho de uma casa cai na mira. Três marteladas: a primeira queima, a segunda congela, a terceira queima mais longe.
 FGH|FH|G|Fênix de Gelo|
 FRR|RR|F|Trovão em Chamas|
 FRV|FV|R|Tornado de Plasma|
@@ -95,7 +95,7 @@ FVV|VV|F|Cruz Flamejante|
 FVT|FT|V|Erupção Ciclônica|
 FVL|FV|L|Tornado Solar|
 FVS|FV|S|Tornado Infernal|
-FVA|FA|V|Cometa|
+FVA|FVA||Cometa|Você vira o cometa. Voe para onde olhar, atravesse quem estiver na frente e abra uma cratera onde bater.
 FVM|VM|F|Ímã Incandescente|
 FVH|FH|V|Fênix dos Ventos|
 FTT|TT|F|Punho Vulcânico|
@@ -110,11 +110,11 @@ FLA|LA|F|Estrelas Cadentes|
 FLM|LM|F|Canhão Solar|
 FLH|LH|F|Sacrifício Solar|
 FSS|SS|F|Possessão Infernal|
-FSA|SA|F|Quasar|
+FSA|FSA||Quasar|Um buraco negro cospe dois jatos de luz que giram cada vez mais rápido. No fim, explode.
 FSM|FM|S|Lâmina Maldita|
 FSH|SH|F|Revoada em Chamas|
 FAA|AA|F|Órbita de Fogo|
-FAM|AM|F|Drones Incendiários|
+FAM|FAM||Fogos de Artifício|Um foguete prende em cada inimigo, leva ele para o céu e estoura lá em cima.
 FAH|FH|A|Fênix Estelar|
 FMM|MM|F|Armadura Incandescente|
 FMH|MH|F|Correntes em Brasa|
@@ -138,19 +138,19 @@ GRM|RM|G|Cerca Congelante|
 GRH|GH|R|Cadeia Elétrica|
 GVV|VV|G|Cruz Gélida|
 GVT|GV|T|Estrada da Avalanche|
-GVL|GV|L|Aurora Boreal|
+GVL|GVL||Aurora Boreal|O céu acende em volta de você. Quem é seu se cura, corre mais e recupera mana. Quem não é vai congelando.
 GVS|GV|S|Estrada Noturna|
 GVA|GA|V|Arsenal do Norte|
 GVM|VM|G|Ímã de Granizo|
-GVH|VH|G|Névoa Gelada|
+GVH|GVH||Bolhas|Cada inimigo sobe preso numa bolha. Acerte a bolha ou espere: quando estoura, ele despenca.
 GTT|TT|G|Punho do Iceberg|
 GTL|GT|L|Jardim de Cristal|
 GTS|TS|G|Mãos Congeladas|
 GTA|TA|G|Domínio Glacial|
 GTM|TM|G|Catapulta Glacial|
-GTH|TH|G|Raízes do Permafrost|
+GTH|GTH||Estouro da Manada|Seis mamutes de gelo passam correndo por você e por cima do que estiver na frente.
 GLL|LL|G|Coluna de Cristal|
-GLS|GS|L|Instante Eterno|
+GLS|GLS||Fotografia|Um clarão, e todo mundo no quadro fica parado. O que você bater neles vale na hora em que a foto rasga.
 GLA|LA|G|Chuva de Cristais|
 GLM|LM|G|Canhão Prismático|
 GLH|GH|L|Cadeia Cristalina|
@@ -187,7 +187,7 @@ RTM|RTM||Locomotiva|Um trem de ferro sai do nada atrás de você e passa por cim
 RTH|RH|T|Coração da Terra|
 RLL|LL|R|Coluna da Tempestade|
 RLS|RS|L|Fio do Destino|
-RLA|LA|R|Constelação Elétrica|
+RLA|RLA||Constelação|Uma estrela acende em cima de cada inimigo. Quando os pontos se ligam, o desenho inteiro desce em raios.
 RLM|LM|R|Canhão de Pulso|
 RLH|RH|L|Coração Sagrado|
 RSS|SS|R|Possessão Elétrica|
@@ -195,7 +195,7 @@ RSA|SA|R|Pulsar|
 RSM|SM|R|Marionetes Elétricas|
 RSH|SH|R|Revoada Elétrica|
 RAA|AA|R|Órbita Elétrica|
-RAM|AM|R|Drones Tesla|
+RAM|RAM||Fliperama|Sete batedores sobem do chão e os inimigos viram a bolinha. Tem até placar.
 RAH|RH|A|Coração Infinito|
 RMM|MM|R|Armadura Tesla|
 RMH|MH|R|Correntes Eletrificadas|
@@ -221,7 +221,7 @@ VLH|VH|L|Névoa da Aurora|
 VSS|SS|V|Possessão do Vento|
 VSA|SA|V|Olho do Vazio|
 VSM|SM|V|Marionetes do Vento|
-VSH|VH|S|Névoa Fantasma|
+VSH|VSH||Navio Fantasma|Um navio atravessa o campo atirando de canhão dos dois lados, e passa por cima de quem ficar no caminho.
 VAA|AA|V|Órbita do Furacão|
 VAM|AM|V|Drones Velozes|
 VAH|VH|A|Névoa Dimensional|
@@ -235,19 +235,19 @@ TTA|TT|A|Punho Gravitacional|
 TTM|TT|M|Punho de Ferro|
 TTH|TT|H|Punho Carmesim|
 TLL|LL|T|Pilar do Mundo|
-TLS|TL|S|Guardião Caído|
+TLS|TLS||Xeque-Mate|O chão vira tabuleiro e as peças caem em cima dos inimigos. A última é o rei.
 TLA|TA|L|Domínio Sagrado|
 TLM|LM|T|Martelo Orbital|
-TLH|TH|L|Árvore da Vida|
+TLH|TLH||Árvore da Vida|Cresce uma árvore que cura os seus, dá fruta que vira escudo e prende os outros pela raiz.
 TSS|SS|T|Possessão do Golem|
-TSA|SA|T|Devorador de Mundos|
+TSA|TSA||Devorador de Mundos|Uma boca abre no chão, engole quem estiver em cima, mastiga e cospe.
 TSM|SM|T|Marionetes de Pedra|
 TSH|TH|S|Raízes do Abismo|
 TAA|AA|T|Órbita de Pedra|
 TAM|TM|A|Catapulta Gravitacional|
 TAH|AH|T|Boneco de Barro|
 TMM|MM|T|Colosso|
-TMH|MH|T|Âncora do Mundo|
+TMH|TMH||Âncora do Mundo|Uma âncora cai do céu, prende uma corrente em cada inimigo e recolhe todos de uma vez.
 THH|HH|T|Pacto da Terra|
 LLL|LLL||Julgamento Divino|Uma espada de luz colossal cai do céu na mira.
 LLS|LL|S|Coluna do Eclipse|
@@ -262,7 +262,7 @@ LAA|AA|L|Órbita Lunar|
 LAM|LM|A|Constelação de Satélites|
 LAH|LH|A|Sacrifício Celestial|
 LMM|MM|L|Armadura do Paladino|
-LMH|MH|L|Correntes do Julgamento|
+LMH|LMH||Dobre do Sino|Quatro badaladas. Cada uma alcança mais longe e deixa todo mundo tonto. Morto-vivo sofre mais.
 LHH|HH|L|Pacto do Santo|
 SSS|SSS||Exército de Sombras|As criaturas em volta ganham cópias de sombra que lutam por você durante quarenta segundos.
 SSA|SS|A|Possessão Astral|
@@ -272,13 +272,13 @@ SAA|AA|S|Órbita Sombria|
 SAM|AM|S|Drones Sombrios|
 SAH|SAH||Olho do Abismo|Um olho abre no céu e encara o que você encarar. Quem ele encara demais não levanta.
 SMM|MM|S|Armadura Oca|
-SMH|MH|S|Correntes do Carrasco|
+SMH|SMH||Pêndulo|Uma foice gigante balança de um lado para o outro e avança devagar.
 SHH|HH|S|Pacto das Sombras|
 AAA|AAA||Lua Caída|Arranca o chão, junta tudo e todos numa lua no céu e derruba ela.
 AAM|AA|M|Órbita de Sucata|
 AAH|AA|H|Órbita Vermelha|
 AMM|MM|A|Armadura Dimensional|
-AMH|MH|A|Correntes do Vazio|
+AMH|AMH||Dado do Destino|Seis lados, seis efeitos. No 1 você ganha um consolo. No 6, uma Obra de graça.
 AHH|HH|A|Pacto do Vazio|
 MMM|MMM||Tempestade de Aço|Quarenta espadas se formam no céu em volta da mira e caem todas para o mesmo ponto.
 MMH|MM|H|Armadura Sedenta|

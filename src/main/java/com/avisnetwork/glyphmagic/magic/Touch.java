@@ -90,6 +90,7 @@ public final class Touch {
          }
 
          if (c.inf != null) {
+            Cast.SPICED.add(c.f.id);
             rune(c, c.inf, e, 1.2);
          }
       }
@@ -176,6 +177,10 @@ public final class Touch {
    }
 
    static void impact(Cast c, Rune r, Vec3 at) {
+      if (r == c.inf) {
+         Cast.SPICED.add(c.f.id);
+      }
+
       Vec3 floor = c.floor(at);
       switch (r) {
          case FOGO -> {

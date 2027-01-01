@@ -47,6 +47,11 @@ public final class Mine {
       return f.level() == 1 || found.contains(f.form);
    }
 
+   /** Combinacoes liberadas: cada magia descoberta traz junto as versoes com mais uma runa. */
+   public static int mixes() {
+      return (int)Formula.all().stream().filter(Mine::has).count();
+   }
+
    public static int known() {
       return (int)Formula.book().stream().filter(Mine::has).count();
    }

@@ -35,6 +35,8 @@ public final class Works {
    private static final Map<UUID, Cast> PHOENIX = new HashMap<>();
    /** Quantas magias dobradas ainda restam no Coracao Eletrico. */
    private static final Map<UUID, int[]> HEART = new HashMap<>();
+   /** O elemento extra que o Coracao passa para as magias dobradas. */
+   private static final Map<UUID, Rune> SPICE = new HashMap<>();
    private static final Map<Entity, Long> SOFT = new HashMap<>();
 
    private Works() {
@@ -59,12 +61,14 @@ public final class Works {
       Magic.form("VLA", Works::whale);
       Magic.form("LSA", Works::eclipse);
       Magic.form("SAH", Works::eye);
+      Obras.register();
    }
 
    static void clear() {
       WALLS.clear();
       PHOENIX.clear();
       HEART.clear();
+      SPICE.clear();
       SOFT.clear();
    }
 
@@ -377,6 +381,22 @@ public final class Works {
          c.push(o, Cast.center(o).subtract(at).normalize().scale(1.3).add(0.0, 0.5, 0.0));
       }
 
+      if (c.inf != null) { // o elemento extra renasce junto: cinco golpes em volta e mais seis em quem ficar perto
+         for (int i = 0; i < 5; i++) {
+            double a = i * Math.PI * 0.4;
+            Touch.impact(c, c.inf, c.floor(e.position().add(Math.cos(a) * 4.0, 1.0, Math.sin(a) * 4.0)).add(0.0, 0.5, 0.0));
+         }
+
+         for (int i = 1; i <= 6; i++) {
+            c.delay(i * 12, () -> {
+               List<LivingEntity> near = c.nearest(Cast.center(e), 9.0);
+               if (e.isAlive() && !near.isEmpty()) {
+                  Touch.impact(c, c.inf, Cast.center(near.get(c.rnd.nextInt(near.size()))));
+               }
+            });
+         }
+      }
+
       c.sound(at, SoundEvents.TOTEM_USE, 1.4, 0.8);
       c.sound(at, SoundEvents.ENDER_DRAGON_GROWL, 0.8, 1.7);
       return true;
@@ -466,6 +486,12 @@ public final class Works {
       UUID id = c.caster.getUUID();
       int[] left = {5};
       HEART.put(id, left);
+      if (c.inf != null) {
+         SPICE.put(id, c.inf);
+      } else {
+         SPICE.remove(id);
+      }
+
       Live l = c.live(500, c.caster.position(), x -> {
          x.pos = c.caster.position();
          if (HEART.get(id) != left || left[0] <= 0) {
@@ -483,6 +509,16 @@ public final class Works {
       c.caster.hurt(c.level.damageSources().magic(), 2.0F);
       c.burst(Cast.center(c.caster), 1.6);
       Basics.skyBolt(c, c.caster.position(), 0.3);
+   }
+
+   /** As magias do Coracao carregado saem com o elemento dele. */
+   static Cast spice(Cast c) {
+      Rune r = SPICE.get(c.caster.getUUID());
+      if (r != null && c.inf == null && !c.f.runes.contains(r)) {
+         c.charge(r);
+      }
+
+      return c;
    }
 
    static boolean charged(LivingEntity e) {

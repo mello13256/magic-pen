@@ -7,7 +7,7 @@ import org.lwjgl.opengl.GL11;
 
 /** Cronometro dos testes: quanto cada desenho custa. Desligado no jogo normal. */
 public final class Meter {
-   private static final String[] NAMES = {"FOGO", "GELO", "RAIO", "SOMBRA", "ARCANO", "LUZ", "SOL", "BURACO", "CIRCULO", "ONDA", "DOMO", "FEIXE", "RISCO", "CORTE", "CORDA", "FUMACA", "TORNADO", "PILAR", "PORTAL", "PONTO", "CACO", "CRISTAL", "TENTACULO", "FANTASMA", "PENA", "METAL", "SANGUE", "CAMADA", "RASTRO", "OLHO"};
+   private static final String[] NAMES = {"FOGO", "GELO", "RAIO", "SOMBRA", "ARCANO", "LUZ", "SOL", "BURACO", "CIRCULO", "ONDA", "DOMO", "FEIXE", "RISCO", "CORTE", "CORDA", "FUMACA", "TORNADO", "PILAR", "PORTAL", "PONTO", "CACO", "CRISTAL", "TENTACULO", "FANTASMA", "PENA", "METAL", "SANGUE", "CAMADA", "RASTRO", "OLHO", "AURORA"};
    static boolean on;
    private static final long[] COST = new long[NAMES.length], CALLS = new long[NAMES.length];
    private static final List<Long> FRAMES = new ArrayList<>();

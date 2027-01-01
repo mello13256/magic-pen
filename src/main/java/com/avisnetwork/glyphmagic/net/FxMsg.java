@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 /** Um efeito visual para o cliente desenhar. */
 public final class FxMsg {
    public static final int ORB = 0, CIRCLE = 1, BEAM = 2, BOLT = 3, SLASH = 4, SHOCK = 5, DOME = 6, PILLAR = 7, WHIRL = 8, HOLE = 9, BURST = 10, ROPE = 11,
-      THREAD = 12, AURA = 13, CRYSTAL = 14, TENDRIL = 15, WINGS = 16, DRAGON = 17, SWORD = 18, SHAKE = 19, ROCK = 20, CLOUD = 21, ZONE = 22, FIST = 23, MOON = 24, GHOST = 25, DISC = 26, CHAIN = 27, FIELD = 28, EYE = 29, TRAIN = 30, VOLCANO = 31, WHALE = 32, TRAP = 33, ITEM = 34;
+      THREAD = 12, AURA = 13, CRYSTAL = 14, TENDRIL = 15, WINGS = 16, DRAGON = 17, SWORD = 18, SHAKE = 19, ROCK = 20, CLOUD = 21, ZONE = 22, FIST = 23, MOON = 24, GHOST = 25, DISC = 26, CHAIN = 27, FIELD = 28, EYE = 29, TRAIN = 30, VOLCANO = 31, WHALE = 32, TRAP = 33, ITEM = 34, MODEL = 35, AURORA = 36;
    public int id;
    public int kind;
    /** Entidade em que o efeito gruda, e a segunda ponta (ou -1). */

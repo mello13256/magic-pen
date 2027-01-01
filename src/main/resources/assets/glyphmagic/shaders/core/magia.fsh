@@ -284,10 +284,20 @@ vec4 eye() {
     c *= 0.35 + 0.65 * smoothstep(0.0, 0.16, d);
     return vec4(c, 1.0);
 }
+vec4 aurora() {
+    float x = uv.x, y = uv.y, t = FxTime;
+    float n = noise(vec3(x * 7.0, t * 0.18, FxSeed)), m = noise(vec3(x * 26.0 + n * 3.0, t * 0.5, FxSeed + 4.0));
+    float rays = 0.35 + 0.95 * pow(m, 2.0) + 0.5 * pow(0.5 + 0.5 * sin(x * 90.0 + n * 14.0 + t * 0.7), 4.0);
+    float foot = smoothstep(0.0, 0.07 + 0.05 * m, y), k = foot * exp(-y * (2.0 + 2.2 * (1.0 - m))) * rays * (0.35 + 1.1 * n);
+    k *= smoothstep(0.0, 0.14, x) * smoothstep(1.0, 0.86, x) * smoothstep(1.0, 0.7, y);
+    vec3 c = mix(FxC1, FxC2, smoothstep(0.08, 0.65, y + 0.2 * (n - 0.5)));
+    c = mix(c, vec3(1.0), 0.35 * exp(-y * 16.0) * foot);
+    return light(c, k * 1.25);
+}
 void main() {
     int m = int(FxMode + 0.5);
     vec4 c;
-    if (m == 8) c = circle(); else if (m == 28) c = field(); else if (m == 29) c = eye(); else if (m == 10) c = dome(); else if (m == 11) c = beam(); else if (m == 12) c = bolt(); else if (m == 13) c = slash(); else if (m == 14) c = rope(); else if (m == 16) c = whirl(); else if (m == 17) c = pillar(); else if (m == 18) c = portal(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else c = feather();
+    if (m == 8) c = circle(); else if (m == 28) c = field(); else if (m == 29) c = eye(); else if (m == 30) c = aurora(); else if (m == 10) c = dome(); else if (m == 11) c = beam(); else if (m == 12) c = bolt(); else if (m == 13) c = slash(); else if (m == 14) c = rope(); else if (m == 16) c = whirl(); else if (m == 17) c = pillar(); else if (m == 18) c = portal(); else if (m == 21) c = crystal(); else if (m == 22) c = tendril(); else if (m == 23) c = ghost(); else c = feather();
     if (m != 10 && m != 18) c *= FxFade;
     if (dot(c, vec4(1.0)) < 0.003) discard;
     fragColor = c;

@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Weave {
    /** Magias que so fazem sentido na mao de quem conjura: nao cabem em armadilha nem nascem de uma reacao. */
-   private static final Set<String> SELF = Set.of("A", "VA", "RL", "SS", "LS", "VL", "MM", "HH", "LH", "VS", "RA", "RH", "FH", "GV", "AH", "VH", "S", "H", "VM", "RVA");
+   private static final Set<String> SELF = Set.of("A", "VA", "RL", "SS", "LS", "VL", "MM", "HH", "LH", "VS", "RA", "RH", "FH", "GV", "AH", "VH", "S", "H", "VM", "RVA", "FVA", "GVL", "GLS");
    private static final int REACH = 1200;
 
    private record Field(Rune rune, Live live) {

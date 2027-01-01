@@ -531,6 +531,39 @@ public final class TomeScreen extends Screen {
       Reel.drop();
    }
 
+   /** A terceira runa de uma fusao: cada uma carrega a magia com mais um elemento. */
+   private void charges(Formula f, double x, double y, double w) {
+      List<Formula> l = Formula.all().stream().filter(q -> q.infusion != null && q.form.equals(f.form)).toList();
+      if (l.isEmpty()) {
+         return;
+      }
+
+      double z = 11, gap = Math.min(4, (w - 42 - l.size() * z) / l.size()), x0 = x + 42;
+      for (Formula q : l) {
+         boolean on = q.id.equals(f.id);
+         if (this.spot(x0 - 1, y - 1, z + 2, z + 2, () -> {
+            picked = on ? q.form : q.id;
+            for (int i = 0; i < 3; i++) {
+               mix[i] = i < q.runes.size() && tab == 2 ? q.runes.get(i) : mix[i];
+            }
+
+            Draw.sound(SoundEvents.AMETHYST_BLOCK_HIT, 1.6F, 0.6F);
+         })) {
+            Ui.center(this.g, q.name, x + w / 2, y - 10, this.al(0xFFFFFFFF), 0.8F);
+         }
+
+         this.g.fill((int)x0 - 1, (int)y - 1, (int)(x0 + z) + 1, (int)(y + z) + 1, this.al(on ? 0xFF4A3470 : 0x80140828));
+         if (on) {
+            this.g.renderOutline((int)x0 - 2, (int)y - 2, (int)z + 4, (int)z + 4, this.al(GOLD));
+         }
+
+         Ui.rune(this.g, q.infusion, x0 + 1, y + 1, z - 2);
+         x0 += z + gap;
+      }
+
+      this.text(x, y + 2, 42, "+ 1 runa", SOFT, 0.8F);
+   }
+
    private void detail(Formula f, double x) {
       if (!Mine.has(f)) {
          this.locked(f, x);
@@ -539,7 +572,7 @@ public final class TomeScreen extends Screen {
 
       double y = this.top(), w = this.inner();
       this.title(x, y + 2, f.name, 0xFF000000 | Dust.mix(f.c1(), 0xFFFFFF, 0.4));
-      Ui.center(this.g, f.kind(), x + w / 2, y + 18, this.al(SOFT), 0.85F);
+      Ui.center(this.g, f.kind() + "  ·  " + (f.infusion == null && f.blood() > 0 ? f.blood() / 2.0 + " corações" : f.cost() + " de mana"), x + w / 2, y + 18, this.al(SOFT), 0.8F);
       double r = Math.min(w * 0.12, this.ph * 0.085), vh = Math.min(w * 0.48, this.ph * 0.31), vw = vh * 16 / 9;
       double yy = y + 36 + r * 3.4;
       if (Reel.draw(this.g, f, x + w / 2 - vw / 2, y + 30, vw, vh, this.fade)) {
@@ -565,7 +598,7 @@ public final class TomeScreen extends Screen {
       yy += z + 8;
       float k = f.infusion != null ? 0.82F : 0.95F;
       this.text(x, yy, w, f.text(), INK, k);
-      this.text(x, this.bottom() - 28, w, (f.infusion == null && f.blood() > 0 ? f.blood() / 2.0 + " corações" : f.cost() + " de mana") + (Mine.found.contains(f.id) && f.infusion != null ? "   já conjurada" : ""), Mine.found.contains(f.id) ? 0xFF7FE8C0 : SOFT, 0.85F);
+      this.charges(f, x, this.bottom() - 31, w);
       this.button(x, this.bottom() - 16, w, n == 1 ? "Trocar o desenho" : own == null ? "Dar um desenho só para ela" : "Trocar o desenho dela", f.c1(), () -> Minecraft.getInstance().setScreen(new PadScreen(this, f.id)));
    }
 
@@ -576,7 +609,7 @@ public final class TomeScreen extends Screen {
       int per = cols * rows, pages = (l.size() + per - 1) / per;
       page = Math.max(0, Math.min(pages - 1, page));
       this.title(x, y + 2, "Magias", GOLD);
-      Ui.center(this.g, Mine.known() + " de " + l.size() + " descobertas", x + w / 2, y + 17, this.al(SOFT), 0.8F);
+      Ui.center(this.g, Mine.known() + " de " + l.size() + " magias  ·  " + Mine.mixes() + " de " + Formula.all().size() + " combinações", x + w / 2, y + 17, this.al(SOFT), 0.7F);
       double c = w / cols;
       String over = null;
       for (int i = 0; i < per && page * per + i < l.size(); i++) {

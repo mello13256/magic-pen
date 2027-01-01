@@ -168,12 +168,13 @@ public final class Casting {
 
       boolean again = Works.charged(p);
       if (again) {
+         Works.spice(c);
          m.gain(f.cost());
          c.delay(6, () -> {
             Cast two = new Cast(p, f, p.getLookAngle(), Boons.power(p, f) * 0.8);
             two.strokes = strokes;
             two.repeat = 1;
-            Magic.cast(two);
+            Magic.cast(Works.spice(two));
          });
       }
 

@@ -260,6 +260,9 @@ public final class Cast {
       }
    }
 
+   /** Formulas cujo elemento extra ja agiu de verdade (para o teste). */
+   static final java.util.Set<String> SPICED = new java.util.HashSet<>();
+
    void charge(Rune r) {
       this.inf = r;
       this.impacts = 0;

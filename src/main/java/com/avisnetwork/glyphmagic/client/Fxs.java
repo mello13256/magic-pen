@@ -400,6 +400,12 @@ public final class Fxs {
                Dust.puff(5, v.pos.add(Dust.ball(4.5)), new Vec3(0, -0.05, 0), 0.9, m.c1, m.c2);
             }
          }
+         case FxMsg.AURORA -> {
+            for (int i = 0; i < 4; i++) {
+               double a = Dust.RND.nextDouble() * Math.PI * 2, r = Math.sqrt(Dust.RND.nextDouble()) * m.size;
+               Dust.puff(5, v.pos.add(Math.cos(a) * r, 0.2 + Dust.RND.nextDouble() * 5, Math.sin(a) * r), new Vec3(0, 0.03, 0), 0.5, m.c1, m.c2);
+            }
+         }
          case FxMsg.EYE -> {
             Vec3 d = Dust.ball(m.size * 1.2);
             Dust.puff(11, v.pos.add(d), d.scale(-0.03), 0.9, m.c1, m.c2);
@@ -480,7 +486,7 @@ public final class Fxs {
       }
 
       return m.jade == 2 ? m.kind == FxMsg.CIRCLE || m.kind == FxMsg.BURST && m.id % 2 == 0 : switch (m.kind) {
-         case FxMsg.HOLE, FxMsg.ROCK, FxMsg.MOON, FxMsg.FIST, FxMsg.TRAIN, FxMsg.VOLCANO -> false;
+         case FxMsg.HOLE, FxMsg.ROCK, FxMsg.MOON, FxMsg.FIST, FxMsg.TRAIN, FxMsg.VOLCANO, FxMsg.MODEL -> false;
          case FxMsg.CRYSTAL -> m.c1 != com.avisnetwork.glyphmagic.core.Rune.GELO.c1;
          default -> true;
       };
@@ -515,7 +521,7 @@ public final class Fxs {
       boolean lens = false;
       for (V v : ALL) {
          switch (v.m.kind) {
-            case FxMsg.ROCK, FxMsg.FIST, FxMsg.MOON, FxMsg.TRAIN, FxMsg.VOLCANO, FxMsg.ITEM -> blocks(v, pose, src, camera, level, pt);
+            case FxMsg.ROCK, FxMsg.FIST, FxMsg.MOON, FxMsg.TRAIN, FxMsg.VOLCANO, FxMsg.ITEM, FxMsg.MODEL -> blocks(v, pose, src, camera, level, pt);
             case FxMsg.HOLE, FxMsg.SHOCK -> lens = true;
             default -> {
             }
@@ -800,6 +806,7 @@ public final class Fxs {
             Shade.quad(at, x.scale(m.size), y.scale(m.size), -1, -1, 1, 1);
             Shade.end();
          }
+         case FxMsg.AURORA -> aurora(at, v.b, m.size, t, v.seed, ease(age / 40) * Math.min(1, left / 24), m);
          case FxMsg.EYE -> {
             Vec3 see = Shade.cam.subtract(at).normalize(), n = v.oldB.lerp(v.b, pt).normalize().add(see.scale(1.1)).normalize(), x = Shade.side(n), y = x.cross(n).normalize(), look = v.oldB.lerp(v.b, pt).normalize();
             Shade.begin(Shade.EYE, t, v.seed, Math.min(1, age / 20), Math.min(1, left / 10), m.c1, m.c2, look.dot(x), look.dot(y), 0, 0);
@@ -1295,6 +1302,11 @@ public final class Fxs {
          pose.mulPose(Axis.XP.rotationDegrees(fly ? (float)(age * 46 % 360) : 205));
          pose.scale(m.size, -m.size, -m.size);
          Shape.of("malho").rest().draw(pose, src, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 1);
+      } else if (m.kind == FxMsg.MODEL) {
+         Vec3 face = v.oldB.lerp(v.b, pt);
+         pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(face.x, face.z))));
+         pose.scale((float)size, (float)size, (float)size);
+         Props.draw((int)m.p, pose, src, age, left, light, v.seed);
       } else if (m.kind == FxMsg.VOLCANO) {
          volcano(pose, src, ease(age / 26) * Math.min(1, left / 16), age, light);
       } else if (m.kind == FxMsg.FIST) {
@@ -1379,6 +1391,31 @@ public final class Fxs {
       }
 
       LOCO = l.toArray(new float[0][]);
+   }
+
+   /** Cortinas de luz penduradas no ceu, que ondulam em volta do lugar. */
+   private static void aurora(Vec3 at, Vec3 dir, double size, double t, double seed, double k, FxMsg m) {
+      for (int c = 0; c < 4; c++) {
+         double r = size * (0.75 + 0.34 * c), turn = seed + c * 1.7, high = 9 + c * 3.2;
+         Shade.begin(Shade.AURORA, t, seed + c * 7.3, 1, k * (1 - c * 0.14), c % 2 == 0 ? m.c1 : 0x52E8FF, c % 2 == 0 ? m.c2 : 0xFF7CCB);
+         int n = 34;
+         Vec3 was = null;
+         for (int i = 0; i <= n; i++) {
+            double a = turn + (i / (double)n - 0.5) * (3.9 - c * 0.45), q = r + 2.6 * Math.sin(a * 3 + t * 0.35 + c) + 1.1 * Math.sin(a * 8 - t * 0.5);
+            Vec3 p = at.add(Math.cos(a) * q, high + 1.4 * Math.sin(a * 4 + t * 0.4 + c), Math.sin(a) * q);
+            if (was != null) {
+               double u = i - 1, h = 9 + 2.5 * c;
+               Shade.v(was, u / n, 0);
+               Shade.v(p, (u + 1) / n, 0);
+               Shade.v(p.add(0, h, 0), (u + 1) / n, 1);
+               Shade.v(was.add(0, h, 0), u / n, 1);
+            }
+
+            was = p;
+         }
+
+         Shade.end();
+      }
    }
 
    private static void train(PoseStack pose, MultiBufferSource src, double age, int light) {

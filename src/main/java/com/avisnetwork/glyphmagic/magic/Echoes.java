@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** As sombras deixadas pelo Eco repetem o que o dono conjura. */
 final class Echoes {
-   static final Set<String> SKIP = Set.of("A", "SS", "VS", "VA", "VL", "RA", "LS", "RL", "L", "MM", "HH", "VH", "LH", "S", "H", "RH", "FH", "GV", "RVA");
+   static final Set<String> SKIP = Set.of("A", "SS", "VS", "VA", "VL", "RA", "LS", "RL", "L", "MM", "HH", "VH", "LH", "S", "H", "RH", "FH", "GV", "RVA", "FVA", "GLS");
    static final Map<UUID, List<Live>> ON = new HashMap<>();
 
    private Echoes() {
