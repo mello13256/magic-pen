@@ -375,6 +375,27 @@ public final class Director {
       }
    }
 
+   @SubscribeEvent
+   public static void sound(net.minecraftforge.client.event.sound.PlaySoundEvent e) {
+      net.minecraft.client.resources.sounds.SoundInstance s = e.getOriginalSound();
+      if (!ON || clip == null || state != 6 || s == null || s.getSource() == net.minecraft.sounds.SoundSource.MUSIC) {
+         return;
+      }
+
+      try {
+         Minecraft mc = Minecraft.getInstance();
+         if (s.resolve(mc.getSoundManager()) == null || s.getSound() == null) {
+            return;
+         }
+
+         Vec3 at = new Vec3(s.getX(), s.getY(), s.getZ()), ear = s.isRelative() ? Vec3.ZERO : SHOT.self ? mc.player.getEyePosition() : SHOT.pos, d = at.subtract(ear);
+         double yaw = Math.toRadians(SHOT.self ? mc.player.getYRot() : stillYaw), side = -d.x * Math.cos(yaw) - d.z * Math.sin(yaw);
+         log("SOM " + clip.name + " " + frame + " " + s.getSound().getPath() + " " + String.format(java.util.Locale.ROOT, "%.2f %.2f %.1f %.2f", s.getVolume(), s.getPitch(), d.length(), d.length() < 0.5 ? 0 : side / d.length()));
+      } catch (RuntimeException x) {
+         log("SOM falhou " + s.getLocation());
+      }
+   }
+
    private static void aim(double sec) {
       clip.cam.frame(sec, SHOT);
       Minecraft mc = Minecraft.getInstance();

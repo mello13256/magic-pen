@@ -234,7 +234,7 @@ public final class Weave {
    // ---- armadilhas ----
 
    /** Devolve o motivo se nao der. */
-   static String trap(ServerPlayer p, Cast c) {
+   public static String trap(ServerPlayer p, Cast c) {
       if (!portable(c.f)) {
          return c.f.name + " não cabe numa armadilha";
       }
@@ -318,6 +318,9 @@ public final class Weave {
 
       if (fresh) {
          m.sync(p);
+      }
+
+      if (fresh && base.level() > 1) {
          CompoundTag t = new CompoundTag();
          t.putString("t", base.name);
          t.putString("id", base.id);

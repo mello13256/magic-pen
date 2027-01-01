@@ -383,6 +383,29 @@ public final class AutoTest {
 
       step(160, () -> {
       });
+      // a trama: rastro, reacao, carga, armadilha em corrente, fenix, muralha
+      step(3, AutoTest::mobs);
+      step(12, () -> com.avisnetwork.glyphmagic.magic.Weave.trap((ServerPlayer)caster, new Cast(caster, Formula.of("F"), new Vec3(0, -0.5, 1), 1)));
+      step(30, () -> com.avisnetwork.glyphmagic.magic.Weave.trap((ServerPlayer)caster, new Cast(caster, Formula.of("G"), new Vec3(0.3, -0.35, 1), 1)));
+      check("duas armadilhas armadas", () -> com.avisnetwork.glyphmagic.magic.Weave.traps(caster) == 2);
+      step(40, () -> {
+         Entity m = MOBS.get(0);
+         Vec3 at = caster.getEyePosition().add(new Vec3(0, -0.5, 1).normalize().scale(1.7 / 0.447));
+         m.moveTo(at.x, floor, at.z, 0, 0);
+      });
+      check("pisar solta as duas em corrente", () -> com.avisnetwork.glyphmagic.magic.Weave.traps(caster) == 0 && hurt() > 2);
+      check("portal nao cabe em armadilha", () -> com.avisnetwork.glyphmagic.magic.Weave.trap((ServerPlayer)caster, new Cast(caster, Formula.of("VA"), LOOK, 1)) != null);
+      step(3, () -> {
+         mobs();
+         Magic.clear();
+         com.avisnetwork.glyphmagic.magic.Mage.of((ServerPlayer)caster).found.clear();
+      });
+      step(20, () -> Magic.cast(new Cast(caster, Formula.of("V"), new Vec3(0, -0.3, 1), 1)));
+      step(30, () -> Magic.cast(new Cast(caster, Formula.of("F"), new Vec3(0, -0.3, 1), 1)));
+      check("vento no chao mais fogo vira tornado", () -> com.avisnetwork.glyphmagic.magic.Mage.of((ServerPlayer)caster).found.contains("FV"));
+      step(4, () -> cast("FH"));
+      check("fenix segura a morte uma vez", () -> com.avisnetwork.glyphmagic.magic.Works.reborn(caster) && !com.avisnetwork.glyphmagic.magic.Works.reborn(caster));
+      step(3, Magic::clear);
       check("285 magias, 203 com carga", () -> n[0] == 203 && Formula.all().size() == 285);
       step(3, AutoTest::mobs);
       step(6, () -> cast("A"));

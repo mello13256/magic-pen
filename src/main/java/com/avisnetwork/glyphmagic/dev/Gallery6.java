@@ -100,6 +100,10 @@ final class Gallery6 {
          book();
       }
 
+      if (want("paginas")) {
+         pages(arena);
+      }
+
       if (want("perfil")) {
          profile(arena);
       }
@@ -116,6 +120,81 @@ final class Gallery6 {
       shot.accept("q_" + label);
       step.accept(1, () -> Sampler.stop(label));
       on(1, () -> GlyphMagic.LOGGER.info("AUTOTESTE PERFIL {} | fps={} tique={}ms entidades={}", label, Minecraft.getInstance().getFps(), me.get().server.getAverageTickTime(), java.util.stream.StreamSupport.stream(me.get().serverLevel().getAllEntities().spliterator(), false).count()));
+   }
+
+   private static void pages(Runnable arena) {
+      step.accept(10, arena);
+      on(4, () -> {
+         ServerPlayer p = me.get();
+         p.getInventory().clearContent();
+         p.setGameMode(GameType.SURVIVAL);
+         Mage.of(p).found.clear();
+         Mage.of(p).sync(p);
+         put(0.5, 0, 0.5, 0, 12);
+         p.serverLevel().setBlock(BlockPos.containing(0.5, floor.getAsDouble(), 3.5), Things.LOOSE.get().defaultBlockState(), 3);
+      });
+      step.accept(20, () -> {
+      });
+      shot.accept("y_solta");
+      on(2, () -> {
+         ServerPlayer p = me.get();
+         BlockPos q = BlockPos.containing(0.5, floor.getAsDouble(), 3.5);
+         p.serverLevel().getBlockState(q).use(p.serverLevel(), p, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(q), net.minecraft.core.Direction.NORTH, q, false));
+         check("pagina solta ensina uma magia combinada", Mage.of(p).found.stream().anyMatch(s -> s.length() > 1) && p.serverLevel().getBlockState(q).isAir(), Mage.of(p).found);
+      });
+      step.accept(50, () -> {
+      });
+      shot.accept("y_lida");
+      for (String id : new String[]{"VLA", "FV", "SSS"}) {
+         on(2, () -> com.avisnetwork.glyphmagic.world.Pages.of(com.avisnetwork.glyphmagic.core.Formula.of(id)).use(me.get().level(), me.get(), net.minecraft.world.InteractionHand.MAIN_HAND));
+         on(2, () -> {
+            ServerPlayer p = me.get();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.avisnetwork.glyphmagic.world.Pages.of(com.avisnetwork.glyphmagic.core.Formula.of(id)));
+            p.getMainHandItem().use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            check("item de pagina ensina " + id, Mage.of(p).found.contains(id) && p.getMainHandItem().isEmpty(), "");
+         });
+         step.accept(36, () -> {
+         });
+         shot.accept("y_pagina_" + id);
+      }
+
+      step.accept(2, () -> Minecraft.getInstance().setScreen(null));
+      on(2, () -> {
+         ServerPlayer p = me.get();
+         p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "glyph desbloquear");
+         check("comando abre todas", com.avisnetwork.glyphmagic.core.Formula.book().stream().allMatch(f -> Mage.of(p).found.contains(f.id)), Mage.of(p).found.size());
+      });
+      for (String id : new String[]{"SA", "FTM"}) {
+         step.accept(8, () -> {
+            com.avisnetwork.glyphmagic.client.Peek.spell(id);
+            Minecraft.getInstance().setScreen(new TomeScreen());
+         });
+         step.accept(30, () -> {
+         });
+         shot.accept("y_livro_" + id);
+      }
+
+      for (int i = 4; i < 6; i++) {
+         int k = i;
+         step.accept(30, () -> {
+            TomeScreen.show(0, k);
+            Minecraft.getInstance().setScreen(new TomeScreen());
+         });
+         shot.accept("y_passo_" + i);
+      }
+
+      step.accept(2, () -> Minecraft.getInstance().setScreen(null));
+      step.accept(4, () -> com.avisnetwork.glyphmagic.client.Probe.sketch("SA^"));
+      shot.accept("y_armadilha");
+      step.accept(3, com.avisnetwork.glyphmagic.client.Probe::cast);
+      step.accept(20, () -> {
+      });
+      shot.accept("y_armada");
+      on(2, () -> check("seta vira armadilha no servidor", com.avisnetwork.glyphmagic.magic.Weave.traps(me.get()) == 1, com.avisnetwork.glyphmagic.magic.Weave.traps(me.get())));
+      on(2, () -> {
+         com.avisnetwork.glyphmagic.magic.Magic.clear();
+         me.get().setGameMode(GameType.CREATIVE);
+      });
    }
 
    private static void profile(Runnable arena) {
@@ -454,7 +533,7 @@ final class Gallery6 {
       on(12, () -> check("arco marca e fere", Marks.count(m[0]) == 1 && m[0].getHealth() < 800, m[0].getHealth()));
       on(5, () -> Marks.leviathan(me.get(), (Mythic)Things.HARPOON.get()));
       shot.accept("t_fisga");
-      on(14, () -> check("fisga puxa, e duas palavras reagem", Marks.count(m[0]) == 2 && m[0].getHealth() < 780, m[0].getHealth() + " em " + m[0].position()));
+      on(50, () -> check("leviata morde, e duas palavras reagem", Marks.count(m[0]) == 2 && m[0].getHealth() < 780, m[0].getHealth() + " em " + m[0].position()));
       on(10, () -> Marks.slam(me.get(), (Mythic)Things.HAMMER.get()));
       step.accept(6, () -> {
       });

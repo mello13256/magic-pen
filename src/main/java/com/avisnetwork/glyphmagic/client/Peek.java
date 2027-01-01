@@ -66,4 +66,8 @@ public final class Peek {
    public static void third(boolean on) {
       Minecraft.getInstance().options.setCameraType(on ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
    }
+
+   public static void spell(String id) {
+      TomeScreen.pick(id);
+   }
 }

@@ -60,6 +60,7 @@ final class Script {
       story(all);
       Script6.write(all);
       Script7.write(all);
+      Script8.write(all);
       if (mode.equals("tudo")) {
          out.addAll(all);
       } else {

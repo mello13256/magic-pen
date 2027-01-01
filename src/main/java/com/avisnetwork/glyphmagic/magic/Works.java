@@ -799,7 +799,7 @@ public final class Works {
    private static void whale(Cast c) {
       // passa de lado para quem conjurou: da para ver ela inteira
       Vec3 mid = c.ground(44.0), side = flat(c.look), dir = new Vec3(-side.z, 0.0, side.x);
-      Vec3 from = mid.subtract(dir.scale(25.0)).add(side.scale(4.0)).add(0.0, 15.0, 0.0);
+      Vec3 from = mid.subtract(dir.scale(25.0)).add(side.scale(2.0)).add(0.0, 15.0, 0.0);
       Live l = c.live(210, from, x -> {
          double q = x.age / 210.0;
          Vec3 at = from.add(dir.scale(q * 50.0)).add(side.scale(Math.sin(q * 6.0) * 4.0)).add(0.0, Math.sin(q * 9.0) * 1.6 - 5.0 * Math.sin(q * Math.PI), 0.0);
@@ -828,7 +828,7 @@ public final class Works {
             c.sound(at, SoundEvents.CONDUIT_AMBIENT, 4.0, 0.6);
          }
       });
-      l.show(c.fx(FxMsg.WHALE, from).to(dir).size(1.35).color(0x7FCBFF, 0xFFF6D8).life(214));
+      l.show(c.fx(FxMsg.WHALE, from).to(dir).size(1.9).color(0x7FCBFF, 0xFFF6D8).life(214));
       c.sound(c.eye, SoundEvents.ELDER_GUARDIAN_AMBIENT, 3.0, 0.5);
       c.sound(c.eye, SoundEvents.CONDUIT_ACTIVATE, 2.0, 0.5);
    }

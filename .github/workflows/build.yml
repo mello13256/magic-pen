@@ -185,13 +185,13 @@ jobs:
           mkdir -p run/config && echo 'earlyWindowControl = false' > run/config/fml.toml
           for vez in 1 2 3; do
             rm -f cliente.log; touch cliente.log
-            timeout 2700 xvfb-run -a -s "-screen 0 ${TRAILER_W}x${TRAILER_H}x24" env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste=cliente > cliente.log 2>&1 &
+            timeout 2700 xvfb-run -a -s "-screen 0 ${TRAILER_W}x${TRAILER_H}x24" env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 gradle runClient -Pautoteste=cliente > cliente.log 2>&1 &
             P=$!
             while kill -0 $P 2>/dev/null; do
               sleep 5
               if [ $(( $(date +%s) - $(stat -c %Y cliente.log) )) -gt 240 ] || grep -q "We died but" cliente.log; then echo "travou na vez $vez"; tail -5 cliente.log; pkill -9 -f 'forgeuserdev|bootstraplauncher|autoteste=cliente' || true; pkill -9 Xvfb || true; sleep 5; break; fi
             done
-            grep -E 'TRAILER|Exception|at com.avisnetwork|Crash' cliente.log | cut -c1-240 | head -300 || true
+            cp cliente.log run/trailer/som.log 2>/dev/null; grep -E 'TRAILER|Exception|at com.avisnetwork|Crash' cliente.log | grep -v 'TRAILER SOM' | cut -c1-240 | head -300 || true
             grep -q 'TRAILER FIM' cliente.log && break
           done
           cat run/trailer/ffmpeg.log || true

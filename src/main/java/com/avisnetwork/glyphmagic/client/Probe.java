@@ -102,6 +102,29 @@ public final class Probe {
       return l.get(0);
    }
 
+   /** Risca varias runas lado a lado e deixa prontas para soltar. "^" e a seta. */
+   public static void sketch(String keys) {
+      Minecraft mc = Minecraft.getInstance();
+      Draw.hold = true;
+      Draw.active = true;
+      Draw.MARKS.clear();
+      for (int i = 0; i < keys.length(); i++) {
+         Draw.Mark m = new Draw.Mark();
+         Draw.MARKS.add(m);
+         java.util.List<double[]> l = keys.charAt(i) == '^' ? com.avisnetwork.glyphmagic.recognizer.RuneShapes.points(com.avisnetwork.glyphmagic.recognizer.RuneShapes.SETA) : Mine.drawing(String.valueOf(keys.charAt(i)));
+         for (int k = 0; k < l.size() - 1; k++) {
+            double[] a = l.get(k), b = l.get(k + 1);
+            for (int q = 0; q < 8; q++) {
+               double x = a[0] + (b[0] - a[0]) * q / 8, y = a[1] + (b[1] - a[1]) * q / 8;
+               Draw.add(m, mc.player.getYRot() + (float)((i - 1) * 17 + (x - 0.5) * 12), mc.player.getXRot() + (float)((y - 0.5) * 12), mc.player.getEyePosition());
+            }
+         }
+
+         m.done = true;
+         Draw.read(m);
+      }
+   }
+
    public static void stop() {
       Draw.hold = false;
       Draw.MARKS.clear();
